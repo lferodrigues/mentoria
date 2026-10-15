@@ -12,7 +12,7 @@
     <meta name="description" content="Aprenda informática básica e avançada com Felipe Rodrigues. Curso online com Excel, Word, Power BI, Canva, Inteligência Artificial, manutenção de computadores, LGPD e Segurança da Informação.">
     <meta name="robots" content="index, follow">
     <meta name="author" content="Felipe Rodrigues">
-    <meta name="theme-color" content="#0b2a52">
+    <meta name="theme-color" content="#040c22">
     <meta name="keywords" content="curso de informática, informática básica, curso de excel, curso de word, power bi, inteligência artificial, informática online, informática para iniciantes, segurança da informação, lgpd, curso profissionalizante, informática são joão nepomuceno, informática minas gerais, informática com certificado">
 
     <link rel="canonical" href="https://professorfeliperodrigues.com.br/">
@@ -69,22 +69,18 @@
 <body>
     <a class="pular" href="#principal">Ir para o conteúdo</a>
 
-    <div class="aviso">
-        Turma com vagas limitadas. <a href="#matricula">Garanta a sua vaga</a>
-    </div>
-
     <header class="topo">
         <div class="wrap topo__interno">
-            <a class="marca" href="#inicio">
-                Felipe Rodrigues
-                <small>Mentoria de Informática</small>
+            <a class="marca" href="#inicio" aria-label="Mentoria Completa de Informática - início">
+                <img src="./Assets/img/logo.png" alt="" width="40" height="40">
+                <span>Mentoria<strong>de Informática</strong></span>
             </a>
             <nav class="menu" aria-label="Seções da página">
-                <a href="#conteudo">O que você aprende</a>
+                <a href="#conteudo">Conteúdo</a>
                 <a href="#instrutor">Instrutor</a>
-                <a href="#perguntas">Perguntas frequentes</a>
+                <a href="#perguntas">Dúvidas</a>
             </nav>
-            <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero me matricular</a>
+            <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero minha vaga</a>
         </div>
     </header>
 
@@ -92,182 +88,159 @@
 
         <!-- ============ HERO ============ -->
         <section class="hero" id="inicio" data-oculta-barra>
+            <div class="hero__fundo" aria-hidden="true"></div>
+
             <div class="wrap hero__grade">
                 <div class="hero__texto">
-                    <h1>Domine as ferramentas de informática que o mercado de trabalho exige</h1>
+                    <span class="hero__etiqueta"><i class="fa-solid fa-microchip" aria-hidden="true"></i> Mentoria Completa de Informática</span>
+
+                    <h1>Descubra como usar a <span class="realce">tecnologia</span> para conquistar seu espaço no mercado de trabalho</h1>
+
                     <p class="hero__sub">Aprenda Excel, Word, PowerPoint, Power BI, Canva e Inteligência Artificial com aulas práticas, acompanhamento do professor Felipe Rodrigues e certificado de conclusão.</p>
-                    <div class="hero__acoes">
-                        <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero me matricular</a>
-                        <a class="link-suave" href="#conteudo">Ver o que você vai aprender</a>
-                    </div>
-                    <ul class="hero__garantias">
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> 100% online</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Certificado de conclusão</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Garantia de 7 dias</li>
+
+                    <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
+
+                    <ul class="selos" aria-label="Garantias">
+                        <li><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Compra<br>segura</span></li>
+                        <li><i class="fa-solid fa-shield-halved" aria-hidden="true"></i><span>Garantia<br>de 7 dias</span></li>
+                        <li><i class="fa-solid fa-award" aria-hidden="true"></i><span>Certificado<br>de conclusão</span></li>
+                        <li><i class="fa-solid fa-laptop" aria-hidden="true"></i><span>100%<br>online</span></li>
                     </ul>
                 </div>
 
-                <div class="hero__video">
-                    <div class="video">
-                        <iframe
-                            src="https://www.youtube.com/embed/teqAhdP3GC4?rel=0&playsinline=1&origin=https%3A%2F%2Fprofessorfeliperodrigues.com.br&widget_referrer=https%3A%2F%2Fprofessorfeliperodrigues.com.br"
-                            title="Vídeo de apresentação da Mentoria Completa de Informática"
-                            loading="lazy"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                            allowfullscreen>
-                        </iframe>
+                <div class="hero__visual" aria-hidden="true">
+                    <div class="orbita orbita--1"></div>
+                    <div class="orbita orbita--2"></div>
+                    <div class="hero__foto">
+                        <img src="./administrador/Assets/img/felipe-hero.webp" alt="" width="640" height="640">
                     </div>
-                    <p class="hero__legenda">Assista ao vídeo de apresentação da mentoria.</p>
+
+                    <!-- Elementos flutuantes de tecnologia -->
+                    <span class="chip chip--excel   chip--a">X</span>
+                    <span class="chip chip--word    chip--b">W</span>
+                    <span class="chip chip--powerbi chip--c"><i class="fa-solid fa-chart-column"></i></span>
+                    <span class="chip chip--ia      chip--d"><i class="fa-solid fa-robot"></i></span>
+                    <span class="chip chip--code    chip--e"><i class="fa-solid fa-code"></i></span>
+                    <span class="chip chip--ppt     chip--f">P</span>
+                    <span class="chip chip--seg     chip--g"><i class="fa-solid fa-shield-halved"></i></span>
+
+                    <div class="cracha">
+                        <strong>Prof. Felipe Rodrigues</strong>
+                        <span>Analista de Sistemas</span>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- ============ AUTORIDADE ============ -->
-        <section class="provas" aria-label="Quem ensina">
-            <div class="wrap provas__lista">
-                <div class="prova">
-                    <i class="fa-solid fa-trophy" aria-hidden="true"></i>
-                    <p>
-                        <strong>Melhor instrutor de informática de São João Nepomuceno em 2024</strong>
-                        <span>Eleito pelo grupo Promove</span>
-                    </p>
-                </div>
-                <div class="prova">
-                    <i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>
-                    <p>
-                        <strong>Pós-graduado em Engenharia de Redes e Segurança de Dados</strong>
-                        <span>Analista de Sistemas e especialista em Segurança da Informação</span>
-                    </p>
-                </div>
-                <div class="prova">
-                    <i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>
-                    <p>
-                        <strong>Instrutor de Informática Básica</strong>
-                        <span>Agência de Desenvolvimento de São João Nepomuceno e Região</span>
-                    </p>
+        <!-- ============ APRENDA / POR QUE ============ -->
+        <section class="secao secao--porque">
+            <div class="wrap">
+                <h2 class="titulo-central">Aprenda informática e alcance <span class="realce">seu próximo emprego</span> mais rápido</h2>
+
+                <div class="porque__grade">
+                    <div class="texto">
+                        <p>A verdade é que informática deixou de ser diferencial e virou requisito. Hoje, quase toda função pede o básico: montar uma planilha, redigir um documento, apresentar resultados e usar a Inteligência Artificial a seu favor.</p>
+                        <p>Quem domina essas ferramentas trabalha mais rápido, erra menos e é lembrado quando surge uma oportunidade. A mentoria foi organizada para que você aprenda na prática, com o que realmente é usado no trabalho.</p>
+                    </div>
+
+                    <ul class="cartoes-check">
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Ganhe produtividade nas tarefas do dia a dia, no trabalho e nos estudos.</p></li>
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Apresente ao mercado as habilidades que aparecem nas vagas de emprego.</p></li>
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Perca o receio do computador e aprenda a resolver problemas comuns.</p></li>
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Use a Inteligência Artificial para trabalhar melhor e com segurança.</p></li>
+                    </ul>
                 </div>
             </div>
         </section>
 
-        <!-- ============ POR QUE APRENDER ============ -->
-        <section class="secao">
-            <div class="wrap duas-colunas">
-                <h2>Informática deixou de ser diferencial e virou requisito</h2>
-                <div class="texto">
-                    <p>Hoje, quase toda função pede o básico: montar uma planilha, redigir um documento, apresentar resultados, usar a Inteligência Artificial a seu favor. Quem domina essas ferramentas trabalha mais rápido, erra menos e é lembrado quando surge uma oportunidade.</p>
-                    <p>A mentoria foi organizada para que você aprenda na prática, com o que realmente é usado no trabalho.</p>
-                    <ul class="lista-check" style="margin-top: 1.75rem;">
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Ganhe produtividade nas tarefas do dia a dia, no trabalho e nos estudos.</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Apresente ao mercado habilidades que aparecem nas vagas.</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Perca o receio do computador e aprenda a resolver problemas comuns.</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Use a Inteligência Artificial para trabalhar melhor e com segurança.</li>
-                    </ul>
+        <!-- ============ VÍDEO ============ -->
+        <section class="secao secao--video">
+            <div class="wrap video-bloco">
+                <h2 class="titulo-central">Assista à apresentação da mentoria</h2>
+                <div class="video">
+                    <iframe
+                        src="https://www.youtube.com/embed/teqAhdP3GC4?rel=0&playsinline=1&origin=https%3A%2F%2Fprofessorfeliperodrigues.com.br&widget_referrer=https%3A%2F%2Fprofessorfeliperodrigues.com.br"
+                        title="Vídeo de apresentação da Mentoria Completa de Informática"
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                    </iframe>
                 </div>
             </div>
         </section>
 
         <!-- ============ CONTEÚDO ============ -->
-        <section class="secao secao--papel" id="conteudo">
+        <section class="secao secao--painel" id="conteudo">
             <div class="wrap">
-                <h2>O que você vai aprender na mentoria</h2>
-                <p class="secao__intro">Dez frentes de estudo, das ferramentas de escritório à segurança da informação, para você sair da mentoria preparado para o dia a dia profissional.</p>
+                <h2 class="titulo-central">O que você vai aprender</h2>
+                <p class="secao__intro">Dez frentes de estudo, das ferramentas de escritório à segurança da informação, para você sair preparado para o dia a dia profissional.</p>
 
                 <ul class="ferramentas">
                     <li class="ferramenta">
                         <span class="tile tile--excel" aria-hidden="true">X</span>
-                        <div>
-                            <h3>Excel</h3>
-                            <p>Planilhas, fórmulas e organização de dados para o trabalho do dia a dia.</p>
-                        </div>
+                        <div><h3>Excel</h3><p>Planilhas, fórmulas e organização de dados para o trabalho do dia a dia.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile tile--word" aria-hidden="true">W</span>
-                        <div>
-                            <h3>Word</h3>
-                            <p>Documentos, currículos e relatórios com boa formatação.</p>
-                        </div>
+                        <div><h3>Word</h3><p>Documentos, currículos e relatórios com boa formatação.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile tile--ppt" aria-hidden="true">P</span>
-                        <div>
-                            <h3>PowerPoint</h3>
-                            <p>Apresentações claras para reuniões, aulas e propostas.</p>
-                        </div>
+                        <div><h3>PowerPoint</h3><p>Apresentações claras para reuniões, aulas e propostas.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile tile--powerbi" aria-hidden="true"><i class="fa-solid fa-chart-column"></i></span>
-                        <div>
-                            <h3>Power BI</h3>
-                            <p>Transforme dados em painéis e relatórios que ajudam a decidir.</p>
-                        </div>
+                        <div><h3>Power BI</h3><p>Transforme dados em painéis e relatórios que ajudam a decidir.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile tile--canva" aria-hidden="true">C</span>
-                        <div>
-                            <h3>Canva</h3>
-                            <p>Introdução ao design de posts, materiais e apresentações.</p>
-                        </div>
+                        <div><h3>Canva</h3><p>Introdução ao design de posts, materiais e apresentações.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile tile--photoshop" aria-hidden="true">Ps</span>
-                        <div>
-                            <h3>Photoshop</h3>
-                            <p>Introdução à edição de imagens.</p>
-                        </div>
+                        <div><h3>Photoshop</h3><p>Introdução à edição de imagens.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile" aria-hidden="true"><i class="fa-solid fa-screwdriver-wrench"></i></span>
-                        <div>
-                            <h3>Manutenção de computadores</h3>
-                            <p>Conhecimentos para entender e resolver problemas comuns do computador.</p>
-                        </div>
+                        <div><h3>Manutenção de computadores</h3><p>Entenda e resolva os problemas mais comuns do computador.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile" aria-hidden="true"><i class="fa-solid fa-robot"></i></span>
-                        <div>
-                            <h3>Inteligência Artificial</h3>
-                            <p>Conceitos básicos e como usar a IA para ganhar tempo no trabalho.</p>
-                        </div>
+                        <div><h3>Inteligência Artificial</h3><p>Conceitos básicos e como usar a IA para ganhar tempo no trabalho.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
-                        <div>
-                            <h3>LGPD e Segurança da Informação</h3>
-                            <p>Introdução à proteção de dados e às boas práticas de segurança.</p>
-                        </div>
+                        <div><h3>LGPD e Segurança da Informação</h3><p>Introdução à proteção de dados e às boas práticas de segurança.</p></div>
                     </li>
                     <li class="ferramenta">
                         <span class="tile" aria-hidden="true"><i class="fa-solid fa-briefcase"></i></span>
-                        <div>
-                            <h3>Estratégias para o mercado de trabalho</h3>
-                            <p>Orientação prática para aplicar o que aprendeu e se posicionar melhor.</p>
-                        </div>
+                        <div><h3>Estratégias para o mercado</h3><p>Orientação prática para aplicar o que aprendeu e se posicionar melhor.</p></div>
                     </li>
                 </ul>
 
                 <div class="chamada">
                     <p>Tudo isso em uma única mentoria, com certificado de conclusão.</p>
-                    <a class="btn" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero me matricular</a>
+                    <a class="btn" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
                 </div>
             </div>
         </section>
 
         <!-- ============ PARA QUEM É ============ -->
-        <section class="secao secao--azul-claro">
-            <div class="wrap duas-colunas">
-                <h2>Esta mentoria é para você que quer aprender com objetivo</h2>
-                <ul class="lista-check">
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span>Está começando e quer aprender informática sem se sentir perdido.</span></li>
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span>Busca o primeiro emprego ou uma recolocação e precisa fortalecer o currículo.</span></li>
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span>Já trabalha e quer ganhar produtividade e crescer na empresa.</span></li>
-                    <li><i class="fa-solid fa-check" aria-hidden="true"></i> <span>É autônomo ou empreendedor e quer organizar e divulgar o próprio negócio.</span></li>
+        <section class="secao">
+            <div class="wrap">
+                <h2 class="titulo-central">Esta mentoria é para você que…</h2>
+                <ul class="publico">
+                    <li><i class="fa-solid fa-seedling" aria-hidden="true"></i><p>Está começando e quer aprender informática sem se sentir perdido.</p></li>
+                    <li><i class="fa-solid fa-id-card" aria-hidden="true"></i><p>Busca o primeiro emprego ou uma recolocação e precisa fortalecer o currículo.</p></li>
+                    <li><i class="fa-solid fa-arrow-trend-up" aria-hidden="true"></i><p>Já trabalha e quer ganhar produtividade e crescer na empresa.</p></li>
+                    <li><i class="fa-solid fa-store" aria-hidden="true"></i><p>É autônomo ou empreendedor e quer organizar e divulgar o próprio negócio.</p></li>
                 </ul>
             </div>
         </section>
 
         <!-- ============ INSTRUTOR ============ -->
-        <section class="secao" id="instrutor">
+        <section class="secao secao--painel" id="instrutor">
             <div class="wrap instrutor">
                 <div class="instrutor__foto">
                     <div class="galeria" aria-label="Fotos do professor Felipe Rodrigues">
@@ -285,11 +258,18 @@
                 </div>
 
                 <div class="instrutor__texto">
-                    <h2>Quem vai te ensinar</h2>
+                    <span class="sobretitulo">Quem vai te ensinar</span>
+                    <h2>Felipe Rodrigues</h2>
                     <div class="texto">
-                        <p>Felipe Rodrigues é Analista de Sistemas e especialista em Segurança da Informação. É instrutor de Informática Básica na Agência de Desenvolvimento de São João Nepomuceno e Região e foi eleito o melhor instrutor de informática da cidade em 2024, pelo grupo Promove.</p>
-                        <p>É pós-graduado em Engenharia de Redes e Segurança de Dados, LGPD e Segurança da Informação, com ampla experiência acadêmica e profissional.</p>
+                        <p>Analista de Sistemas e especialista em Segurança da Informação. É instrutor de Informática Básica na Agência de Desenvolvimento de São João Nepomuceno e Região e foi eleito o melhor instrutor de informática da cidade em 2024, pelo grupo Promove.</p>
+                        <p>Pós-graduado em Engenharia de Redes e Segurança de Dados, LGPD e Segurança da Informação, com ampla experiência acadêmica e profissional.</p>
                     </div>
+
+                    <ul class="provas">
+                        <li><i class="fa-solid fa-trophy" aria-hidden="true"></i><span><strong>Melhor instrutor de informática 2024</strong>São João Nepomuceno, eleito pelo grupo Promove</span></li>
+                        <li><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i><span><strong>Pós-graduado</strong>Engenharia de Redes e Segurança de Dados</span></li>
+                        <li><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i><span><strong>Instrutor de Informática Básica</strong>Agência de Desenvolvimento de São João Nepomuceno e Região</span></li>
+                    </ul>
 
                     <ul class="formacoes">
                         <li>Marketing Digital</li>
@@ -333,9 +313,9 @@
         preencha com nome e, se possível, a cidade ou profissão de cada pessoa.
         Use somente depoimentos autorizados e verdadeiros.
 
-        <section class="secao secao--papel">
+        <section class="secao">
             <div class="wrap">
-                <h2>O que dizem os alunos</h2>
+                <h2 class="titulo-central">O que dizem os alunos</h2>
                 <div class="depoimentos__grade">
                     <blockquote class="depoimento">
                         <p>Texto do depoimento.</p>
@@ -358,13 +338,14 @@
         <section class="secao oferta" id="matricula" data-oculta-barra>
             <div class="wrap oferta__grade">
                 <div>
+                    <span class="sobretitulo">Matrícula</span>
                     <h2>Sua vaga na Mentoria Completa de Informática</h2>
-                    <ul class="oferta__lista lista-check">
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Excel, Word, PowerPoint, Power BI, Canva e Photoshop</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Inteligência Artificial, manutenção de computadores, LGPD e Segurança da Informação</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Aulas práticas com mentoria especializada</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Estratégias para o mercado de trabalho</li>
-                        <li><i class="fa-solid fa-check" aria-hidden="true"></i> Certificado de conclusão</li>
+                    <ul class="cartoes-check cartoes-check--compacto">
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Excel, Word, PowerPoint, Power BI, Canva e Photoshop</p></li>
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Inteligência Artificial, manutenção de computadores, LGPD e Segurança da Informação</p></li>
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Aulas práticas com mentoria especializada</p></li>
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Estratégias para o mercado de trabalho</p></li>
+                        <li><span class="caixa" aria-hidden="true"><i class="fa-solid fa-check"></i></span><p>Certificado de conclusão</p></li>
                     </ul>
                 </div>
 
@@ -377,7 +358,7 @@
                     <p class="oferta-preco">12x de R$ 00,00</p>
                     -->
 
-                    <a class="btn btn--grande btn--total" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero me matricular</a>
+                    <a class="btn btn--grande btn--total" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
 
                     <ul class="painel__garantias">
                         <li><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>Garantia de 7 dias, conforme o Código de Defesa do Consumidor.</span></li>
@@ -388,9 +369,9 @@
         </section>
 
         <!-- ============ PERGUNTAS FREQUENTES ============ -->
-        <section class="secao" id="perguntas">
+        <section class="secao secao--painel" id="perguntas">
             <div class="wrap">
-                <h2>Perguntas frequentes</h2>
+                <h2 class="titulo-central">Perguntas frequentes</h2>
                 <div class="faq">
                     <details>
                         <summary>Preciso ter conhecimento prévio em informática?</summary>
@@ -417,11 +398,11 @@
         </section>
 
         <!-- ============ FECHAMENTO ============ -->
-        <section class="secao secao--papel fechamento" data-oculta-barra>
+        <section class="secao fechamento" data-oculta-barra>
             <div class="wrap">
                 <h2>Garanta sua vaga na mentoria</h2>
                 <p>As vagas são limitadas. Matricule-se e aprenda informática com quem ensina na prática.</p>
-                <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero me matricular</a>
+                <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
             </div>
         </section>
     </main>
@@ -449,7 +430,7 @@
     <!-- Barra de matrícula para celular: aparece depois do topo da página -->
     <div class="barra-fixa" id="barra-fixa">
         <span>Vagas limitadas</span>
-        <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero me matricular</a>
+        <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero minha vaga</a>
     </div>
 
     <script>
