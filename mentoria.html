@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="./Assets/css/tema-aluno.css">
     <link rel="stylesheet" href="./Assets/css/aula.css">
+    <link rel="stylesheet" href="./Assets/css/player-aula.css">
     <link rel="stylesheet" href="./Assets/css/vandinho.css">
 </head>
 <body>
@@ -32,15 +33,9 @@
     <div class="pagina-aula">
         <!-- ===== Coluna do vídeo ===== -->
         <main class="coluna-video">
-            <div class="player">
-                <iframe
-                    src="https://www.youtube.com/embed/Xiad5bGSLD0"
-                    title="Vídeo da aula"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    referrerpolicy="strict-origin-when-cross-origin"
-                    allowfullscreen>
-                </iframe>
-            </div>
+            <!-- Player próprio (Assets/js/player-aula.js): o vídeo fica atrás de uma camada que
+                 bloqueia cliques, botão direito e links para o YouTube; os controles são nossos. -->
+            <div class="player" aria-label="Vídeo da aula"></div>
 
             <section class="info-aula">
                 <h1 id="aula-titulo">Carregando aula...</h1>
@@ -182,6 +177,7 @@
 <script src="./Assets/js/site-dados.js"></script>
 <script src="./Assets/js/certificados-comum.js"></script>
 <script src="./Assets/js/menu-aluno.js"></script>
+<script src="./Assets/js/player-aula.js"></script>
 <script src="./Assets/js/aulas.js"></script>
 <script src="./Assets/js/interacoes.js"></script>
 <script src="./Assets/js/mentoria.js"></script>
