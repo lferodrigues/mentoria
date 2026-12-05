@@ -7,6 +7,7 @@
     <title>Aulas | Mentoria de Informática - Felipe Rodrigues</title>
     <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
     <script src="./Assets/js/tema.js"></script>
+    <script src="./Assets/js/lista-aulas.js"></script>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="./Assets/css/tema-aluno.css">
     <link rel="stylesheet" href="./Assets/css/aula.css">
@@ -94,8 +95,21 @@
         </main>
 
         <!-- ===== Coluna das aulas ===== -->
-        <aside class="coluna-lista">
-            <h2>Selecione a aula</h2>
+        <aside class="coluna-lista" id="coluna-lista">
+            <div class="lista-cabecalho">
+                <h2>Selecione a aula</h2>
+                <div class="lista-botoes">
+                    <!-- Fixar: a lista acompanha a rolagem da página (só no computador) -->
+                    <button type="button" class="lista-btn" id="btn-fixar-lista" aria-pressed="true" title="Desafixar a lista (rolar junto com a página)" aria-label="Fixar lista de aulas">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 4 4v2h-5v6l-1 1-1-1v-6H6v-2l4-4z"/></svg>
+                    </button>
+                    <!-- Recolher: esconde a lista e o vídeo ocupa a largura toda -->
+                    <button type="button" class="lista-btn" id="btn-recolher-lista" aria-expanded="true" aria-controls="lista-corpo" title="Recolher a lista (vídeo maior)" aria-label="Recolher lista de aulas">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l6 6-6 6M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="lista-corpo" id="lista-corpo">
             <div class="barra-progresso" id="barra-progresso" hidden>
                 <div class="progresso-topo">
                     <span id="texto-progresso"></span>
@@ -146,7 +160,14 @@
                 </ul>
                 <p class="sem-resultado" id="sem-resultado" hidden>Nenhuma aula encontrada.</p>
             </div>
+            </div>
         </aside>
+
+        <!-- Aparece quando a lista está recolhida (computador) -->
+        <button type="button" class="abrir-lista" id="btn-abrir-lista" aria-controls="coluna-lista" title="Mostrar a lista de aulas">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6l-6 6 6 6M11 6l-6 6 6 6"/></svg>
+            <span>Aulas</span>
+        </button>
     </div>
 
     <footer class="rodape">

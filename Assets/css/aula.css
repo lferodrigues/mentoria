@@ -88,7 +88,68 @@ a.aviso-certificado { color: var(--forte); }
     border-radius: 14px;
     overflow: hidden;
 }
-.coluna-lista h2 { font-size: 16px; color: var(--forte); padding: 16px 16px 10px; }
+.lista-cabecalho { display: flex; align-items: center; gap: 8px; padding: 12px 12px 8px 16px; }
+.coluna-lista h2 { font-size: 16px; color: var(--forte); flex: 1; min-width: 0; }
+.lista-botoes { display: flex; gap: 4px; }
+.lista-btn {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--suave);
+    cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+}
+.lista-btn:hover { background: var(--painel-2); color: var(--forte); }
+.lista-btn:focus-visible, .abrir-lista:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+.lista-btn svg, .abrir-lista svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+#btn-fixar-lista svg { fill: currentColor; stroke-width: 1.5; }
+/* Fixa = alfinete dourado; solta = alfinete vazado e inclinado */
+#btn-fixar-lista[aria-pressed="true"] { color: var(--acento-forte); background: var(--acento-suave); border-color: var(--acento); }
+[data-tema="escuro"] #btn-fixar-lista[aria-pressed="true"] { color: var(--acento); }
+#btn-fixar-lista[aria-pressed="false"] svg { fill: none; transform: rotate(35deg); }
+.lista-corpo { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+/* Lista solta: rola junto com a página, mostrando todas as aulas */
+@media (min-width: 1025px) {
+    .lista-solta .coluna-lista { position: static; max-height: none; }
+    .lista-solta .video-list { overflow: visible; }
+
+    /* Lista recolhida: some a coluna e o vídeo ocupa a largura (sem passar da altura da tela) */
+    .lista-recolhida .pagina-aula { grid-template-columns: minmax(0, 1fr); }
+    .lista-recolhida .coluna-lista { display: none; }
+    .lista-recolhida .player { width: min(100%, calc((100vh - 120px) * 16 / 9)); margin: 0 auto; }
+    .lista-recolhida .abrir-lista { display: flex; }
+}
+
+/* Aba na borda direita para mostrar a lista de novo */
+.abrir-lista {
+    display: none;
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 8px;
+    border: 1px solid var(--acento);
+    border-right: 0;
+    border-radius: 12px 0 0 12px;
+    background: var(--painel);
+    color: var(--acento-forte);
+    font: 700 13px var(--fonte);
+    cursor: pointer;
+    box-shadow: var(--sombra);
+}
+[data-tema="escuro"] .abrir-lista { color: var(--acento); }
+.abrir-lista:hover { background: var(--acento-suave); }
+.abrir-lista span { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: .06em; }
 
 .barra-progresso { padding: 0 16px 12px; border-bottom: 1px solid var(--borda); }
 .progresso-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--suave); }
@@ -243,6 +304,11 @@ a.aviso-certificado { color: var(--forte); }
     .info-aula { order: 2; }
     .aviso-certificado { order: 3; margin-top: 0; }
     .coluna-lista { order: 4; }
+    /* No celular a lista já fica abaixo do vídeo: fixar não se aplica, recolher deixa só o título */
+    #btn-fixar-lista { display: none; }
+    .lista-recolhida .lista-corpo { display: none; }
+    .lista-recolhida #btn-recolher-lista svg { transform: rotate(90deg); }
+    #btn-recolher-lista svg { transform: rotate(-90deg); transition: transform .2s; }
     .interacoes { order: 5; margin-top: 0; }
 }
 @media (max-width: 600px) {
