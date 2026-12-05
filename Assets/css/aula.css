@@ -77,10 +77,11 @@ a.acao { color: var(--texto); }
 a.aviso-certificado { color: var(--forte); }
 
 /* ---------- Lista de aulas ---------- */
+/* A lista fica parada ao lado do player, com a mesma altura dele (--altura-player vem de
+   lista-aulas.js); ao rolar a página ela sobe junto com o vídeo e rola só por dentro. */
 .coluna-lista {
-    position: sticky;
-    top: 78px;
-    max-height: calc(100vh - 98px);
+    height: var(--altura-player, calc(100vh - 98px));
+    min-height: 320px;
     display: flex;
     flex-direction: column;
     background: var(--painel);
@@ -107,18 +108,9 @@ a.aviso-certificado { color: var(--forte); }
 .lista-btn:hover { background: var(--painel-2); color: var(--forte); }
 .lista-btn:focus-visible, .abrir-lista:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .lista-btn svg, .abrir-lista svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-#btn-fixar-lista svg { fill: currentColor; stroke-width: 1.5; }
-/* Fixa = alfinete dourado; solta = alfinete vazado e inclinado */
-#btn-fixar-lista[aria-pressed="true"] { color: var(--acento-forte); background: var(--acento-suave); border-color: var(--acento); }
-[data-tema="escuro"] #btn-fixar-lista[aria-pressed="true"] { color: var(--acento); }
-#btn-fixar-lista[aria-pressed="false"] svg { fill: none; transform: rotate(35deg); }
 .lista-corpo { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 
-/* Lista solta: rola junto com a página, mostrando todas as aulas */
 @media (min-width: 1025px) {
-    .lista-solta .coluna-lista { position: static; max-height: none; }
-    .lista-solta .video-list { overflow: visible; }
-
     /* Lista recolhida: some a coluna e o vídeo ocupa a largura (sem passar da altura da tela) */
     .lista-recolhida .pagina-aula { grid-template-columns: minmax(0, 1fr); }
     .lista-recolhida .coluna-lista { display: none; }
@@ -297,15 +289,14 @@ a.aviso-certificado { color: var(--forte); }
 /* ---------- Telas menores ---------- */
 @media (max-width: 1024px) {
     .pagina-aula { grid-template-columns: 1fr; padding: 12px 12px 32px; gap: 16px; }
-    .coluna-lista { position: static; max-height: 70vh; }
+    .coluna-lista { height: auto; min-height: 0; max-height: 70vh; }
     /* No celular a lista vem logo depois das ações e antes dos comentários */
     .coluna-video { display: contents; }
     .player { order: 1; }
     .info-aula { order: 2; }
     .aviso-certificado { order: 3; margin-top: 0; }
     .coluna-lista { order: 4; }
-    /* No celular a lista já fica abaixo do vídeo: fixar não se aplica, recolher deixa só o título */
-    #btn-fixar-lista { display: none; }
+    /* No celular a lista fica abaixo do vídeo: recolher deixa só o título */
     .lista-recolhida .lista-corpo { display: none; }
     .lista-recolhida #btn-recolher-lista svg { transform: rotate(90deg); }
     #btn-recolher-lista svg { transform: rotate(-90deg); transition: transform .2s; }
