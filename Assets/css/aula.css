@@ -1,0 +1,255 @@
+/* Tela de aulas (mentoria.html): vídeo à esquerda, lista de aulas à direita.
+   Cores em tema-aluno.css (claro e escuro). */
+
+.aviso-topo {
+    margin: 14px 24px 0;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--acento-suave);
+    border: 1px solid var(--acento);
+    color: var(--forte);
+}
+
+.pagina-aula {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    gap: 24px;
+    padding: 20px 24px 40px;
+    max-width: 1600px;
+    margin: 0 auto;
+    align-items: start;
+}
+
+/* ---------- Vídeo ---------- */
+.player {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--sombra);
+}
+.player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.info-aula { padding: 16px 2px 4px; }
+.info-aula h1 { font-size: 20px; color: var(--forte); line-height: 1.3; }
+.meta-aula { color: var(--suave); font-size: 14px; margin-top: 4px; min-height: 21px; }
+
+.barra-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.acao {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: var(--painel);
+    color: var(--texto);
+    font: 600 14px var(--fonte);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .15s, background .15s, color .15s;
+}
+a.acao { color: var(--texto); }
+.acao:hover { border-color: var(--acento); color: var(--forte); }
+.acao:disabled { opacity: .45; cursor: default; }
+.acao--icone { width: 38px; padding: 0; justify-content: center; font-size: 22px; line-height: 1; }
+.acao--principal { background: var(--acento); border-color: var(--acento); color: var(--acento-texto); }
+.acao--principal:hover { background: var(--acento-forte); border-color: var(--acento-forte); color: var(--acento-texto); }
+[data-tema="claro"] .acao--principal:hover { color: #fff; }
+.acao--principal.feito { background: transparent; border-color: var(--ok); color: var(--ok); }
+.acao--principal:disabled { opacity: .6; cursor: wait; }
+.separador { width: 1px; height: 24px; background: var(--borda); margin: 0 4px; }
+
+.aviso-certificado {
+    display: block;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--acento-suave);
+    border: 1px solid var(--acento);
+    color: var(--forte);
+    font-weight: 600;
+    text-decoration: none;
+}
+a.aviso-certificado { color: var(--forte); }
+
+/* ---------- Lista de aulas ---------- */
+.coluna-lista {
+    position: sticky;
+    top: 78px;
+    max-height: calc(100vh - 98px);
+    display: flex;
+    flex-direction: column;
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.coluna-lista h2 { font-size: 16px; color: var(--forte); padding: 16px 16px 10px; }
+
+.barra-progresso { padding: 0 16px 12px; border-bottom: 1px solid var(--borda); }
+.progresso-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--suave); }
+.progresso-trilho { height: 6px; border-radius: 3px; background: var(--painel-2); overflow: hidden; margin-top: 8px; }
+.progresso-preenchimento { height: 100%; width: 0; background: var(--acento); transition: width .3s; }
+.btn-certificado { font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+
+.busca { position: relative; display: block; margin: 12px 16px; }
+.busca input {
+    width: 100%;
+    height: 42px;
+    padding: 0 40px 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--borda);
+    background: var(--fundo-2);
+    color: var(--forte);
+    font: 14px var(--fonte);
+}
+.busca input:focus { outline: none; border-color: var(--acento); }
+.busca span { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--suave); font-size: 18px; pointer-events: none; }
+
+.video-list { overflow-y: auto; padding: 0 8px 10px; flex: 1; }
+.video-list ul { list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.video-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    color: var(--texto);
+    font-size: 14px;
+    font-weight: 600;
+}
+.video-list li:hover { background: var(--painel-2); }
+.video-list li.selected { background: var(--acento-suave); color: var(--forte); box-shadow: inset 3px 0 0 var(--acento); }
+.video-list li .marca {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    border-radius: 50%;
+    border: 2px solid var(--suave);
+    background: transparent;
+    display: grid;
+    place-items: center;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 0;
+}
+.video-list li .marca:hover { border-color: var(--ok); }
+.video-list li.concluida .marca { background: var(--ok); border-color: var(--ok); }
+.video-list li .texto-aula { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.video-list li .titulo-aula { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.video-list li .duracao-aula { color: var(--suave); font-size: 12px; font-weight: 500; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.video-list li .assistindo { font-size: 11px; font-weight: 700; color: var(--acento-forte); text-transform: uppercase; letter-spacing: .04em; }
+[data-tema="escuro"] .video-list li .assistindo { color: var(--acento); }
+.video-list::-webkit-scrollbar { width: 8px; }
+.video-list::-webkit-scrollbar-thumb { background: var(--borda); border-radius: 4px; }
+.sem-resultado { color: var(--suave); text-align: center; padding: 20px; font-size: 14px; }
+
+/* ---------- Comentários e perguntas ---------- */
+.interacoes { margin-top: 24px; }
+.abas-interacao { display: flex; gap: 4px; border-bottom: 1px solid var(--borda); margin-bottom: 16px; }
+.aba-interacao {
+    padding: 10px 16px;
+    border: 0;
+    background: none;
+    color: var(--suave);
+    font: 700 15px var(--fonte);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+.aba-interacao[aria-selected="true"] { color: var(--forte); border-bottom-color: var(--acento); }
+.dica-aula { color: var(--suave); font-size: 13px; margin-bottom: 10px; }
+.aviso-comunidade {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--painel-2);
+    border: 1px solid var(--borda);
+    margin-bottom: 14px;
+    font-size: 14px;
+}
+.aviso-comunidade strong { color: var(--forte); }
+.caixa-escrever {
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+    padding: 12px;
+}
+.caixa-escrever textarea {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--forte);
+    font: 15px var(--fonte);
+    resize: vertical;
+    min-height: 64px;
+}
+.caixa-escrever textarea:focus { outline: none; }
+.caixa-escrever:focus-within { border-color: var(--acento); }
+.btn-acao {
+    display: block;
+    margin: 8px 0 0 auto;
+    padding: 9px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--acento);
+    color: var(--acento-texto);
+    font: 700 14px var(--fonte);
+    cursor: pointer;
+}
+.btn-acao:disabled { opacity: .6; cursor: wait; }
+.lista-interacao { list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.lista-interacao li { padding: 14px 16px; border-radius: 12px; background: var(--painel); border: 1px solid var(--borda); font-size: 14px; }
+.lista-interacao li.vazio { color: var(--suave); text-align: center; border-style: dashed; }
+.lista-interacao .meta { color: var(--suave); font-size: 12px; margin-bottom: 4px; }
+.lista-interacao .meta strong { color: var(--forte); font-size: 14px; margin-right: 6px; }
+.lista-interacao p { white-space: pre-wrap; color: var(--texto); }
+.link-acao { margin-top: 6px; background: none; border: 0; color: var(--perigo); font: 12px var(--fonte); cursor: pointer; padding: 0; }
+.resposta { margin-top: 10px; padding: 10px 12px; border-left: 3px solid var(--ok); background: var(--painel-2); border-radius: 8px; }
+.resposta strong { color: var(--ok); font-size: 12px; }
+.resposta.aguardando { border-left-color: var(--acento); color: var(--suave); font-size: 13px; }
+
+/* ---------- Rodapé ---------- */
+.rodape {
+    border-top: 1px solid var(--borda);
+    padding: 20px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: space-between;
+    color: var(--suave);
+    font-size: 13px;
+}
+.rodape .redes { display: flex; gap: 16px; }
+.rodape a { color: var(--suave); text-decoration: none; }
+.rodape a:hover { color: var(--acento); }
+
+/* ---------- Telas menores ---------- */
+@media (max-width: 1024px) {
+    .pagina-aula { grid-template-columns: 1fr; padding: 12px 12px 32px; gap: 16px; }
+    .coluna-lista { position: static; max-height: 70vh; }
+    /* No celular a lista vem logo depois das ações e antes dos comentários */
+    .coluna-video { display: contents; }
+    .player { order: 1; }
+    .info-aula { order: 2; }
+    .aviso-certificado { order: 3; margin-top: 0; }
+    .coluna-lista { order: 4; }
+    .interacoes { order: 5; margin-top: 0; }
+}
+@media (max-width: 600px) {
+    .topo { padding: 8px 12px; gap: 10px; }
+    .topo .marca small { display: none; }
+    .topo .marca strong { font-size: 14px; }
+    .player { border-radius: 0; margin: -12px -12px 0; width: calc(100% + 24px); }
+    .info-aula h1 { font-size: 17px; }
+    .separador { display: none; }
+}
