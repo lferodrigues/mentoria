@@ -1,21 +1,19 @@
 /*
  * POST /api/vandinho  { mensagens: [{ papel: 'aluno'|'vandinho', texto }] }   (aluno logado)
- * Vandinho I.A: tira dúvidas de informática usando a API do DeepSeek (formato compatível com a
- * Anthropic, https://api-docs.deepseek.com/guides/anthropic_api). Pesquisa na web com a ferramenta
- * deepseek_web_search e responde citando as fontes.
+ * Vandinho I.A: tira dúvidas de informática usando o Llama (Meta) pela API do Groq,
+ * que tem plano gratuito (com limite de perguntas por minuto e por dia).
+ * Endpoint compatível com o formato da OpenAI: https://console.groq.com/docs
  *
  * Variáveis de ambiente (Vercel > Project > Settings > Environment Variables):
- *   DEEPSEEK_API_KEY    chave da API do DeepSeek (obrigatória)  https://platform.deepseek.com/api_keys
- *   VANDINHO_MODELO     opcional, padrão deepseek-flash (ou deepseek-v4-pro, mais caro)
+ *   GROQ_API_KEY         chave da API do Groq (obrigatória)  https://console.groq.com/keys
+ *   VANDINHO_MODELO      opcional, padrão llama-3.3-70b-versatile (ou llama-3.1-8b-instant, mais rápido e com limite diário maior)
  *   VANDINHO_LIMITE_HORA opcional, perguntas por aluno por hora (padrão 30)
  */
 'use strict';
-const Anthropic = require('@anthropic-ai/sdk');
 const { preparar, corpo, verificarToken } = require('./_comum');
 
-const AnthropicCliente = Anthropic.default || Anthropic;
-const DEEPSEEK_URL = 'https://api.deepseek.com/anthropic';
-const MODELO = process.env.VANDINHO_MODELO || 'deepseek-flash';
+const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const MODELO = process.env.VANDINHO_MODELO || 'llama-3.3-70b-versatile';
 const LIMITE_HORA = Number(process.env.VANDINHO_LIMITE_HORA || 30);
 
 const SISTEMA = [
@@ -26,13 +24,12 @@ const SISTEMA = [
     '',
     'Como responder:',
     '- Sempre em português do Brasil, com linguagem simples, didática e acolhedora.',
-    '- Use a ferramenta de busca na web para confirmar a resposta em fontes confiáveis (documentação oficial,',
-    '  sites de tecnologia conhecidos) e baseie a resposta no que encontrou. Faça poucas buscas (1 ou 2).',
     '- Para tarefas, dê o passo a passo numerado, com os nomes exatos dos menus e botões.',
     '- Seja objetivo: em geral até uns 250 palavras. Use **negrito** para nomes de botões e menus.',
-    '- Não escreva uma seção de fontes nem links no texto: o site mostra as fontes automaticamente.',
+    '- Você não tem acesso à internet. Se não tiver certeza ou se o assunto mudar com frequência (versões,',
+    '  preços, notícias), diga isso com honestidade e sugira onde o aluno pode confirmar. Não invente links.',
     '- Se a pergunta não for sobre informática ou tecnologia, diga com gentileza que só ajuda com informática',
-    '  e sugira que o aluno use "Pergunte ao professor" na aula para outros assuntos. Nesse caso não pesquise.',
+    '  e sugira que o aluno use "Pergunte ao professor" na aula para outros assuntos.',
     '- Nunca peça senhas, CPF ou dados pessoais.'
 ].join('\n');
 
@@ -65,57 +62,32 @@ function limparMensagens(lista) {
     return final;
 }
 
-function separarResposta(resposta) {
-    let texto = '';
-    const fontes = [];
-    const vistas = new Map();
-    const resultadosBusca = [];
-    function addFonte(url, titulo) {
-        if (!/^https?:\/\//i.test(url || '')) { return 0; }
-        if (!vistas.has(url)) {
-            fontes.push({ url, titulo: String(titulo || url).slice(0, 200) });
-            vistas.set(url, fontes.length);
-        }
-        return vistas.get(url);
-    }
-    (resposta.content || []).forEach((b) => {
-        if (b.type === 'text') {
-            const refs = [];
-            (b.citations || []).forEach((c) => {
-                if (c.type === 'web_search_result_location') {
-                    const n = addFonte(c.url, c.title);
-                    if (n && !refs.includes(n)) { refs.push(n); }
-                }
-            });
-            texto += b.text + (refs.length ? refs.map((n) => '[' + n + ']').join('') : '');
-        } else if (b.type === 'web_search_tool_result' && Array.isArray(b.content)) {
-            b.content.forEach((r) => { if (r.type === 'web_search_result') { resultadosBusca.push(r); } });
-        }
-    });
-    // Se o modelo não citou trechos, mostra os primeiros resultados que ele consultou
-    if (!fontes.length) { resultadosBusca.slice(0, 4).forEach((r) => addFonte(r.url, r.title)); }
-    return { texto: texto.trim(), fontes };
-}
-
 async function perguntarAoModelo(mensagens) {
-    const cliente = new AnthropicCliente({ apiKey: process.env.DEEPSEEK_API_KEY, baseURL: DEEPSEEK_URL, timeout: 55000, maxRetries: 1 });
-    const conversa = mensagens.slice();
-    let resposta;
-    // pause_turn: a busca demorou e o servidor pede para continuar o mesmo turno
-    for (let i = 0; i < 3; i++) {
-        resposta = await cliente.messages.create({
-            model: MODELO,
-            max_tokens: 4000,
-            thinking: { type: 'disabled' },
-            system: SISTEMA,
-            // Busca na web do próprio DeepSeek (o nome não existe nos tipos do SDK, mas é aceito)
-            tools: [{ type: 'deepseek_web_search', name: 'deepseek_web_search' }],
-            messages: conversa
+    const controle = new AbortController();
+    const tempo = setTimeout(() => controle.abort(), 50000);
+    try {
+        const r = await fetch(GROQ_URL, {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + process.env.GROQ_API_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                model: MODELO,
+                max_tokens: 1500,
+                temperature: 0.4,
+                messages: [{ role: 'system', content: SISTEMA }].concat(mensagens)
+            }),
+            signal: controle.signal
         });
-        if (resposta.stop_reason !== 'pause_turn') { break; }
-        conversa.push({ role: 'assistant', content: resposta.content });
+        const json = await r.json().catch(() => ({}));
+        if (!r.ok) {
+            const erro = new Error((json.error && json.error.message) || ('status ' + r.status));
+            erro.status = r.status;
+            throw erro;
+        }
+        const escolha = (json.choices || [])[0] || {};
+        return String((escolha.message && escolha.message.content) || '').trim();
+    } finally {
+        clearTimeout(tempo);
     }
-    return resposta;
 }
 
 module.exports = async (req, res) => {
@@ -124,8 +96,8 @@ module.exports = async (req, res) => {
     let usuario;
     try { usuario = await verificarToken(token); } catch (e) { return res.status(401).json({ ok: false, erro: 'Faça login de novo.' }); }
 
-    if (!process.env.DEEPSEEK_API_KEY) {
-        return res.status(503).json({ ok: false, erro: 'O Vandinho ainda não foi configurado (falta DEEPSEEK_API_KEY na Vercel).' });
+    if (!process.env.GROQ_API_KEY) {
+        return res.status(503).json({ ok: false, erro: 'O Vandinho ainda não foi configurado (falta GROQ_API_KEY na Vercel).' });
     }
     const mensagens = limparMensagens(corpo(req).mensagens);
     if (!mensagens.length) { return res.status(400).json({ ok: false, erro: 'Escreva sua dúvida.' }); }
@@ -133,25 +105,19 @@ module.exports = async (req, res) => {
         return res.status(429).json({ ok: false, erro: 'Você fez muitas perguntas na última hora. Tente de novo daqui a pouco.' });
     }
 
-    let resposta;
+    let texto;
     try {
-        resposta = await perguntarAoModelo(mensagens);
+        texto = await perguntarAoModelo(mensagens);
     } catch (e) {
-        console.error('DeepSeek', e.status, e.message);
+        console.error('Groq', e.status, e.message);
         const status = e.status === 429 ? 429 : 502;
-        return res.status(status).json({ ok: false, erro: status === 429 ? 'O Vandinho está com muitas perguntas agora. Tente de novo em instantes.' : 'O Vandinho não conseguiu responder agora. Tente de novo.' });
+        return res.status(status).json({ ok: false, erro: status === 429 ? 'O Vandinho atingiu o limite de perguntas por agora. Tente de novo daqui a pouco.' : 'O Vandinho não conseguiu responder agora. Tente de novo.' });
     }
-
-    if (resposta.stop_reason === 'refusal') {
-        return res.status(200).json({ ok: true, texto: 'Desculpe, não posso ajudar com essa pergunta. Que tal perguntar algo sobre informática?', fontes: [] });
-    }
-    const { texto, fontes } = separarResposta(resposta);
     return res.status(200).json({
         ok: true,
         texto: texto || 'Não consegui montar uma resposta. Pode reformular a pergunta?',
-        fontes
+        fontes: []
     });
 };
 
-module.exports.separarResposta = separarResposta;
 module.exports.limparMensagens = limparMensagens;

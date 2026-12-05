@@ -1,7 +1,7 @@
 /*
  * Vandinho I.A: chat de dúvidas de informática na área do aluno.
  * Abre num painel lateral pelo botão [data-vandinho-abrir]. As perguntas vão para /api/vandinho
- * (função da Vercel), que pesquisa na web e responde com as fontes.
+ * (função da Vercel), que responde usando o Llama pela API do Groq.
  * A conversa fica salva só neste navegador (sessionStorage) enquanto a aba estiver aberta.
  */
 (function () {
@@ -75,7 +75,7 @@
             '<section class="vd" id="vandinho" role="dialog" aria-modal="true" aria-labelledby="vd-titulo" hidden>' +
             '  <header class="vd-topo">' +
             '    <span class="vd-avatar" aria-hidden="true">🤖</span>' +
-            '    <div><h2 id="vd-titulo">Vandinho I.A</h2><p>Tira dúvidas de informática pesquisando na internet</p></div>' +
+            '    <div><h2 id="vd-titulo">Vandinho I.A</h2><p>Tira suas dúvidas de informática</p></div>' +
             '    <button type="button" class="vd-limpar" title="Nova conversa">Nova conversa</button>' +
             '    <button type="button" class="vd-x" data-vandinho-fechar aria-label="Fechar">×</button>' +
             '  </header>' +
@@ -84,7 +84,7 @@
             '    <textarea rows="1" maxlength="2000" placeholder="Digite sua dúvida de informática..." aria-label="Sua dúvida"></textarea>' +
             '    <button type="submit" class="vd-enviar" aria-label="Enviar">➤</button>' +
             '  </form>' +
-            '  <p class="vd-aviso">O Vandinho pode errar. Confira as fontes e, se precisar, pergunte ao professor.</p>' +
+            '  <p class="vd-aviso">O Vandinho pode errar. Se precisar, pergunte ao professor.</p>' +
             '</section>';
         while (painel.firstChild) { document.body.appendChild(painel.firstChild); }
         el.painel = document.getElementById('vandinho');
@@ -171,7 +171,7 @@
         var html;
         if (!conversa.length) {
             html = '<div class="vd-boasvindas"><span aria-hidden="true">👋</span><p><strong>Oi! Eu sou o Vandinho.</strong> Me pergunte qualquer coisa de informática: ' +
-                'eu pesquiso na internet, explico passo a passo e mostro as fontes.</p>' +
+                'eu explico passo a passo, do jeito mais simples.</p>' +
                 '<div class="vd-sugestoes">' + SUGESTOES.map(function (s) {
                     return '<button type="button" data-sugestao="' + esc(s) + '">' + esc(s) + '</button>';
                 }).join('') + '</div></div>';
@@ -179,7 +179,7 @@
             html = conversa.map(htmlMensagem).join('');
         }
         if (enviando) {
-            html += '<div class="vd-msg vd-msg--bot"><div class="vd-balao vd-pensando"><span></span><span></span><span></span> Pesquisando na internet...</div></div>';
+            html += '<div class="vd-msg vd-msg--bot"><div class="vd-balao vd-pensando"><span></span><span></span><span></span> Pensando...</div></div>';
         }
         el.msgs.innerHTML = html;
         el.msgs.scrollTop = el.msgs.scrollHeight;
