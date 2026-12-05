@@ -1,0 +1,152 @@
+/* Área do aluno com a mesma paleta do painel do administrador e da página inicial.
+   Carregado depois de estilo-video-aula.css, só troca cores e acabamento. */
+:root {
+    --fundo: #040c22;
+    --fundo-2: #071636;
+    --painel: #0b1d45;
+    --borda: rgba(80, 160, 255, 0.18);
+    --texto: #c9d6ee;
+    --suave: #8ea0c2;
+    --ciano: #2cc8ff;
+    --azul: #1f6bff;
+    --ok: #3ddc97;
+    --destaque: #ffd166;
+    --fonte: 'Public Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    font-family: var(--fonte);
+    background: radial-gradient(circle at 15% 0%, #0d2a66 0%, var(--fundo) 55%) fixed;
+    background-color: var(--fundo);
+    color: var(--texto);
+}
+
+header {
+    background: rgba(4, 12, 34, .92);
+    border-bottom: 1px solid var(--borda);
+    color: #fff;
+    gap: 12px;
+}
+header h4 { font-weight: 700; color: #fff; }
+
+.logout-btn {
+    background: transparent;
+    border: 1px solid var(--borda);
+    color: var(--texto);
+    border-radius: 10px;
+    font-family: var(--fonte);
+}
+.logout-btn:hover { background: rgba(255, 93, 108, .12); border-color: #ff5d6c; color: #fff; }
+
+.player {
+    border: 1px solid var(--borda);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
+}
+
+.video-list {
+    background: rgba(11, 29, 69, .85);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+}
+.video-list h3 { color: #fff; border-bottom-color: var(--borda); }
+.video-list li { border-bottom-color: var(--borda); color: var(--texto); font-size: 15px; }
+.video-list li:hover { background: rgba(44, 200, 255, .08); color: #fff; }
+.video-list li.selected {
+    background: linear-gradient(135deg, var(--ciano), var(--azul));
+    color: #fff;
+    font-weight: 600;
+}
+.video-list li.concluida { color: var(--suave); }
+.video-list li.selected.concluida { color: #fff; }
+.video-list li .marca-concluida { color: var(--ok); }
+.video-list li.selected .marca-concluida { color: #fff; }
+.video-list::-webkit-scrollbar { width: 8px; }
+.video-list::-webkit-scrollbar-thumb { background: var(--borda); border-radius: 4px; }
+
+/* Barra de progresso e botões */
+.barra-progresso {
+    background: rgba(11, 29, 69, .85);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+}
+.btn-concluir {
+    background: linear-gradient(135deg, var(--ciano), var(--azul));
+    border-radius: 10px;
+    font-family: var(--fonte);
+}
+.btn-concluir.feito { background: rgba(61, 220, 151, .15); color: var(--ok); border: 1px solid rgba(61, 220, 151, .5); }
+.btn-certificado {
+    background: linear-gradient(135deg, var(--destaque), #f2a93b);
+    color: #1b1300;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(255, 209, 102, .25);
+}
+.progresso { color: var(--texto); }
+.progresso-trilho { background: var(--fundo-2); border: 1px solid var(--borda); }
+.progresso-preenchimento { background: linear-gradient(90deg, var(--ciano), var(--azul)); }
+
+.aviso-mentoria {
+    background: rgba(255, 209, 102, .1);
+    border-left-color: var(--destaque);
+    color: #fff;
+}
+
+.comment-section {
+    margin: 0 20px 10px;
+    background: rgba(11, 29, 69, .6);
+    border: 1px solid var(--borda);
+    border-radius: 12px;
+}
+.profile-pic { border-color: var(--ciano); }
+.comment-text { color: var(--texto); }
+.comment-text a { color: var(--ciano); }
+
+.social-icons p { color: var(--suave); }
+.social-icons a:hover { color: var(--ciano); }
+
+footer { background: rgba(4, 12, 34, .92); border-top: 1px solid var(--borda); }
+
+/* Comentários e perguntas */
+.interacoes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 0 20px 14px; }
+.interacoes[hidden] { display: none; }
+.painel-interacao {
+    background: rgba(11, 29, 69, .85);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    padding: 16px;
+}
+.painel-interacao h3 { color: #fff; font-size: 17px; margin-bottom: 4px; }
+.dica-aula { color: var(--suave); font-size: 13px; margin-bottom: 10px; }
+.painel-interacao textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: var(--fundo-2);
+    color: #fff;
+    font: 14px var(--fonte);
+    resize: vertical;
+}
+.painel-interacao textarea:focus { outline: none; border-color: var(--ciano); }
+.btn-acao {
+    margin-top: 8px;
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--ciano), var(--azul));
+    color: #fff;
+    font: 700 14px var(--fonte);
+    cursor: pointer;
+}
+.btn-acao:disabled { opacity: .6; cursor: wait; }
+.lista-interacao { list-style: none; margin-top: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+.lista-interacao li { padding: 10px 12px; border-radius: 10px; background: var(--fundo-2); border: 1px solid var(--borda); font-size: 14px; }
+.lista-interacao li.vazio { color: var(--suave); text-align: center; border-style: dashed; }
+.lista-interacao .meta { color: var(--suave); font-size: 12px; margin-bottom: 4px; }
+.lista-interacao .meta strong { color: #fff; }
+.lista-interacao p { white-space: pre-wrap; color: var(--texto); }
+.link-acao { margin-top: 6px; background: none; border: 0; color: #ff8a95; font: 12px var(--fonte); cursor: pointer; padding: 0; }
+.resposta { margin-top: 8px; padding: 8px 10px; border-left: 3px solid var(--ok); background: rgba(61, 220, 151, .08); border-radius: 6px; }
+.resposta strong { color: var(--ok); font-size: 12px; }
+.resposta.aguardando { border-left-color: var(--destaque); background: rgba(255, 209, 102, .08); color: var(--destaque); font-size: 13px; }
+@media (max-width: 768px) { .interacoes { grid-template-columns: 1fr; } }

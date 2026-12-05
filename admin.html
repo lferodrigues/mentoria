@@ -30,6 +30,7 @@
                 <label for="senha">Senha</label>
                 <input type="password" id="senha" autocomplete="current-password" required>
             </div>
+            <div class="turnstile" id="turnstile" hidden></div>
             <button class="btn" type="submit">Entrar</button>
             <p class="erro" id="erro-login" role="alert"></p>
             <p class="dica"><a href="#" id="esqueci-senha">Esqueci minha senha</a></p>
@@ -59,6 +60,7 @@
                 <button class="aba" role="tab" aria-selected="true" data-aba="aulas">Vídeo aulas</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="site">Informações do site</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="alunos">Alunos</button>
+                <button class="aba" role="tab" aria-selected="false" data-aba="perguntas">Perguntas <span class="contador" id="contador-perguntas" hidden></span></button>
             </nav>
         </header>
 
@@ -78,6 +80,7 @@
                         </div>
                         <button class="btn" type="submit">Adicionar aula</button>
                     </form>
+                    <label class="opcao"><input type="checkbox" id="avisar-alunos" checked> Avisar todos os alunos por e-mail quando eu adicionar aulas</label>
                     <div class="previa" id="previa-link" hidden></div>
                     <p class="dica">Pode colar o link do jeito que vem do navegador ou do botão "Compartilhar" (youtube.com/watch?v=..., youtu.be/..., Shorts, Drive). O painel converte sozinho.</p>
 
@@ -112,8 +115,51 @@
                 </form>
             </section>
 
+            <!-- ---------- ABA: PERGUNTAS ---------- -->
+            <section id="aba-perguntas" role="tabpanel" hidden>
+                <div class="cartao">
+                    <div class="lista-topo">
+                        <h2>Perguntas dos alunos</h2>
+                        <label class="opcao" style="margin:0"><input type="checkbox" id="so-pendentes" checked> Só as sem resposta</label>
+                    </div>
+                    <div id="lista-perguntas"></div>
+                    <p class="vazio" id="perguntas-vazio" hidden>Nenhuma pergunta por aqui.</p>
+                </div>
+                <div class="cartao">
+                    <h2>Comentários recentes nas aulas</h2>
+                    <p class="dica" style="margin-bottom:12px">Os comentários aparecem para todos os alunos na aula. Você pode apagar os que não devem ficar.</p>
+                    <div id="lista-comentarios"></div>
+                </div>
+            </section>
+
             <!-- ---------- ABA: ALUNOS ---------- -->
             <section id="aba-alunos" role="tabpanel" hidden>
+                <div class="cartao">
+                    <h2>Link de cadastro</h2>
+                    <p class="dica" style="margin-bottom:12px">Gere um link e envie para o aluno (WhatsApp, e-mail...). Ele abre a página de cadastro do site, onde o próprio aluno cria o login. O link pode ser usado por várias pessoas até vencer ou ser desativado.</p>
+                    <form id="form-convite" class="form-convite">
+                        <div>
+                            <label for="convite-validade">Validade</label>
+                            <select id="convite-validade">
+                                <option value="1">1 dia</option>
+                                <option value="7" selected>7 dias</option>
+                                <option value="30">30 dias</option>
+                                <option value="0">Sem prazo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="convite-nota">Anotação (opcional)</label>
+                            <input type="text" id="convite-nota" maxlength="100" placeholder="Ex.: Turma de dezembro">
+                        </div>
+                        <button class="btn" type="submit">Gerar link de cadastro</button>
+                    </form>
+                    <div class="link-gerado" id="link-gerado" hidden>
+                        <input type="text" id="link-convite" readonly aria-label="Link de cadastro">
+                        <button class="btn" type="button" id="copiar-convite">Copiar</button>
+                        <a class="btn btn--sec" id="whatsapp-convite" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+                    </div>
+                    <ul class="lista-convites" id="lista-convites"></ul>
+                </div>
                 <div class="cartao">
                     <h2>Cadastrar aluno</h2>
                     <form id="form-aluno" class="grade-campos">
@@ -125,6 +171,7 @@
                         <div><label for="al-nascimento">Data de nascimento</label><input type="date" id="al-nascimento"></div>
                         <div><label for="al-telefone">Telefone</label><input type="text" id="al-telefone" maxlength="20"></div>
                         <div style="align-self:end"><button class="btn" type="submit">Cadastrar aluno</button></div>
+                        <label class="opcao largo"><input type="checkbox" id="enviar-boas-vindas" checked> Enviar e-mail para o aluno com o login, a senha e o link da plataforma</label>
                     </form>
                     <p class="dica" style="margin-top:10px">O aluno entra em /login com esse e-mail e senha. Ele pode trocar a senha em "Esqueci minha senha". Você continua logado no painel.</p>
                 </div>
@@ -149,6 +196,7 @@
     <script src="./Assets/js/firebase-config.js"></script>
     <script>window.SITE_DADOS_SEM_AUTO = true;</script>
     <script src="./Assets/js/site-dados.js"></script>
+    <script src="./Assets/js/verificacao.js"></script>
     <script src="./Assets/js/admin-painel.js"></script>
 </body>
 

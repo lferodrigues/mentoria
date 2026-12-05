@@ -32,6 +32,11 @@
         player.src = li.dataset.video;
         atual = li.dataset.id || null;
         atualizarBarra();
+        // Avisa os comentários e perguntas (interacoes.js) qual aula está aberta
+        if (atual) {
+            var aula = aulas.find(function (x) { return x.id === atual; });
+            document.dispatchEvent(new CustomEvent('aula-selecionada', { detail: { id: atual, titulo: aula ? aula.titulo : '' } }));
+        }
     }
 
     // Clique em qualquer aula (funciona também para itens criados depois)
@@ -101,6 +106,13 @@
                 alert('Não foi possível salvar. Tente de novo.');
                 console.warn(erro && erro.message);
             }).then(function () { btnConcluir.disabled = false; });
+        });
+    }
+
+    var sair = document.getElementById('sair');
+    if (sair) {
+        sair.addEventListener('click', function () {
+            firebase.auth().signOut().then(function () { window.location.href = './login'; });
         });
     }
 

@@ -52,3 +52,39 @@ Enquanto o banco estiver vazio, o site continua mostrando o conteúdo que já es
 - `Assets/js/aulas.js`: carrega `/aulas` no `mentoria.html`.
 - `certificado.html`, `Assets/js/certificado.js`, `Assets/css/certificado.css`: certificado.
 - `database.rules.json`: regras de segurança do banco.
+
+## Login com "Não sou robô" e e-mails automáticos (Resend)
+
+As chaves secretas ficam só na Vercel (pasta `api/`), nunca no site.
+
+| Rota | O que faz |
+|---|---|
+| `POST /api/turnstile` | Confere o "Não sou robô" (Cloudflare Turnstile) antes do login |
+| `POST /api/email-boas-vindas` | Só o admin: envia ao aluno novo o login, a senha e o link de acesso |
+| `POST /api/email-nova-aula` | Só o admin: avisa todos os alunos de `/alunos` que entrou aula nova |
+
+Configuração:
+
+1. **Cloudflare Turnstile**: dash.cloudflare.com > Turnstile > *Add widget*, domínio `professorfeliperodrigues.com.br`
+   (e o domínio `.vercel.app`, se usar). Copie a **Site Key** para `TURNSTILE_SITE_KEY` nos dois `firebase-config.js`.
+2. **Resend**: resend.com > *Domains* > adicione `feliperodrigues.net` e crie os registros DNS que ele mostrar.
+   Depois crie uma chave em *API Keys*.
+3. **Vercel** > projeto `mentoria` > Settings > Environment Variables:
+   - `RESEND_API_KEY` = chave do Resend
+   - `EMAIL_REMETENTE` = `Prof. Felipe Rodrigues <contato@feliperodrigues.net>`
+   - `TURNSTILE_SECRET_KEY` = Secret Key do Turnstile
+   Depois, *Redeploy*.
+4. Se o domínio estiver no GitHub Pages (e não na Vercel), preencha `API_BASE` nos `firebase-config.js` com o endereço da Vercel.
+
+Enquanto `TURNSTILE_SITE_KEY` estiver vazia, o login funciona sem a verificação.
+
+## Link de cadastro, comentários e perguntas
+
+- **Link de cadastro**: aba *Alunos* > *Gerar link de cadastro* (validade de 1, 7, 30 dias ou sem prazo).
+  O link abre `/cadastro?convite=CODIGO`, onde o aluno cria o próprio acesso (com "Não sou robô").
+  Os dados vão para `/alunos/{uid}` com o código do link. Dá para desativar um link a qualquer momento.
+- **Comentários** (`/comentarios/{aulaId}`): cada aula tem seus comentários, visíveis para todos os alunos logados.
+  O aluno pode apagar o próprio comentário; o professor apaga qualquer um na aba *Perguntas*.
+- **Perguntas** (`/perguntas/{uid}`): só o aluno e o professor veem. Ao enviar, `/api/email-pergunta` manda um aviso
+  para `contato@feliperodrigues.net` (ou `EMAIL_PROFESSOR`, se definido na Vercel). A resposta é dada na aba *Perguntas*
+  do painel e aparece para o aluno na aula.

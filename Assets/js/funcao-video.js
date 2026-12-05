@@ -35,4 +35,4 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 // Atualiza o ano no rodapé
-document.getElementById('currentYear').textContent = new Date().getFullYear();
+if (document.getElementById('currentYear')) { document.getElementById('currentYear').textContent = new Date().getFullYear(); }

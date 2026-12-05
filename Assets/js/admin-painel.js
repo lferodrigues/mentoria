@@ -9,6 +9,9 @@
  *   /aulas/{id}   = { titulo, url, ordem, oculta, duracao (segundos) }
  *   /alunos/{uid} = { nome, sobrenome, email, cpf, nascimento, telefone, criadoEm, certificadoEm }
  *   /progresso/{uid}/{aulaId} = data em que o aluno concluiu a aula
+ *   /convites/{codigo} = { ativo, criadoEm, expiraEm, nota }  -> links de cadastro
+ *   /comentarios/{aulaId}/{id} = { uid, nome, texto, criadoEm }
+ *   /perguntas/{uid}/{id} = { nome, email, aulaId, aulaTitulo, texto, criadoEm, resposta, respondidaEm }
  *   /site/{secao}/{campo} = "texto"              -> lido pelas páginas públicas
  */
 (function () {
@@ -94,9 +97,39 @@
         e.preventDefault();
         var erro = $('#erro-login');
         erro.textContent = '';
-        auth.signInWithEmailAndPassword($('#email').value.trim(), $('#senha').value)
-            .catch(function () { erro.textContent = 'E-mail ou senha incorretos.'; });
+        var email = $('#email').value.trim(), senha = $('#senha').value;
+        window.Verificacao.verificar()
+            .then(function () {
+                return auth.signInWithEmailAndPassword(email, senha)
+                    .catch(function () { throw new Error('E-mail ou senha incorretos.'); });
+            })
+            .catch(function (falha) { erro.textContent = falha.message; });
     });
+    window.Verificacao.iniciar('#turnstile');
+
+    // ---------- API (pasta /api na Vercel): e-mails pelo Resend ----------
+    function chamarApi(rota, dados) {
+        var base = (window.API_BASE || '').replace(/\/$/, '');
+        return auth.currentUser.getIdToken().then(function (token) {
+            return fetch(base + '/api/' + rota, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                body: JSON.stringify(dados)
+            });
+        }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) {
+                if (!r.ok || !j.ok) { throw new Error(j.erro || ('erro ' + r.status)); }
+                return j;
+            });
+        }, function () { throw new Error('sem conexão com a API'); });
+    }
+
+    function avisarAlunos(titulos) {
+        if (!$('#avisar-alunos').checked || !titulos.length) { return; }
+        chamarApi('email-nova-aula', { titulos: titulos })
+            .then(function (j) { avisar('E-mail de aula nova enviado para ' + j.enviados + ' aluno(s).'); })
+            .catch(function (e) { avisar('Aula salva, mas o e-mail para os alunos falhou: ' + e.message, true); });
+    }
 
     $('#esqueci-senha').addEventListener('click', function (e) {
         e.preventDefault();
@@ -108,7 +141,8 @@
     });
 
     document.querySelectorAll('[data-sair]').forEach(function (b) {
-        b.addEventListener('click', function () { auth.signOut(); });
+        // Recarrega a página ao sair para desligar as leituras do banco do administrador
+        b.addEventListener('click', function () { auth.signOut().then(function () { window.location.reload(); }); });
     });
 
     $('#voltar-login').addEventListener('click', function () { mostrarTela('tela-login'); });
@@ -147,6 +181,12 @@
         iniciarAulas();
         iniciarSite();
         iniciarAlunos();
+        iniciarConvites();
+        iniciarPerguntas();
+    }
+
+    function dataHora(ms) {
+        return ms ? new Date(ms).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
     }
 
     // ---------- Duração (segundos <-> "h:mm:ss") ----------
@@ -440,7 +480,8 @@
 
     $('#form-aula').addEventListener('submit', function (e) {
         e.preventDefault();
-        var titulo = $('#aula-titulo').value.trim();
+        // Se colou um título que já tem "Aula NN" depois da sugestão automática, tira a sugestão
+        var titulo = $('#aula-titulo').value.trim().replace(/^Aula\s+\d+\s*-\s*(?=Aula\s+\d+)/i, '');
         var url = SD.converterVideo(inputLinkNovo.value);
         if (!url) { avisar('Link de vídeo inválido.', true); return; }
         var botao = this.querySelector('button');
@@ -448,6 +489,7 @@
         adicionar([{ titulo: titulo, url: url }])
             .then(function () {
                 avisar('Aula adicionada no fim da lista.');
+                avisarAlunos([titulo]);
                 $('#form-aula').reset();
                 previa.hidden = true;
             })
@@ -469,6 +511,7 @@
         adicionar(itens)
             .then(function () {
                 $('#lote').value = ruins.join('\n');
+                avisarAlunos(itens.map(function (i) { return i.titulo; }));
                 avisar(itens.length + ' aula(s) adicionada(s).' + (ruins.length ? ' ' + ruins.length + ' linha(s) com problema ficaram no campo.' : ''), ruins.length > 0);
             })
             .catch(falhou);
@@ -551,7 +594,9 @@
             var app = obterAppCadastro();
             var nome = $('#al-nome').value.trim(), sobrenome = $('#al-sobrenome').value.trim();
             var email = $('#al-email').value.trim().toLowerCase();
-            app.auth().createUserWithEmailAndPassword(email, $('#al-senha').value)
+            var senha = $('#al-senha').value;
+            var enviarEmail = $('#enviar-boas-vindas').checked;
+            app.auth().createUserWithEmailAndPassword(email, senha)
                 .then(function (cred) {
                     return cred.user.updateProfile({ displayName: nome + ' ' + sobrenome }).then(function () {
                         // Grava os dados com a conta do próprio aluno (as regras permitem)
@@ -567,8 +612,13 @@
                     });
                 })
                 .then(function () {
-                    avisar('Aluno ' + nome + ' cadastrado.');
                     form.reset();
+                    $('#enviar-boas-vindas').checked = enviarEmail;
+                    if (!enviarEmail) { avisar('Aluno ' + nome + ' cadastrado.'); return; }
+                    avisar('Aluno ' + nome + ' cadastrado. Enviando e-mail...');
+                    return chamarApi('email-boas-vindas', { nome: nome, email: email, senha: senha })
+                        .then(function () { avisar('Aluno ' + nome + ' cadastrado e e-mail de acesso enviado.'); })
+                        .catch(function (e) { avisar('Aluno cadastrado, mas o e-mail não foi enviado: ' + e.message, true); });
                 })
                 .catch(function (erro) {
                     var msgs = {
@@ -607,6 +657,169 @@
                 el('td', { texto: a.cpf || '' }),
                 el('td', { texto: n + ' / ' + visiveis.length }),
                 el('td', { classe: a.certificadoEm ? 'ok' : '', texto: cert })
+            ]));
+        });
+    }
+
+    // =====================================================================
+    // LINK DE CADASTRO (convites)
+    // =====================================================================
+    function codigoAleatorio() {
+        var letras = 'abcdefghijkmnpqrstuvwxyz23456789';
+        var bytes = new Uint8Array(20);
+        crypto.getRandomValues(bytes);
+        return Array.prototype.map.call(bytes, function (b) { return letras[b % letras.length]; }).join('');
+    }
+
+    function linkDoConvite(codigo) {
+        return window.location.origin + '/cadastro?convite=' + codigo;
+    }
+
+    function mostrarLink(codigo) {
+        var link = linkDoConvite(codigo);
+        $('#link-gerado').hidden = false;
+        $('#link-convite').value = link;
+        $('#whatsapp-convite').href = 'https://wa.me/?text=' + encodeURIComponent(
+            'Olá! Faça seu cadastro na Mentoria Completa de Informática do professor Felipe Rodrigues: ' + link);
+    }
+
+    function iniciarConvites() {
+        $('#form-convite').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var dias = parseInt($('#convite-validade').value, 10);
+            var codigo = codigoAleatorio();
+            var dados = { ativo: true, criadoEm: firebase.database.ServerValue.TIMESTAMP, nota: $('#convite-nota').value.trim() };
+            if (dias > 0) { dados.expiraEm = Date.now() + dias * 86400000; }
+            db.ref('convites/' + codigo).set(dados)
+                .then(function () {
+                    mostrarLink(codigo);
+                    $('#link-convite').select();
+                    avisar('Link de cadastro gerado.');
+                    $('#convite-nota').value = '';
+                })
+                .catch(falhou);
+        });
+
+        $('#copiar-convite').addEventListener('click', function () {
+            navigator.clipboard.writeText($('#link-convite').value).then(function () { avisar('Link copiado.'); });
+        });
+
+        db.ref('convites').on('value', function (snap) {
+            var lista = $('#lista-convites');
+            lista.textContent = '';
+            var itens = [];
+            snap.forEach(function (f) { itens.push({ codigo: f.key, v: f.val() || {} }); });
+            itens.sort(function (a, b) { return (b.v.criadoEm || 0) - (a.v.criadoEm || 0); });
+            itens.forEach(function (c) {
+                var vencido = c.v.expiraEm && c.v.expiraEm < Date.now();
+                var valido = c.v.ativo && !vencido;
+                var status = !c.v.ativo ? 'Desativado' : vencido ? 'Vencido' : (c.v.expiraEm ? 'Vale até ' + dataHora(c.v.expiraEm) : 'Sem prazo');
+                lista.appendChild(el('li', { classe: valido ? '' : 'inativo' }, [
+                    el('span', { classe: 'etiqueta' + (valido ? '' : ' ruim'), texto: valido ? 'Ativo' : 'Inativo' }),
+                    el('span', { classe: 'info', texto: (c.v.nota ? c.v.nota + ' · ' : '') + 'criado em ' + dataHora(c.v.criadoEm) + ' · ' + status }),
+                    valido ? el('button', { classe: 'btn btn--sec', type: 'button', texto: 'Mostrar link', onclick: function () { mostrarLink(c.codigo); } }) : null,
+                    valido ? el('button', { classe: 'btn btn--perigo', type: 'button', texto: 'Desativar', onclick: function () {
+                        if (!confirm('Desativar este link? Quem ainda não se cadastrou não vai conseguir usar.')) { return; }
+                        db.ref('convites/' + c.codigo + '/ativo').set(false).then(function () { avisar('Link desativado.'); }).catch(falhou);
+                    } }) : null
+                ]));
+            });
+        }, falhou);
+    }
+
+    // =====================================================================
+    // PERGUNTAS E COMENTÁRIOS
+    // =====================================================================
+    var perguntas = [];
+    function iniciarPerguntas() {
+        db.ref('perguntas').on('value', function (snap) {
+            perguntas = [];
+            snap.forEach(function (aluno) {
+                aluno.forEach(function (p) {
+                    perguntas.push(Object.assign({ uid: aluno.key, id: p.key }, p.val()));
+                });
+            });
+            perguntas.sort(function (a, b) { return (b.criadoEm || 0) - (a.criadoEm || 0); });
+            desenharPerguntas();
+        }, falhou);
+        $('#so-pendentes').addEventListener('change', desenharPerguntas);
+
+        db.ref('comentarios').on('value', function (snap) {
+            var todos = [];
+            snap.forEach(function (aula) {
+                aula.forEach(function (c) { todos.push(Object.assign({ aulaId: aula.key, id: c.key }, c.val())); });
+            });
+            todos.sort(function (a, b) { return (b.criadoEm || 0) - (a.criadoEm || 0); });
+            desenharComentarios(todos.slice(0, 50));
+        }, falhou);
+    }
+
+    function desenharPerguntas() {
+        var caixa = $('#lista-perguntas');
+        if (editandoResposta) { redesenharPerguntas = true; return; }
+        caixa.textContent = '';
+        var pendentes = perguntas.filter(function (p) { return !p.resposta; }).length;
+        $('#contador-perguntas').hidden = !pendentes;
+        $('#contador-perguntas').textContent = pendentes;
+        var lista = $('#so-pendentes').checked ? perguntas.filter(function (p) { return !p.resposta; }) : perguntas;
+        $('#perguntas-vazio').hidden = lista.length > 0;
+        lista.forEach(function (p) {
+            var campo = el('textarea', { placeholder: 'Escreva a resposta para o aluno...', maxlength: '3000' });
+            campo.value = rascunhos[p.id] !== undefined ? rascunhos[p.id] : (p.resposta || '');
+            campo.addEventListener('input', function () { rascunhos[p.id] = campo.value; });
+            campo.addEventListener('focus', function () { editandoResposta = true; });
+            campo.addEventListener('blur', function () {
+                editandoResposta = false;
+                if (redesenharPerguntas) { redesenharPerguntas = false; setTimeout(desenharPerguntas, 0); }
+            });
+            var salvar = el('button', { classe: 'btn', type: 'button', texto: p.resposta ? 'Atualizar resposta' : 'Responder' });
+            salvar.addEventListener('mousedown', function (e) { e.preventDefault(); });
+            salvar.addEventListener('click', function () {
+                var texto = campo.value.trim();
+                if (!texto) { avisar('Escreva a resposta.', true); return; }
+                editandoResposta = false;
+                delete rascunhos[p.id];
+                db.ref('perguntas/' + p.uid + '/' + p.id).update({ resposta: texto, respondidaEm: firebase.database.ServerValue.TIMESTAMP })
+                    .then(function () { avisar('Resposta salva. O aluno vê na aula.'); })
+                    .catch(falhou);
+            });
+            caixa.appendChild(el('div', { classe: 'pergunta' + (p.resposta ? ' respondida' : '') }, [
+                el('p', { classe: 'meta' }, [
+                    el('strong', { texto: p.nome || 'Aluno' }),
+                    document.createTextNode(' (' + (p.email || '') + ') · ' + (p.aulaTitulo || 'Aula') + ' · ' + dataHora(p.criadoEm) +
+                        (p.resposta ? ' · respondida em ' + dataHora(p.respondidaEm) : ''))
+                ]),
+                el('p', { classe: 'texto', texto: p.texto || '' }),
+                campo,
+                el('div', { classe: 'acoes' }, [
+                    salvar,
+                    p.email ? el('a', { classe: 'btn btn--sec', href: 'mailto:' + p.email + '?subject=' + encodeURIComponent('Sua pergunta: ' + (p.aulaTitulo || '')), texto: 'Responder por e-mail' }) : null,
+                    el('button', { classe: 'btn btn--perigo', type: 'button', texto: 'Apagar', onclick: function () {
+                        if (!confirm('Apagar esta pergunta?')) { return; }
+                        db.ref('perguntas/' + p.uid + '/' + p.id).remove().then(function () { avisar('Pergunta apagada.'); }).catch(falhou);
+                    } })
+                ])
+            ]));
+        });
+    }
+    var editandoResposta = false, redesenharPerguntas = false, rascunhos = {};
+
+    function desenharComentarios(lista) {
+        var caixa = $('#lista-comentarios');
+        caixa.textContent = '';
+        if (!lista.length) { caixa.appendChild(el('p', { classe: 'vazio', texto: 'Nenhum comentário ainda.' })); return; }
+        var titulos = {};
+        aulas.forEach(function (a) { titulos[a.id] = a.titulo; });
+        lista.forEach(function (c) {
+            caixa.appendChild(el('div', { classe: 'comentario-admin' }, [
+                el('div', { classe: 'corpo' }, [
+                    el('div', { classe: 'dica', texto: (c.nome || 'Aluno') + ' · ' + (titulos[c.aulaId] || 'Aula') + ' · ' + dataHora(c.criadoEm) }),
+                    el('p', { texto: c.texto || '' })
+                ]),
+                el('button', { classe: 'icone icone--perigo', type: 'button', title: 'Apagar comentário', 'aria-label': 'Apagar comentário', texto: '🗑', onclick: function () {
+                    if (!confirm('Apagar este comentário?')) { return; }
+                    db.ref('comentarios/' + c.aulaId + '/' + c.id).remove().then(function () { avisar('Comentário apagado.'); }).catch(falhou);
+                } })
             ]));
         });
     }

@@ -2,7 +2,6 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "site": {
       ".read": true,
       ".write": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
@@ -12,39 +11,71 @@
         }
       }
     },
-
     "aulas": {
       ".read": "auth != null",
       ".write": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
-      ".indexOn": ["ordem"],
+      ".indexOn": [
+        "ordem"
+      ],
       "$aulaId": {
         ".validate": "newData.hasChildren(['titulo', 'url', 'ordem'])",
-        "titulo": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200" },
-        "url": { ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500" },
-        "ordem": { ".validate": "newData.isNumber()" },
-        "oculta": { ".validate": "newData.isBoolean()" },
-        "duracao": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
-        "$outro": { ".validate": false }
+        "titulo": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "url": {
+          ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500"
+        },
+        "ordem": {
+          ".validate": "newData.isNumber()"
+        },
+        "oculta": {
+          ".validate": "newData.isBoolean()"
+        },
+        "duracao": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400"
+        },
+        "$outro": {
+          ".validate": false
+        }
       }
     },
-
     "alunos": {
       ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && (auth.uid === $uid || auth.token.email.toLowerCase() === 'contato@feliperodrigues.net')",
-        "nome": { ".validate": "newData.isString() && newData.val().length <= 100" },
-        "sobrenome": { ".validate": "newData.isString() && newData.val().length <= 100" },
-        "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
-        "cpf": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "nascimento": { ".validate": "newData.isString() && newData.val().length <= 10" },
-        "telefone": { ".validate": "newData.isString() && newData.val().length <= 20" },
-        "criadoEm": { ".validate": "newData.isNumber()" },
-        "certificadoEm": { ".validate": "newData.isNumber()" },
-        "$outro": { ".validate": false }
+        "nome": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "sobrenome": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "cpf": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "nascimento": {
+          ".validate": "newData.isString() && newData.val().length <= 10"
+        },
+        "telefone": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "criadoEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "certificadoEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "convite": {
+          ".validate": "newData.isString() && root.child('convites').child(newData.val()).child('ativo').val() === true && (!root.child('convites').child(newData.val()).child('expiraEm').exists() || root.child('convites').child(newData.val()).child('expiraEm').val() > now)"
+        },
+        "$outro": {
+          ".validate": false
+        }
       }
     },
-
     "progresso": {
       ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
       "$uid": {
@@ -52,6 +83,94 @@
         ".write": "auth != null && auth.uid === $uid",
         "$aulaId": {
           ".validate": "newData.isNumber() && root.child('aulas').child($aulaId).exists()"
+        }
+      }
+    },
+    "convites": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      ".write": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$codigo": {
+        ".read": true,
+        ".validate": "$codigo.matches(/^[a-z0-9]{10,40}$/) && newData.hasChildren(['ativo', 'criadoEm'])",
+        "ativo": {
+          ".validate": "newData.isBoolean()"
+        },
+        "criadoEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "expiraEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "nota": {
+          ".validate": "newData.isString() && newData.val().length <= 100"
+        },
+        "$outro": {
+          ".validate": false
+        }
+      }
+    },
+    "comentarios": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$aulaId": {
+        ".read": "auth != null",
+        ".indexOn": [
+          "criadoEm"
+        ],
+        "$id": {
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && root.child('aulas').child($aulaId).exists()) || (!newData.exists() && (data.child('uid').val() === auth.uid || auth.token.email.toLowerCase() === 'contato@feliperodrigues.net')))",
+          ".validate": "newData.hasChildren(['uid', 'nome', 'texto', 'criadoEm'])",
+          "uid": {
+            ".validate": "newData.isString()"
+          },
+          "nome": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "texto": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+          },
+          "criadoEm": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$outro": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "perguntas": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$id": {
+          ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || auth.token.email.toLowerCase() === 'contato@feliperodrigues.net')",
+          ".validate": "newData.hasChildren(['nome', 'email', 'aulaId', 'texto', 'criadoEm'])",
+          "nome": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "aulaId": {
+            ".validate": "newData.isString() && root.child('aulas').child(newData.val()).exists()"
+          },
+          "aulaTitulo": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "texto": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          },
+          "criadoEm": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "resposta": {
+            ".validate": "newData.isString() && newData.val().length <= 3000 && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'"
+          },
+          "respondidaEm": {
+            ".validate": "newData.isNumber() && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'"
+          },
+          "$outro": {
+            ".validate": false
+          }
         }
       }
     }

@@ -10,6 +10,7 @@
     <link rel="shortcut icon" href="Assets/img/logo.ico" type="image/x-icon" />
     <title>Felipe Rodrigues | Video Aula</title>
     <link rel="stylesheet" href="./Assets/css/estilo-video-aula.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
     <script src="./Assets/js/funcao-video.js"></script>
     <style>
 .logout-btn {
@@ -107,6 +108,8 @@
 }
  
     </style>
+    <!-- Cores da área do aluno (mesma paleta do painel) -->
+    <link rel="stylesheet" href="./Assets/css/aluno.css">
 </head>
 <body>
     <!-- Cabeçalho -->
@@ -117,7 +120,7 @@
         <h4> Mentoria de Informática </h4>
         <nav>
             <!-- Botão de logout -->
-            <button class="logout-btn" onclick="window.location.href='https://feliperodrigues.net.br/login'">
+            <button class="logout-btn" id="sair" type="button">
                 <i class="fa fa-sign-out"></i> Sair
             </button>
         </nav>
@@ -191,6 +194,28 @@
         </div>
         <a class="btn-certificado" id="btn-certificado" href="./certificado.html" hidden>🎓 Gerar certificado</a>
     </div>
+
+    <!-- Comentários e perguntas da aula aberta -->
+    <section class="interacoes" id="interacoes" hidden>
+        <div class="painel-interacao">
+            <h3>Comentários da aula</h3>
+            <p class="dica-aula" id="aula-comentarios-titulo"></p>
+            <form id="form-comentario">
+                <textarea id="texto-comentario" maxlength="1000" rows="3" placeholder="Deixe um comentário sobre esta aula..." aria-label="Comentário sobre a aula"></textarea>
+                <button type="submit" class="btn-acao">Publicar comentário</button>
+            </form>
+            <ul class="lista-interacao" id="lista-comentarios-aula"></ul>
+        </div>
+        <div class="painel-interacao">
+            <h3>Pergunte ao professor</h3>
+            <p class="dica-aula">Sua pergunta vai direto para o professor Felipe. Só você vê a pergunta e a resposta, que aparece aqui.</p>
+            <form id="form-pergunta">
+                <textarea id="texto-pergunta" maxlength="2000" rows="3" placeholder="Qual é a sua dúvida sobre esta aula?" aria-label="Pergunta para o professor"></textarea>
+                <button type="submit" class="btn-acao">Enviar pergunta</button>
+            </form>
+            <ul class="lista-interacao" id="minhas-perguntas"></ul>
+        </div>
+    </section>
      <div class="comment-section">
         <img src="./Assets/img/perfil.png" alt="Foto de perfil" class="profile-pic">
         <div class="comment-text">
@@ -236,6 +261,7 @@
 <script src="./Assets/js/firebase-config.js"></script>
 <script src="./Assets/js/site-dados.js"></script>
 <script src="./Assets/js/aulas.js"></script>
+<script src="./Assets/js/interacoes.js"></script>
 <script src="./Assets/js/mentoria.js"></script>
 <script src="./Assets/js/sec.js"></script>
 </body>
