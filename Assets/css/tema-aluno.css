@@ -1,0 +1,163 @@
+/* Tema da área do aluno: claro e escuro, neutros com o dourado da marca.
+   O tema fica em <html data-tema="claro|escuro"> (tema.js guarda a escolha). */
+:root,
+[data-tema="escuro"] {
+    --fundo: #0e1014;
+    --fundo-2: #15181e;
+    --painel: #181b22;
+    --painel-2: #1f232b;
+    --borda: #2a2f39;
+    --texto: #d9dde4;
+    --suave: #949cab;
+    --forte: #ffffff;
+    --acento: #e8b130;
+    --acento-forte: #f5c451;
+    --acento-texto: #1a1300;
+    --acento-suave: rgba(232, 177, 48, .14);
+    --ok: #34c48b;
+    --perigo: #ff6b6b;
+    --destaque: #e8b130;
+    --sombra: 0 12px 32px rgba(0, 0, 0, .45);
+    /* nomes antigos usados nas outras páginas */
+    --ciano: var(--acento);
+    --azul: var(--acento);
+    --fonte: 'Public Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color-scheme: dark;
+}
+
+[data-tema="claro"] {
+    --fundo: #f4f5f7;
+    --fundo-2: #f7f8fa;
+    --painel: #ffffff;
+    --painel-2: #f0f1f4;
+    --borda: #e1e4e9;
+    --texto: #2b3240;
+    --suave: #687083;
+    --forte: #141820;
+    --acento: #d99a12;
+    --acento-forte: #a8740a;
+    --acento-texto: #1a1300;
+    --acento-suave: rgba(217, 154, 18, .12);
+    --ok: #1f9d68;
+    --perigo: #d64545;
+    --destaque: #b87d0b;
+    --sombra: 0 10px 28px rgba(20, 24, 32, .08);
+    color-scheme: light;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { background: var(--fundo); }
+body {
+    font-family: var(--fonte);
+    background: var(--fundo);
+    color: var(--texto);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+    transition: background .2s, color .2s;
+}
+a { color: var(--acento-forte); }
+[data-tema="escuro"] a { color: var(--acento); }
+
+/* ---------- Cabeçalho ---------- */
+.topo {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 20px;
+    background: var(--painel);
+    border-bottom: 1px solid var(--borda);
+}
+.topo .marca { display: flex; align-items: center; gap: 12px; text-decoration: none; min-width: 0; }
+.topo .marca img { width: 40px; height: 40px; border-radius: 10px; display: block; }
+.topo .marca span { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+.topo .marca small { color: var(--suave); font-size: 12px; }
+.topo .marca strong, .topo h4 { color: var(--forte); font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topo img.logo { height: 44px; display: block; }
+[data-tema="claro"] .topo img.logo { filter: invert(1) hue-rotate(180deg); }
+.topo nav, .topo .acoes-topo { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+
+/* Botão de tema (sol / lua) */
+.botao-tema {
+    position: relative;
+    width: 64px;
+    height: 34px;
+    border-radius: 999px;
+    border: 1px solid var(--borda);
+    background: var(--painel-2);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    color: var(--suave);
+    font-size: 14px;
+}
+.botao-tema::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--acento);
+    transition: transform .2s;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+[data-tema="escuro"] .botao-tema::after { transform: translateX(30px); }
+.botao-tema span { position: relative; z-index: 1; width: 18px; text-align: center; }
+
+/* ---------- Menu da conta ---------- */
+.menu-aluno { position: relative; }
+.menu-botao {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: var(--painel-2);
+    color: var(--forte);
+    cursor: pointer;
+}
+.menu-botao:hover, .menu-botao[aria-expanded="true"] { border-color: var(--acento); color: var(--acento); }
+.menu-painel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 280px;
+    max-width: calc(100vw - 24px);
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    box-shadow: var(--sombra);
+    padding: 8px;
+    z-index: 1000;
+    text-align: left;
+}
+.menu-perfil { display: flex; gap: 12px; align-items: center; padding: 10px 10px 14px; border-bottom: 1px solid var(--borda); margin-bottom: 6px; }
+.menu-avatar {
+    width: 52px; height: 52px; flex: none; border-radius: 50%;
+    display: grid; place-items: center; overflow: hidden;
+    background: var(--acento); color: var(--acento-texto); font-weight: 700; font-size: 18px;
+}
+.menu-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.menu-info { display: flex; flex-direction: column; min-width: 0; }
+.menu-nome { color: var(--forte); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-email { color: var(--suave); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-item {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 10px 12px; border: 0; border-radius: 10px; background: none;
+    color: var(--texto); font: 15px var(--fonte); text-decoration: none; cursor: pointer; text-align: left;
+}
+.menu-item:hover { background: var(--painel-2); color: var(--forte); }
+.menu-item.atual { color: var(--acento-forte); }
+[data-tema="escuro"] .menu-item.atual { color: var(--acento); }
+.menu-icone { width: 20px; text-align: center; }
+.menu-sair { color: var(--perigo); border-top: 1px solid var(--borda); border-radius: 0 0 10px 10px; margin-top: 6px; }
+.menu-sair:hover { color: var(--perigo); }

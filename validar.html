@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-tema="escuro">
 
 <head>
     <meta charset="UTF-8">
@@ -8,14 +8,18 @@
     <title>Validar certificado | Mentoria de Informática - Felipe Rodrigues</title>
     <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
-    <link rel="stylesheet" href="./Assets/css/aluno.css">
+    <script src="./Assets/js/tema.js"></script>
+    <link rel="stylesheet" href="./Assets/css/tema-aluno.css">
     <link rel="stylesheet" href="./Assets/css/conta.css">
 </head>
 
 <body>
     <header class="topo">
-        <a href="./"><img class="logo" src="./Assets/img/banner04.png" alt="Felipe Rodrigues"></a>
-        <h4>Validação de certificado</h4>
+        <a class="marca" href="./">
+            <img src="./Assets/img/logo.png" alt="">
+            <span><small>Prof. Felipe Rodrigues</small><strong>Validação de certificado</strong></span>
+        </a>
+        <div class="acoes-topo"><button data-tema-alternar></button></div>
     </header>
 
     <main class="conta validacao">
