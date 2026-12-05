@@ -130,12 +130,13 @@ Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/logi
 ## Vandinho I.A (chat de dúvidas de informática)
 
 O botão **Vandinho I.A** na página das aulas abre um chat. O aluno precisa estar logado.
-A pergunta vai para `/api/vandinho` (função da Vercel), que pesquisa na internet com o Claude
-(Anthropic) e responde com as fontes numeradas.
+A pergunta vai para `/api/vandinho` (função da Vercel), que usa a API do DeepSeek (modelo
+`deepseek-flash`, com a busca na web do próprio DeepSeek) e responde com as fontes numeradas.
 As chaves ficam só na Vercel, nunca no site.
 
 Na Vercel > Project > Settings > Environment Variables (depois, faça um Redeploy):
 
-- `ANTHROPIC_API_KEY` (obrigatória): crie em https://console.anthropic.com > API Keys. Precisa de créditos.
-- `VANDINHO_MODELO` (opcional): padrão `claude-opus-5-5`. Para gastar menos, use `claude-sonnet-5-5` ou `claude-haiku-5-5`.
+- `DEEPSEEK_API_KEY` (obrigatória): crie em https://platform.deepseek.com > API keys. A API é paga por uso
+  (bem barata), então coloque saldo em Top up.
+- `VANDINHO_MODELO` (opcional): padrão `deepseek-flash`. `deepseek-v4-pro` responde melhor, mas custa mais.
 - `VANDINHO_LIMITE_HORA` (opcional): perguntas por aluno por hora, padrão 30.
