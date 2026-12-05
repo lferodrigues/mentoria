@@ -97,6 +97,13 @@ Enquanto `TURNSTILE_SITE_KEY` estiver vazia, o login funciona sem a verificaçã
 - Cada certificado tem um código de 12 caracteres e um QR code que abre `/validar?c=CODIGO`. A página de validação é pública e mostra nome, CPF parcial (`***.456.789-**`, por causa da LGPD), o curso ou módulo, a carga horária e as aulas assistidas.
 - Banco: `/modulos`, `/certificados/{codigo}` (leitura pública por código, sem listagem) e `/certificadosAluno/{uid}/{curso|idDoModulo}`.
 
+## Assinatura no certificado
+
+- Aba **Certificado** do painel: desenhe a assinatura (mouse ou dedo) ou envie uma imagem; marque "Remover fundo branco" para foto de papel.
+- Preencha nome, cargo, "Emitido por" e CNPJ/registro (opcional) e clique em **Salvar assinatura e dados**.
+- Fica em `/certificadoConfig` (leitura pública, escrita só do admin) e é lida na hora de abrir o certificado, então vale para todos, inclusive os já emitidos.
+- "Ver certificado de exemplo" abre `/certificado?exemplo=1`.
+
 ## Área do aluno
 
 - O botão **Sair** virou um ícone de menu (☰) com foto, nome e e-mail do aluno, e os atalhos **Editar cadastro**, **Certificados** e **Sair**.
