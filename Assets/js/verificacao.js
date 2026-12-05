@@ -50,6 +50,11 @@
             body: JSON.stringify({ token: enviado })
         }).then(function (r) {
             return r.json().catch(function () { return {}; }).then(function (j) {
+                // Servidor ainda sem a chave secreta (ou sem a pasta /api): não trava o login de ninguém
+                if (r.status === 404 || (r.status === 500 && /TURNSTILE_SECRET_KEY/.test(j.erro || ''))) {
+                    console.warn('Turnstile: verificação no servidor ainda não configurada.');
+                    return;
+                }
                 if (!r.ok || !j.ok) { throw new Error(j.erro || 'Não foi possível confirmar que você não é um robô.'); }
             });
         }, function () {
