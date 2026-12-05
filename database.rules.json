@@ -23,7 +23,36 @@
         "url": { ".validate": "newData.isString() && newData.val().beginsWith('https://') && newData.val().length <= 500" },
         "ordem": { ".validate": "newData.isNumber()" },
         "oculta": { ".validate": "newData.isBoolean()" },
+        "duracao": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 86400" },
         "$outro": { ".validate": false }
+      }
+    },
+
+    "alunos": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && (auth.uid === $uid || auth.token.email.toLowerCase() === 'contato@feliperodrigues.net')",
+        "nome": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "sobrenome": { ".validate": "newData.isString() && newData.val().length <= 100" },
+        "email": { ".validate": "newData.isString() && newData.val().length <= 200" },
+        "cpf": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "nascimento": { ".validate": "newData.isString() && newData.val().length <= 10" },
+        "telefone": { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "criadoEm": { ".validate": "newData.isNumber()" },
+        "certificadoEm": { ".validate": "newData.isNumber()" },
+        "$outro": { ".validate": false }
+      }
+    },
+
+    "progresso": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "$aulaId": {
+          ".validate": "newData.isNumber() && root.child('aulas').child($aulaId).exists()"
+        }
       }
     }
   }

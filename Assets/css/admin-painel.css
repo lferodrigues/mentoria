@@ -223,6 +223,10 @@ details[open] summary { margin-bottom: 10px; }
 .aula .campos { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .aula .campos input { padding: 6px 10px; font-size: 14px; }
 .aula .campos .link { color: var(--suave); }
+.aula .linha2 { display: flex; gap: 6px; }
+.aula .linha2 .link { flex: 1; min-width: 0; }
+.aula .linha2 .duracao { width: 92px; flex: none; text-align: center; }
+.aula .linha2 .duracao.faltando { border-color: rgba(255, 209, 102, .6); }
 .aula .acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .aula.arrastando { border-color: var(--ciano); box-shadow: 0 0 0 2px var(--ciano); }
 .aula.fantasma { opacity: .3; }
@@ -233,6 +237,13 @@ details[open] summary { margin-bottom: 10px; }
 .grade-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .grade-campos .largo { grid-column: 1 / -1; }
 .salvar-barra { position: sticky; bottom: 16px; display: flex; justify-content: flex-end; }
+
+/* ---------- Tabela de alunos ---------- */
+.tabela-rolagem { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela th, .tabela td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+.tabela th { color: var(--suave); font-weight: 600; }
+.tabela td.ok { color: var(--ok); }
 
 /* ---------- Aviso rápido (toast) ---------- */
 .aviso {

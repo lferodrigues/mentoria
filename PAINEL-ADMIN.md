@@ -8,6 +8,8 @@ O painel salva tudo no **Firebase Realtime Database** do projeto `cursos-online-
 |---|---|---|---|
 | `/aulas` | Vídeo aulas (título, link, ordem, oculta) | Alunos logados | Só o administrador |
 | `/site` | Textos e links das páginas públicas | Qualquer visitante | Só o administrador |
+| `/alunos/{uid}` | Cadastro do aluno (nome, sobrenome, e-mail, CPF, nascimento, telefone) | O próprio aluno e o administrador | O próprio aluno e o administrador |
+| `/progresso/{uid}/{aulaId}` | Data em que o aluno concluiu cada aula | O próprio aluno e o administrador | O próprio aluno |
 
 ## Configuração (uma vez só)
 
@@ -32,9 +34,21 @@ Enquanto o banco estiver vazio, o site continua mostrando o conteúdo que já es
 - **Esconder aula** (👁): some da área do aluno sem apagar.
 - **Informações do site**: título e subtítulo da página inicial, link de compra, vídeo de apresentação, preço, aviso para os alunos, link do material e redes sociais. Campo vazio = mantém o texto original do HTML.
 
+## Alunos, aulas concluídas e certificado
+
+- **Cadastro**: aba *Alunos* do painel. Cria o login do aluno e salva todos os dados em `/alunos`. Você continua logado.
+  A tabela mostra cada aluno, quantas aulas concluiu e quando gerou o certificado.
+- **Aula concluída**: na área do aluno (`/mentoria`), o botão *Marcar aula como concluída* salva no banco e abre a próxima aula.
+- **Certificado**: quando o aluno conclui todas as aulas visíveis, aparece *Gerar certificado* (`/certificado.html`).
+  O certificado usa o nome e o CPF do cadastro (alunos antigos preenchem os dados na hora) e pode ser salvo em PDF.
+- **Carga horária** = soma da duração das aulas visíveis, arredondada para horas inteiras (mínimo 1 h).
+  A duração dos vídeos do YouTube é preenchida sozinha ao adicionar a aula; use *Buscar durações do YouTube* para as aulas já existentes.
+  Vídeos do Drive/Vimeo: digite a duração (ex.: `12:30` ou `1:05:00`).
+
 ## Arquivos
 
 - `admin.html`, `Assets/js/admin-painel.js`, `Assets/css/admin-painel.css`: o painel.
 - `Assets/js/site-dados.js`: aplica `/site` nas páginas (marcações `data-site-*` no HTML).
 - `Assets/js/aulas.js`: carrega `/aulas` no `mentoria.html`.
+- `certificado.html`, `Assets/js/certificado.js`, `Assets/css/certificado.css`: certificado.
 - `database.rules.json`: regras de segurança do banco.

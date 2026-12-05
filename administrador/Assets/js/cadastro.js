@@ -81,6 +81,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Cadastro no Firebase Auth
         firebase.auth().createUserWithEmailAndPassword(email, password)
+            .then((cred) => {
+                // Salva todos os dados do cadastro no Realtime Database (/alunos/{uid})
+                const nome = document.getElementById("first-name").value.trim();
+                const sobrenome = document.getElementById("last-name").value.trim();
+                return cred.user.updateProfile({ displayName: `${nome} ${sobrenome}`.trim() }).then(() =>
+                    firebase.database().ref("alunos/" + cred.user.uid).set({
+                        nome: nome,
+                        sobrenome: sobrenome,
+                        email: email.toLowerCase(),
+                        cpf: document.getElementById("cpf").value.trim(),
+                        nascimento: document.getElementById("birthdate").value || "",
+                        telefone: document.getElementById("phone").value.trim(),
+                        criadoEm: firebase.database.ServerValue.TIMESTAMP
+                    })
+                );
+            })
             .then(() => {
                 showLoadingScreen(false);
                 alert("Usuário cadastrado com sucesso!");

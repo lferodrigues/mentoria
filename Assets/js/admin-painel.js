@@ -6,7 +6,9 @@
  *
  * Estrutura no banco:
  *   (só o e-mail ADMIN_EMAIL, definido em firebase-config.js, pode editar)
- *   /aulas/{id}   = { titulo, url, ordem, oculta }
+ *   /aulas/{id}   = { titulo, url, ordem, oculta, duracao (segundos) }
+ *   /alunos/{uid} = { nome, sobrenome, email, cpf, nascimento, telefone, criadoEm, certificadoEm }
+ *   /progresso/{uid}/{aulaId} = data em que o aluno concluiu a aula
  *   /site/{secao}/{campo} = "texto"              -> lido pelas páginas públicas
  */
 (function () {
@@ -144,6 +146,118 @@
     function iniciarPainel() {
         iniciarAulas();
         iniciarSite();
+        iniciarAlunos();
+    }
+
+    // ---------- Duração (segundos <-> "h:mm:ss") ----------
+    function formatarDuracao(seg) {
+        seg = Math.round(Number(seg) || 0);
+        if (!seg) { return ''; }
+        var h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60;
+        var dd = function (n) { return String(n).padStart(2, '0'); };
+        return h ? h + ':' + dd(m) + ':' + dd(s) : m + ':' + dd(s);
+    }
+
+    // Aceita "1:05:00", "12:30" ou só minutos ("45"). Retorna segundos, 0 para vazio, null se inválido.
+    function lerDuracao(txt) {
+        txt = String(txt || '').trim().replace(',', '.');
+        if (!txt) { return 0; }
+        if (/^\d+(\.\d+)?$/.test(txt)) { return Math.round(parseFloat(txt) * 60); }
+        var p = txt.split(':');
+        if (p.length < 2 || p.length > 3 || p.some(function (x) { return !/^\d+$/.test(x); })) { return null; }
+        return p.reduce(function (t, x) { return t * 60 + parseInt(x, 10); }, 0);
+    }
+
+    function textoCarga(seg) {
+        var h = Math.floor(seg / 3600), m = Math.round((seg % 3600) / 60);
+        var certificado = Math.max(1, Math.round(seg / 3600));
+        return 'carga horária ' + h + 'h' + String(m).padStart(2, '0') + ' (certificado: ' + certificado + 'h)';
+    }
+
+    // ---------- Duração automática pelo player do YouTube (não precisa de chave de API) ----------
+    var apiYoutube = null;
+    function carregarApiYoutube() {
+        if (apiYoutube) { return apiYoutube; }
+        apiYoutube = new Promise(function (ok) {
+            if (window.YT && window.YT.Player) { ok(); return; }
+            var anterior = window.onYouTubeIframeAPIReady;
+            window.onYouTubeIframeAPIReady = function () { if (anterior) { anterior(); } ok(); };
+            document.head.appendChild(el('script', { src: 'https://www.youtube.com/iframe_api' }));
+        });
+        return apiYoutube;
+    }
+
+    function duracaoYoutube(videoId) {
+        return carregarApiYoutube().then(function () {
+            return new Promise(function (ok) {
+                var caixa = el('div', { style: 'position:fixed;left:-9999px;top:0;width:320px;height:180px' });
+                var alvo = el('div');
+                caixa.appendChild(alvo);
+                document.body.appendChild(caixa);
+                var fim = false, tentativas = 0, player;
+                function terminar(seg) {
+                    if (fim) { return; }
+                    fim = true;
+                    try { player.destroy(); } catch (e) { /* ignora */ }
+                    caixa.remove();
+                    ok(Math.round(seg || 0));
+                }
+                player = new YT.Player(alvo, {
+                    videoId: videoId,
+                    playerVars: { mute: 1, controls: 0 },
+                    events: {
+                        onReady: function () {
+                            var timer = setInterval(function () {
+                                var d = 0;
+                                try { d = player.getDuration(); } catch (e) { d = 0; }
+                                if (d > 0) { clearInterval(timer); terminar(d); return; }
+                                tentativas++;
+                                if (tentativas === 4) { try { player.mute(); player.playVideo(); } catch (e) { /* ignora */ } }
+                                if (tentativas > 40) { clearInterval(timer); terminar(0); }
+                            }, 300);
+                        },
+                        onError: function () { terminar(0); }
+                    }
+                });
+                setTimeout(function () { terminar(0); }, 20000);
+            });
+        }).catch(function () { return 0; });
+    }
+
+    // Preenche a duração das aulas do YouTube que ainda estão sem duração
+    var buscandoDuracoes = false;
+    function preencherDuracoes(somenteIds) {
+        if (buscandoDuracoes) { return Promise.resolve(); }
+        var pendentes = aulas.filter(function (a) {
+            return !a.duracao && SD.extrairIdYoutube(a.url) && (!somenteIds || somenteIds.indexOf(a.id) !== -1);
+        });
+        if (!pendentes.length) { return Promise.resolve(0); }
+        buscandoDuracoes = true;
+        var botao = $('#buscar-duracoes');
+        botao.disabled = true;
+        var cache = {}, feitas = 0, achadas = 0;
+        return pendentes.reduce(function (cadeia, aula) {
+            return cadeia.then(function () {
+                var id = SD.extrairIdYoutube(aula.url);
+                var p = cache[id] ? Promise.resolve(cache[id]) : duracaoYoutube(id);
+                return p.then(function (seg) {
+                    cache[id] = seg;
+                    feitas++;
+                    botao.textContent = 'Buscando durações... ' + feitas + '/' + pendentes.length;
+                    if (seg > 0) {
+                        achadas++;
+                        return db.ref('aulas/' + aula.id + '/duracao').set(seg);
+                    }
+                });
+            });
+        }, Promise.resolve()).then(function () {
+            avisar(achadas + ' de ' + pendentes.length + ' durações encontradas.' +
+                (achadas < pendentes.length ? ' Preencha as que faltam à mão.' : ''), achadas < pendentes.length);
+        }).catch(falhou).then(function () {
+            buscandoDuracoes = false;
+            botao.disabled = false;
+            botao.textContent = 'Buscar durações do YouTube';
+        });
     }
 
     // =====================================================================
@@ -159,11 +273,12 @@
             var novas = [];
             snap.forEach(function (f) {
                 var v = f.val() || {};
-                novas.push({ id: f.key, titulo: v.titulo || '', url: v.url || '', ordem: Number(v.ordem) || 0, oculta: !!v.oculta });
+                novas.push({ id: f.key, titulo: v.titulo || '', url: v.url || '', ordem: Number(v.ordem) || 0, oculta: !!v.oculta, duracao: Number(v.duracao) || 0 });
             });
             novas.sort(function (a, b) { return a.ordem - b.ordem; });
             aulas = novas;
             if (editando) { redesenharDepois = true; } else { desenharAulas(); }
+            desenharAlunos();
         }, falhou);
 
         if (window.Sortable) {
@@ -203,6 +318,9 @@
     function desenharAulas() {
         lista.textContent = '';
         $('#total-aulas').textContent = aulas.length;
+        var somaSeg = aulas.reduce(function (t, a) { return t + (a.oculta ? 0 : a.duracao); }, 0);
+        var semDuracao = aulas.filter(function (a) { return !a.oculta && !a.duracao; }).length;
+        $('#carga-horaria').textContent = textoCarga(somaSeg) + (semDuracao ? ' · ' + semDuracao + ' sem duração' : '');
         $('#lista-vazia').hidden = aulas.length > 0;
         $('#importar').hidden = aulas.length > 0;
 
@@ -210,12 +328,14 @@
             var thumb = SD.miniatura(aula.url);
             var inputTitulo = el('input', { type: 'text', value: aula.titulo, maxlength: '200', 'aria-label': 'Título da aula' });
             var inputLink = el('input', { type: 'text', value: aula.url, classe: 'link', 'aria-label': 'Link do vídeo' });
+            var inputDuracao = el('input', { type: 'text', value: formatarDuracao(aula.duracao), classe: 'duracao' + (aula.duracao ? '' : ' faltando'),
+                placeholder: 'duração', title: 'Duração do vídeo (ex.: 12:30 ou 1:05:00)', 'aria-label': 'Duração do vídeo' });
 
-            [inputTitulo, inputLink].forEach(function (inp) {
+            [inputTitulo, inputLink, inputDuracao].forEach(function (inp) {
                 inp.addEventListener('focus', function () { editando = true; });
                 inp.addEventListener('blur', function () {
                     editando = false;
-                    salvarCampos(aula, inputTitulo, inputLink);
+                    salvarCampos(aula, inputTitulo, inputLink, inputDuracao);
                     if (redesenharDepois) { redesenharDepois = false; setTimeout(desenharAulas, 0); }
                 });
                 inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { inp.blur(); } });
@@ -226,7 +346,7 @@
                 el('span', { classe: 'numero', texto: String(i + 1) }),
                 thumb ? el('img', { classe: 'miniatura', src: thumb, alt: '', loading: 'lazy' })
                       : el('span', { classe: 'miniatura', texto: 'vídeo' }),
-                el('div', { classe: 'campos' }, [inputTitulo, inputLink]),
+                el('div', { classe: 'campos' }, [inputTitulo, el('div', { classe: 'linha2' }, [inputLink, inputDuracao])]),
                 el('div', { classe: 'acoes' }, [
                     el('button', { classe: 'icone', type: 'button', title: 'Subir', 'aria-label': 'Subir', texto: '↑', onclick: function () { mover(i, -1); } }),
                     el('button', { classe: 'icone', type: 'button', title: 'Descer', 'aria-label': 'Descer', texto: '↓', onclick: function () { mover(i, 1); } }),
@@ -251,14 +371,18 @@
         });
     }
 
-    function salvarCampos(aula, inputTitulo, inputLink) {
+    function salvarCampos(aula, inputTitulo, inputLink, inputDuracao) {
         var titulo = inputTitulo.value.trim();
         var url = inputLink.value.trim();
-        if (titulo === aula.titulo && url === aula.url) { return; }
+        var duracao = lerDuracao(inputDuracao.value);
+        if (duracao === null) { avisar('Duração inválida. Use 12:30, 1:05:00 ou só os minutos.', true); inputDuracao.value = formatarDuracao(aula.duracao); return; }
+        if (titulo === aula.titulo && url === aula.url && duracao === aula.duracao) { return; }
         if (!titulo) { avisar('O título não pode ficar vazio.', true); inputTitulo.value = aula.titulo; return; }
         var convertido = SD.converterVideo(url);
         if (!convertido) { avisar('Link de vídeo inválido. Use um link que começa com https://', true); inputLink.value = aula.url; return; }
-        db.ref('aulas/' + aula.id).update({ titulo: titulo, url: convertido })
+        var mudouLink = convertido !== aula.url;
+        db.ref('aulas/' + aula.id).update({ titulo: titulo, url: convertido, duracao: (mudouLink && duracao === aula.duracao) ? 0 : duracao })
+            .then(function () { if (mudouLink) { setTimeout(function () { preencherDuracoes([aula.id]); }, 300); } })
             .then(function () { avisar('Aula atualizada.'); })
             .catch(falhou);
     }
@@ -267,12 +391,25 @@
     function adicionar(itens) {
         var base = aulas.length ? aulas[aulas.length - 1].ordem + 1 : 0;
         var upd = {};
+        var ids = [];
         itens.forEach(function (item, i) {
             var id = db.ref('aulas').push().key;
-            upd[id] = { titulo: item.titulo, url: item.url, ordem: base + i, oculta: false };
+            ids.push(id);
+            upd[id] = { titulo: item.titulo, url: item.url, ordem: base + i, oculta: false, duracao: item.duracao || 0 };
         });
-        return db.ref('aulas').update(upd);
+        return db.ref('aulas').update(upd).then(function () {
+            // Busca a duração dos vídeos do YouTube em segundo plano
+            setTimeout(function () { preencherDuracoes(ids); }, 300);
+        });
     }
+
+    $('#buscar-duracoes').addEventListener('click', function () {
+        if (!aulas.some(function (a) { return !a.duracao && SD.extrairIdYoutube(a.url); })) {
+            avisar('Todas as aulas do YouTube já têm duração.');
+            return;
+        }
+        preencherDuracoes();
+    });
 
     // Prévia do link enquanto digita
     var inputLinkNovo = $('#aula-link');
@@ -372,6 +509,107 @@
             .catch(falhou)
             .then(function () { botao.disabled = false; });
     });
+
+    // =====================================================================
+    // ALUNOS
+    // =====================================================================
+    function formatarCpf(v) {
+        var n = String(v || '').replace(/\D/g, '');
+        return n.length === 11 ? n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4') : String(v || '');
+    }
+
+    function cpfValido(v) {
+        var n = String(v || '').replace(/\D/g, '');
+        if (n.length !== 11 || /^(\d)\1{10}$/.test(n)) { return false; }
+        for (var t = 9; t < 11; t++) {
+            var soma = 0;
+            for (var i = 0; i < t; i++) { soma += Number(n[i]) * (t + 1 - i); }
+            if (((soma * 10) % 11) % 10 !== Number(n[t])) { return false; }
+        }
+        return true;
+    }
+
+    // Um segundo "app" do Firebase cria a conta do aluno sem desconectar o administrador
+    var appCadastro = null;
+    function obterAppCadastro() {
+        if (!appCadastro) { appCadastro = firebase.initializeApp(firebase.app().options, 'cadastro-alunos'); }
+        return appCadastro;
+    }
+
+    var alunos = {}, progressoGeral = {};
+    function iniciarAlunos() {
+        db.ref('alunos').on('value', function (s) { alunos = s.val() || {}; desenharAlunos(); }, falhou);
+        db.ref('progresso').on('value', function (s) { progressoGeral = s.val() || {}; desenharAlunos(); }, falhou);
+
+        $('#form-aluno').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var form = this;
+            var cpf = $('#al-cpf').value;
+            if (!cpfValido(cpf)) { avisar('CPF inválido.', true); $('#al-cpf').focus(); return; }
+            var botao = form.querySelector('button');
+            botao.disabled = true;
+            var app = obterAppCadastro();
+            var nome = $('#al-nome').value.trim(), sobrenome = $('#al-sobrenome').value.trim();
+            var email = $('#al-email').value.trim().toLowerCase();
+            app.auth().createUserWithEmailAndPassword(email, $('#al-senha').value)
+                .then(function (cred) {
+                    return cred.user.updateProfile({ displayName: nome + ' ' + sobrenome }).then(function () {
+                        // Grava os dados com a conta do próprio aluno (as regras permitem)
+                        return app.database().ref('alunos/' + cred.user.uid).set({
+                            nome: nome,
+                            sobrenome: sobrenome,
+                            email: email,
+                            cpf: formatarCpf(cpf),
+                            nascimento: $('#al-nascimento').value || '',
+                            telefone: $('#al-telefone').value.trim(),
+                            criadoEm: firebase.database.ServerValue.TIMESTAMP
+                        });
+                    });
+                })
+                .then(function () {
+                    avisar('Aluno ' + nome + ' cadastrado.');
+                    form.reset();
+                })
+                .catch(function (erro) {
+                    var msgs = {
+                        'auth/email-already-in-use': 'Esse e-mail já tem cadastro.',
+                        'auth/invalid-email': 'E-mail inválido.',
+                        'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.'
+                    };
+                    if (erro && msgs[erro.code]) { avisar(msgs[erro.code], true); } else { falhou(erro); }
+                })
+                .then(function () {
+                    app.auth().signOut().catch(function () {});
+                    botao.disabled = false;
+                });
+        });
+    }
+
+    function desenharAlunos() {
+        var corpo = $('#lista-alunos');
+        if (!corpo) { return; }
+        corpo.textContent = '';
+        var visiveis = aulas.filter(function (a) { return !a.oculta; });
+        var ids = Object.keys(alunos).sort(function (a, b) {
+            return ((alunos[a].nome || '') + (alunos[a].sobrenome || '')).localeCompare((alunos[b].nome || '') + (alunos[b].sobrenome || ''));
+        });
+        $('#total-alunos').textContent = ids.length;
+        ids.forEach(function (uid) {
+            var a = alunos[uid] || {};
+            var feitas = progressoGeral[uid] || {};
+            var n = visiveis.filter(function (x) { return feitas[x.id]; }).length;
+            var cert = a.certificadoEm ? new Date(a.certificadoEm).toLocaleDateString('pt-BR')
+                : (visiveis.length && n === visiveis.length ? 'Liberado' : '—');
+            corpo.appendChild(el('tr', {}, [
+                el('td', { texto: ((a.nome || '') + ' ' + (a.sobrenome || '')).trim() || '(sem nome)' }),
+                el('td', { texto: a.email || '' }),
+                el('td', { texto: a.telefone || '' }),
+                el('td', { texto: a.cpf || '' }),
+                el('td', { texto: n + ' / ' + visiveis.length }),
+                el('td', { classe: a.certificadoEm ? 'ok' : '', texto: cert })
+            ]));
+        });
+    }
 
     // =====================================================================
     // INFORMAÇÕES DO SITE

@@ -39,6 +39,37 @@
     border-radius: 6px;
 }
 
+.barra-progresso {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 20px 10px;
+    padding: 12px 16px;
+    background-color: #333;
+    border-radius: 10px;
+}
+.barra-progresso[hidden] { display: none; }
+.btn-concluir, .btn-certificado {
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #00c0ff;
+    color: #fff;
+    text-decoration: none;
+}
+.btn-concluir.feito { background-color: #2e7d32; }
+.btn-concluir:disabled { opacity: .6; cursor: wait; }
+.btn-certificado { background-color: #ffb300; color: #1e1e1e; }
+.btn-certificado[hidden] { display: none; }
+.progresso { flex: 1; min-width: 200px; font-size: 14px; }
+.progresso-trilho { height: 8px; background: #555; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.progresso-preenchimento { height: 100%; width: 0; background: #00c0ff; transition: width .3s; }
+.video-list li .marca-concluida { display: inline-block; width: 18px; color: #4caf50; font-weight: bold; }
+
 .logout-btn:hover {
     background-color: #d32f2f; /* Vermelho mais escuro */
 }
@@ -149,6 +180,16 @@
 
             </ul>
         </div>
+    </div>
+
+    <!-- Progresso do aluno: marcar aula concluída e gerar certificado -->
+    <div class="barra-progresso" id="barra-progresso" hidden>
+        <button type="button" class="btn-concluir" id="btn-concluir">Marcar aula como concluída</button>
+        <div class="progresso">
+            <span id="texto-progresso"></span>
+            <div class="progresso-trilho"><div class="progresso-preenchimento" id="progresso-preenchimento"></div></div>
+        </div>
+        <a class="btn-certificado" id="btn-certificado" href="./certificado.html" hidden>🎓 Gerar certificado</a>
     </div>
      <div class="comment-section">
         <img src="./Assets/img/perfil.png" alt="Foto de perfil" class="profile-pic">

@@ -91,11 +91,12 @@
 
                 <div class="cartao">
                     <div class="lista-topo">
-                        <h2>Aulas publicadas (<span id="total-aulas">0</span>)</h2>
+                        <h2>Aulas publicadas (<span id="total-aulas">0</span>) · <span id="carga-horaria" title="Soma da duração das aulas visíveis; é a carga horária do certificado">0 h</span></h2>
+                        <button class="btn btn--sec" type="button" id="buscar-duracoes" title="Busca no YouTube a duração das aulas que ainda estão sem duração">Buscar durações do YouTube</button>
                         <button class="btn btn--sec" type="button" id="renumerar" title="Ajusta o 'Aula 00, Aula 01...' do começo de cada título conforme a ordem atual">Renumerar títulos</button>
                         <button class="btn btn--sec" type="button" id="importar" hidden>Importar aulas atuais da página</button>
                     </div>
-                    <p class="dica" style="margin-bottom:12px">Arraste pela alça ⠿ (ou use as setas) para mudar a ordem. A nova ordem é salva na hora. Alterações no título e no link são salvas ao sair do campo.</p>
+                    <p class="dica" style="margin-bottom:12px">Arraste pela alça ⠿ (ou use as setas) para mudar a ordem. A nova ordem é salva na hora. Alterações no título, no link e na duração são salvas ao sair do campo. A duração (ex.: 12:30 ou 1:05:00) é preenchida sozinha para vídeos do YouTube e soma a carga horária do certificado.</p>
                     <ul class="lista-aulas" id="lista-aulas"></ul>
                     <p class="vazio" id="lista-vazia" hidden>Nenhuma aula cadastrada no banco ainda. Use "Importar aulas atuais da página" para trazer as aulas que já estão no site.</p>
                 </div>
@@ -115,9 +116,27 @@
             <section id="aba-alunos" role="tabpanel" hidden>
                 <div class="cartao">
                     <h2>Cadastrar aluno</h2>
-                    <p>Use a página de cadastro para criar o login de um novo aluno. Depois de cadastrar, o Firebase entra automaticamente com a conta do aluno, então faça login de novo aqui no painel.</p>
-                    <p style="margin-top:14px"><a class="btn" href="./administrador/register/cadastro.html">Abrir cadastro de aluno</a></p>
-                    <p class="dica" style="margin-top:14px">Para ver ou remover alunos, use o Firebase Console &gt; Authentication &gt; Users.</p>
+                    <form id="form-aluno" class="grade-campos">
+                        <div><label for="al-nome">Nome</label><input type="text" id="al-nome" required maxlength="100"></div>
+                        <div><label for="al-sobrenome">Sobrenome</label><input type="text" id="al-sobrenome" required maxlength="100"></div>
+                        <div><label for="al-email">E-mail (login do aluno)</label><input type="email" id="al-email" required></div>
+                        <div><label for="al-senha">Senha inicial (mínimo 6 caracteres)</label><input type="text" id="al-senha" required minlength="6"></div>
+                        <div><label for="al-cpf">CPF</label><input type="text" id="al-cpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00"></div>
+                        <div><label for="al-nascimento">Data de nascimento</label><input type="date" id="al-nascimento"></div>
+                        <div><label for="al-telefone">Telefone</label><input type="text" id="al-telefone" maxlength="20"></div>
+                        <div style="align-self:end"><button class="btn" type="submit">Cadastrar aluno</button></div>
+                    </form>
+                    <p class="dica" style="margin-top:10px">O aluno entra em /login com esse e-mail e senha. Ele pode trocar a senha em "Esqueci minha senha". Você continua logado no painel.</p>
+                </div>
+                <div class="cartao">
+                    <h2>Alunos cadastrados (<span id="total-alunos">0</span>)</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF</th><th>Aulas concluídas</th><th>Certificado</th></tr></thead>
+                            <tbody id="lista-alunos"></tbody>
+                        </table>
+                    </div>
+                    <p class="dica" style="margin-top:10px">Alunos antigos aparecem aqui quando completam os dados (o site pede na hora de gerar o certificado). Para remover o acesso de um aluno, use o Firebase Console &gt; Authentication &gt; Users.</p>
                 </div>
             </section>
         </main>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Certificado | Mentoria de Informática - Felipe Rodrigues</title>
+    <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Great+Vibes&family=Public+Sans:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/certificado.css">
+</head>
+
+<body>
+    <!-- Mensagens e formulário (não aparecem na impressão) -->
+    <div class="tela" id="tela-status">
+        <div class="caixa">
+            <img src="./Assets/img/logo.png" alt="" width="64" height="64">
+            <p id="mensagem">Carregando...</p>
+            <p><a class="botao botao--sec" href="./mentoria" id="voltar" hidden>Voltar às aulas</a></p>
+        </div>
+    </div>
+
+    <div class="tela" id="tela-dados" hidden>
+        <form class="caixa" id="form-dados">
+            <h1>Confirme seus dados</h1>
+            <p class="dica">Estes dados vão aparecer no seu certificado. Confira o nome com atenção.</p>
+            <label>Nome <input type="text" id="d-nome" required maxlength="100"></label>
+            <label>Sobrenome <input type="text" id="d-sobrenome" required maxlength="100"></label>
+            <label>CPF <input type="text" id="d-cpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00"></label>
+            <label>Data de nascimento <input type="date" id="d-nascimento"></label>
+            <label>Telefone <input type="text" id="d-telefone" maxlength="20"></label>
+            <p class="erro" id="erro-dados"></p>
+            <button class="botao" type="submit">Salvar e gerar certificado</button>
+        </form>
+    </div>
+
+    <div class="acoes" id="acoes" hidden>
+        <button class="botao" type="button" onclick="window.print()">Baixar PDF / Imprimir</button>
+        <a class="botao botao--sec" href="./mentoria">Voltar às aulas</a>
+        <p class="dica">Na janela de impressão, escolha "Salvar como PDF" e a orientação "Paisagem".</p>
+    </div>
+
+    <!-- ============ CERTIFICADO ============ -->
+    <main id="certificado" hidden>
+        <section class="folha frente">
+            <div class="moldura">
+                <header class="faixa">
+                    <img src="./Assets/img/banner04.png" alt="Felipe Rodrigues - Analista de Sistemas e Segurança da Informação">
+                </header>
+                <div class="conteudo">
+                    <p class="sobretitulo">Mentoria Completa de Informática</p>
+                    <h1>Certificado de Conclusão</h1>
+                    <p class="texto">Certificamos que</p>
+                    <p class="nome" id="c-nome"></p>
+                    <p class="texto" id="c-texto"></p>
+                    <div class="rodape">
+                        <div class="assinatura">
+                            <span class="rubrica">Felipe Rodrigues</span>
+                            <span class="linha"></span>
+                            <strong>Prof. Felipe Rodrigues</strong>
+                            <span>Analista de Sistemas e Especialista em Segurança da Informação</span>
+                        </div>
+                        <img class="selo" src="./Assets/img/logo.png" alt="">
+                        <div class="dados">
+                            <span>Emitido em <strong id="c-emissao"></strong></span>
+                            <span>Código: <strong id="c-codigo"></strong></span>
+                            <span>professorfeliperodrigues.com.br</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="folha verso">
+            <div class="moldura">
+                <div class="conteudo conteudo--verso">
+                    <h2>Conteúdo programático</h2>
+                    <ol id="c-conteudo"></ol>
+                    <p class="total">Carga horária total: <strong id="c-horas-verso"></strong></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+    <script src="./Assets/js/firebase-config.js"></script>
+    <script src="./Assets/js/certificado.js"></script>
+</body>
+
+</html>
