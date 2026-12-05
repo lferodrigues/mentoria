@@ -18,7 +18,7 @@ var ADMIN_EMAIL = "contato@feliperodrigues.net";
 
 // Chave do site do Cloudflare Turnstile ("Não sou robô"). É pública: pode ficar aqui.
 // Vazia = login sem a verificação (útil enquanto não estiver configurado).
-var TURNSTILE_SITE_KEY = "";
+var TURNSTILE_SITE_KEY = "0x4AAAAAAGhD0afTPr2VNIm8";
 
 // Endereço da API (pasta /api, publicada na Vercel). Vazio = mesmo site.
 // Se o domínio estiver no GitHub Pages, coloque aqui o endereço da Vercel, ex.: "https://mentoria.vercel.app".
