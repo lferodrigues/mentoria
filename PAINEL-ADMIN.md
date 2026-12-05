@@ -112,6 +112,13 @@ Enquanto `TURNSTILE_SITE_KEY` estiver vazia, o login funciona sem a verificaçã
 - **Editar cadastro** (`/perfil`): nome, sobrenome, CPF, nascimento, telefone e foto (reduzida para 256x256 e salva no próprio banco, sem precisar do Firebase Storage). Também envia o link para trocar a senha.
 - Ao mudar nome ou CPF, os certificados já emitidos são atualizados.
 
+## Player protegido das aulas
+
+- O vídeo do YouTube fica atrás de uma camada transparente: o aluno não consegue clicar em "Assistir no YouTube", no título, nos vídeos sugeridos nem usar o botão direito em cima do vídeo. Os controles são do site (`Assets/js/player-aula.js` e `Assets/css/player-aula.css`): play/pausa, barra de progresso, volume, velocidade, qualidade e tela cheia. No fim da aula aparece "Assistir de novo" / "Próxima aula".
+- Deixe os vídeos como **Não listado** no YouTube (não "Privado", senão não tocam no site). Nenhum site consegue esconder 100% o vídeo: o código dele precisa chegar ao navegador do aluno.
+- Qualidade: desde 2019 o YouTube não deixa o site escolher a qualidade; ele decide sozinho pela internet do aluno e pelo tamanho do player (em tela cheia costuma subir). O menu mostra isso. No Vimeo a escolha funciona nos planos pagos.
+- Vimeo usa os mesmos controles. Vídeos do Google Drive abrem com os controles do Drive (só o botão "abrir em nova janela" fica bloqueado); para proteção completa, prefira YouTube não listado ou Vimeo.
+
 ## Login com Google e Apple
 
 Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/login`) e no cadastro pelo link (`/cadastro?convite=...`).

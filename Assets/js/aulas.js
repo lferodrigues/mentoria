@@ -15,8 +15,16 @@
 
     var $ = function (id) { return document.getElementById(id); };
     var lista = document.querySelector('.video-list ul');
-    var player = document.querySelector('.player iframe');
+    var player = document.querySelector('.player');
     if (!lista || !player || !window.firebase) { return; }
+
+    // Troca o vídeo no player próprio (player-aula.js); sem ele, usa um iframe simples
+    function trocarVideo(url) {
+        if (window.PlayerAula) { window.PlayerAula.carregar(url); return; }
+        var f = player.querySelector('iframe');
+        if (!f) { f = document.createElement('iframe'); f.title = 'Vídeo da aula'; f.allowFullscreen = true; player.appendChild(f); }
+        f.src = url;
+    }
 
     var barra = $('barra-progresso');
     var btnConcluir = $('btn-concluir');
@@ -60,7 +68,7 @@
             if (a) { a.remove(); }
         });
         li.classList.add('selected');
-        if (videoAtual !== li.dataset.video) { videoAtual = li.dataset.video; player.src = videoAtual; }
+        if (videoAtual !== li.dataset.video) { videoAtual = li.dataset.video; trocarVideo(videoAtual); }
         atual = li.dataset.id;
         var texto = li.querySelector('.texto-aula');
         if (texto) {

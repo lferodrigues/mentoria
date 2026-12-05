@@ -1,0 +1,179 @@
+/* player-aula.css - player próprio das aulas (Assets/js/player-aula.js).
+   Os controles ficam sempre escuros por cima do vídeo (funciona igual no tema claro e no escuro);
+   o destaque usa o dourado do tema (--acento). */
+
+.pa { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; color: #fff; font-family: var(--fonte); }
+.pa-video, .pa-video > div, .pa-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* Com o player próprio, nenhum clique chega no vídeo do YouTube/Vimeo */
+.pa[data-tipo="youtube"] .pa-video, .pa[data-tipo="vimeo"] .pa-video { pointer-events: none; }
+
+/* Camada transparente ("vidro") por cima do vídeo */
+.pa-escudo { position: absolute; inset: 0; z-index: 2; cursor: pointer; background: transparent; outline: none; }
+.pa-escudo:focus-visible { box-shadow: inset 0 0 0 3px var(--acento); }
+.pa[data-tipo="outro"] .pa-escudo,
+.pa[data-tipo="outro"] .pa-barra,
+.pa[data-tipo="outro"] .pa-grande,
+.pa[data-tipo="outro"] .pa-carregando { display: none; }
+.pa-ocioso, .pa-ocioso .pa-escudo { cursor: none; }
+
+/* Google Drive: bloqueia só o botão "abrir em nova janela" (canto superior direito) */
+.pa-bloqueio-drive { position: absolute; top: 0; right: 0; width: 72px; height: 64px; z-index: 3; background: transparent; }
+
+/* Antes de começar e na pausa, um véu escuro esconde os títulos/sugestões do serviço */
+.pa::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: rgba(0, 0, 0, 0); transition: background .25s;
+}
+.pa[data-estado="parado"]::after { background: rgba(0, 0, 0, .35); }
+
+/* Botão grande central */
+.pa-grande {
+    position: absolute; left: 50%; top: 50%; z-index: 4;
+    width: 76px; height: 76px; margin: -38px 0 0 -38px;
+    border: 0; border-radius: 50%; cursor: pointer;
+    background: var(--acento); color: var(--acento-texto);
+    display: none; align-items: center; justify-content: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    transition: transform .15s, background .15s;
+}
+.pa-grande svg { width: 34px; height: 34px; fill: currentColor; margin-left: 4px; }
+.pa-grande:hover { transform: scale(1.07); background: var(--acento-forte); }
+.pa-grande:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.pa[data-estado="parado"] .pa-grande, .pa[data-estado="pausado"] .pa-grande { display: flex; }
+.pa[data-estado="pausado"] .pa-grande { width: 64px; height: 64px; margin: -32px 0 0 -32px; opacity: .92; }
+
+/* Carregando */
+.pa-carregando {
+    position: absolute; left: 50%; top: 50%; z-index: 4; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    border: 4px solid rgba(255, 255, 255, .25); border-top-color: var(--acento); border-radius: 50%;
+    animation: pa-gira .8s linear infinite; display: none; pointer-events: none;
+}
+.pa[data-estado="carregando"] .pa-carregando { display: block; }
+@keyframes pa-gira { to { transform: rotate(360deg); } }
+
+/* Avisos rápidos ("Função desabilitada", "+5 s", "Volume 50%") */
+.pa-aviso {
+    position: absolute; left: 50%; top: 16px; transform: translateX(-50%); z-index: 6;
+    background: rgba(10, 12, 16, .85); color: #fff; padding: 7px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; pointer-events: none; white-space: nowrap;
+}
+
+/* Fim da aula: cobre as sugestões do serviço */
+.pa-fim {
+    position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px; background: rgba(8, 9, 12, .92); text-align: center; padding: 16px;
+}
+.pa-fim[hidden] { display: none; }
+.pa-fim p { font-size: 20px; font-weight: 700; }
+.pa-fim-botoes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.pa-fim-btn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 10px; cursor: pointer;
+    font: 600 15px var(--fonte); color: #fff; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .2);
+}
+.pa-fim-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pa-fim-btn:hover { background: rgba(255, 255, 255, .2); }
+.pa-fim-btn--principal { background: var(--acento); color: var(--acento-texto); border-color: transparent; }
+.pa-fim-btn--principal:hover { background: var(--acento-forte); }
+.pa-fim-btn[hidden] { display: none; }
+
+/* Barra de controles */
+.pa-barra {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 28px 12px 8px;
+    background: linear-gradient(to top, rgba(0, 0, 0, .82), rgba(0, 0, 0, .45) 55%, transparent);
+    transition: opacity .25s, transform .25s;
+}
+.pa-ocioso .pa-barra { opacity: 0; transform: translateY(8px); pointer-events: none; }
+.pa[data-estado="fim"] .pa-barra { opacity: 1; }
+
+.pa-trilho { position: relative; height: 16px; display: flex; align-items: center; }
+.pa-linha { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.pa-espaco { flex: 1; }
+.pa-tempo { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: 6px; color: rgba(255, 255, 255, .92); }
+
+.pa-btn {
+    width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    border: 0; border-radius: 8px; background: none; color: #fff; cursor: pointer; padding: 0;
+}
+.pa-btn:hover { background: rgba(255, 255, 255, .14); }
+.pa-btn:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
+.pa-btn svg { width: 22px; height: 22px; fill: currentColor; }
+.pa-btn svg .t, .pa-btn svg path.t { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pa-btn--texto { width: auto; min-width: 38px; padding: 0 8px; font: 700 13px var(--fonte); }
+
+/* Sliders (progresso e volume) */
+.pa input[type="range"] {
+    -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; margin: 0; height: 16px;
+    --feito: 0%; --carregado: 0%;
+}
+.pa input[type="range"]:focus { outline: none; }
+.pa input[type="range"]:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; border-radius: 4px; }
+.pa input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(to right, var(--acento) var(--feito), rgba(255, 255, 255, .4) var(--feito), rgba(255, 255, 255, .4) var(--carregado), rgba(255, 255, 255, .2) var(--carregado));
+}
+.pa input[type="range"]::-moz-range-track {
+    height: 4px; border-radius: 4px;
+    background: linear-gradient(to right, var(--acento) var(--feito), rgba(255, 255, 255, .4) var(--feito), rgba(255, 255, 255, .4) var(--carregado), rgba(255, 255, 255, .2) var(--carregado));
+}
+.pa input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 13px; height: 13px; margin-top: -4.5px; border-radius: 50%; border: 0;
+    background: var(--acento); box-shadow: 0 0 0 3px rgba(0, 0, 0, .25); transition: transform .12s;
+}
+.pa input[type="range"]::-moz-range-thumb { width: 13px; height: 13px; border-radius: 50%; border: 0; background: var(--acento); }
+.pa input[type="range"]:hover::-webkit-slider-thumb { transform: scale(1.2); }
+.pa-progresso { width: 100%; }
+.pa-trilho:hover .pa-progresso::-webkit-slider-runnable-track { height: 6px; }
+.pa-trilho:hover .pa-progresso::-webkit-slider-thumb { margin-top: -3.5px; }
+.pa-volume { width: 0; opacity: 0; transition: width .2s, opacity .2s; --carregado: 0%; }
+.pa-som { display: flex; align-items: center; }
+.pa-som:hover .pa-volume, .pa-som:focus-within .pa-volume { width: 80px; opacity: 1; margin: 0 6px 0 2px; }
+
+.pa-dica {
+    position: absolute; bottom: 20px; transform: translateX(-50%);
+    background: rgba(10, 12, 16, .9); padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600;
+    pointer-events: none; font-variant-numeric: tabular-nums;
+}
+
+/* Menus de velocidade e qualidade */
+.pa-menu-caixa { position: relative; }
+.pa-menu {
+    position: absolute; right: 0; bottom: 46px; min-width: 170px; max-width: 260px; max-height: 260px; overflow-y: auto;
+    background: rgba(18, 20, 26, .96); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px;
+    padding: 6px; box-shadow: 0 12px 30px rgba(0, 0, 0, .5); z-index: 7;
+}
+.pa-menu[hidden] { display: none; }
+.pa-menu-titulo { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgba(255, 255, 255, .6); padding: 6px 10px 4px; }
+.pa-menu button {
+    display: flex; width: 100%; align-items: center; gap: 8px; text-align: left; padding: 8px 10px; border: 0; border-radius: 8px;
+    background: none; color: #fff; font: 500 14px var(--fonte); cursor: pointer;
+}
+.pa-menu button::before { content: ""; width: 16px; flex: none; text-align: center; color: var(--acento); font-weight: 700; }
+.pa-menu button[aria-checked="true"]::before { content: "✓"; }
+.pa-menu button:hover, .pa-menu button:focus-visible { background: rgba(255, 255, 255, .1); outline: none; }
+.pa-menu-nota { font-size: 12px; line-height: 1.4; color: rgba(255, 255, 255, .65); padding: 6px 10px 4px; border-top: 1px solid rgba(255, 255, 255, .1); margin-top: 4px; }
+
+/* Tela cheia (a do navegador e a de reserva para o iPhone) */
+.pa:fullscreen { border-radius: 0; width: 100%; height: 100%; aspect-ratio: auto; }
+.pa:-webkit-full-screen { border-radius: 0; width: 100%; height: 100%; }
+.pa.pa-cheia-css {
+    position: fixed !important; inset: 0 !important; z-index: 9999; width: 100vw !important; height: 100vh; height: 100dvh;
+    margin: 0 !important; border-radius: 0 !important; aspect-ratio: auto;
+}
+.pa-trava-rolagem, .pa-trava-rolagem body { overflow: hidden; }
+
+/* Celular */
+@media (max-width: 600px) {
+    .pa-barra { padding: 22px 6px 4px; }
+    .pa-btn { width: 34px; height: 34px; }
+    .pa-btn svg { width: 20px; height: 20px; }
+    .pa-volume { display: none; }
+    .pa-tempo { font-size: 12px; margin-left: 2px; }
+    .pa-grande { width: 62px; height: 62px; margin: -31px 0 0 -31px; }
+    .pa-grande svg { width: 28px; height: 28px; }
+    .pa-fim p { font-size: 17px; }
+    .pa-fim-btn { padding: 8px 14px; font-size: 14px; }
+}
+@media (hover: none) {
+    .pa-volume { display: none; } /* no celular o volume é o do aparelho; fica só o botão de mudo */
+}
