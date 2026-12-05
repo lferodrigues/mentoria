@@ -272,3 +272,4 @@ a.aviso-certificado { color: var(--forte); }
 .alternar-comentarios:hover { background: var(--acento-suave); }
 .alternar-comentarios .seta { display: inline-block; transition: transform .2s; font-size: 16px; line-height: 1; }
 .alternar-comentarios.fechado .seta { transform: rotate(180deg); }
+.aviso-aula { margin-top: 12px; padding: 10px 14px; border-radius: 10px; background: var(--painel-2); border: 1px solid var(--borda); color: var(--texto); font-size: 14px; }
