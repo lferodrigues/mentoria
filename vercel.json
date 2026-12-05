@@ -1,6 +1,11 @@
 {
   "cleanUrls": true,
   "functions": {
-    "api/vandinho.js": { "maxDuration": 60 }
+    "api/vandinho.js": {
+      "maxDuration": 60
+    },
+    "api/vandinho-voz.js": {
+      "maxDuration": 30
+    }
   }
 }

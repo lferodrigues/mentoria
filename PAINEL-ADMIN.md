@@ -141,3 +141,14 @@ Na Vercel > Project > Settings > Environment Variables (depois, faça um Redeplo
 - `VANDINHO_MODELO` (opcional): padrão `openai/gpt-oss-120b`. `openai/gpt-oss-20b` é mais rápido, mas
   responde com menos qualidade. Se o modelo escolhido não estiver liberado, o site tenta o 20B sozinho.
 - `VANDINHO_LIMITE_HORA` (opcional): perguntas por aluno por hora, padrão 30.
+
+### Voz do Vandinho
+
+- **Microfone:** o aluno toca no 🎤, fala (até 1 minuto) e toca no ⏹. O áudio vai para `/api/vandinho-voz`,
+  que transcreve com o Whisper do Groq (`whisper-large-v3-turbo`), usando a mesma `GROQ_API_KEY`.
+  Reconhece português, inglês e espanhol sozinho. O navegador pede permissão para usar o microfone.
+- **Respostas em áudio:** o próprio navegador lê a resposta em voz alta, no idioma da resposta, escolhendo
+  uma voz masculina quando o aparelho tiver (ex.: Antonio no Edge/Windows). Sem voz masculina instalada,
+  usa a voz disponível mais grave. O botão 🔊 no topo do chat liga/desliga a leitura automática e cada
+  resposta tem o botão "Ouvir".
+- O Vandinho responde no mesmo idioma em que o aluno escreveu ou falou.

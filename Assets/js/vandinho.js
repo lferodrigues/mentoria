@@ -3,6 +3,10 @@
  * Abre num painel lateral pelo botão [data-vandinho-abrir]. As perguntas vão para /api/vandinho
  * (função da Vercel), que responde pela API do Groq.
  * A conversa fica salva só neste navegador (sessionStorage) enquanto a aba estiver aberta.
+ *
+ * Voz: o botão de microfone grava a pergunta (MediaRecorder) e /api/vandinho-voz transcreve com o
+ * Whisper do Groq, que reconhece português, inglês e espanhol. As respostas são lidas em voz alta pelo
+ * próprio navegador (speechSynthesis), com voz masculina quando o aparelho tiver uma, no idioma da resposta.
  */
 (function () {
     'use strict';
@@ -15,7 +19,13 @@
         'Meu computador está lento, o que fazer?'
     ];
     var AVATAR = '<img class="vd-mini" src="./Assets/img/vandinho/avatar.webp" alt="" width="28" height="28">';
+    var CHAVE_VOZ = 'vandinho-voz';
     var conversa = [];
+    var vozAuto = true;
+    var gravador = null;
+    var gravando = false;
+    var transcrevendo = false;
+    var falandoIndice = -1;
     var enviando = false;
     var el = {};
 
@@ -77,12 +87,14 @@
             '  <header class="vd-topo">' +
             '    <img class="vd-avatar" src="./Assets/img/vandinho/avatar.webp" alt="" width="44" height="44">' +
             '    <div><h2 id="vd-titulo">Vandinho I.A</h2><p>Tira suas dúvidas de informática</p></div>' +
+            '    <button type="button" class="vd-som" aria-pressed="true" title="Ler as respostas em voz alta">🔊</button>' +
             '    <button type="button" class="vd-limpar" title="Nova conversa">Nova conversa</button>' +
             '    <button type="button" class="vd-x" data-vandinho-fechar aria-label="Fechar">×</button>' +
             '  </header>' +
             '  <div class="vd-msgs" aria-live="polite"></div>' +
             '  <form class="vd-form">' +
-            '    <textarea rows="1" maxlength="2000" placeholder="Digite sua dúvida de informática..." aria-label="Sua dúvida"></textarea>' +
+            '    <textarea rows="1" maxlength="2000" placeholder="Digite ou toque no microfone para falar..." aria-label="Sua dúvida"></textarea>' +
+            '    <button type="button" class="vd-mic" aria-label="Falar com o Vandinho" title="Falar com o Vandinho" hidden>🎤</button>' +
             '    <button type="submit" class="vd-enviar" aria-label="Enviar">➤</button>' +
             '  </form>' +
             '  <p class="vd-aviso">O Vandinho pode errar. Se precisar, pergunte ao professor.</p>' +
@@ -94,6 +106,17 @@
         el.form = el.painel.querySelector('.vd-form');
         el.campo = el.form.querySelector('textarea');
         el.enviar = el.form.querySelector('.vd-enviar');
+        el.mic = el.form.querySelector('.vd-mic');
+        el.som = el.painel.querySelector('.vd-som');
+        el.mic.hidden = !podeGravar();
+        el.mic.addEventListener('click', alternarGravacao);
+        el.som.addEventListener('click', function () {
+            vozAuto = !vozAuto;
+            try { localStorage.setItem(CHAVE_VOZ, vozAuto ? '1' : '0'); } catch (e) { /* ignora */ }
+            if (!vozAuto) { pararFala(); }
+            atualizarSom();
+        });
+        atualizarSom();
 
         document.addEventListener('click', function (e) {
             if (e.target.closest('[data-vandinho-abrir]')) { abrir(); }
@@ -103,7 +126,8 @@
             if (e.key === 'Escape' && !el.painel.hidden) { fechar(); }
         });
         el.painel.querySelector('.vd-limpar').addEventListener('click', function () {
-            if (enviando) { return; }
+            if (enviando || transcrevendo) { return; }
+            pararFala();
             conversa = []; salvar(); desenhar(); el.campo.focus();
         });
         el.form.addEventListener('submit', function (e) { e.preventDefault(); enviar(el.campo.value); });
@@ -112,6 +136,12 @@
         });
         el.campo.addEventListener('input', ajustarAltura);
         el.msgs.addEventListener('click', function (e) {
+            var ouvir = e.target.closest('[data-falar]');
+            if (ouvir) {
+                var i = Number(ouvir.getAttribute('data-falar'));
+                if (falandoIndice === i) { pararFala(); } else { falar(conversa[i] && conversa[i].texto, i); }
+                return;
+            }
             var sug = e.target.closest('[data-sugestao]');
             if (sug) { enviar(sug.getAttribute('data-sugestao')); return; }
             var ref = e.target.closest('.vd-ref');
@@ -136,6 +166,8 @@
         setTimeout(function () { el.campo.focus(); }, 50);
     }
     function fechar() {
+        pararFala();
+        if (gravando) { cancelarGravacao(); }
         el.painel.hidden = true;
         el.fundo.hidden = true;
         document.documentElement.classList.remove('vd-aberto');
@@ -150,7 +182,7 @@
         try { conversa = JSON.parse(sessionStorage.getItem(CHAVE) || '[]') || []; } catch (e) { conversa = []; }
     }
 
-    function htmlMensagem(m) {
+    function htmlMensagem(m, i) {
         if (m.papel === 'aluno') {
             return '<div class="vd-msg vd-msg--aluno"><div class="vd-balao">' + esc(m.texto).replace(/\n/g, '<br>') + '</div></div>';
         }
@@ -159,6 +191,11 @@
         }
         var fontes = m.fontes || [];
         var html = '<div class="vd-msg vd-msg--bot">' + AVATAR + '<div class="vd-balao">' + markdown(m.texto, fontes.length);
+        if (podeFalar()) {
+            var ativo = falandoIndice === i;
+            html += '<button type="button" class="vd-ouvir' + (ativo ? ' vd-ouvir--ativo' : '') + '" data-falar="' + i + '">' +
+                (ativo ? '⏹ Parar' : '🔊 Ouvir') + '</button>';
+        }
         if (fontes.length) {
             html += '<div class="vd-fontes"><h5>Fontes pesquisadas</h5><ol>' + fontes.map(function (f) {
                 return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -172,23 +209,28 @@
         var html;
         if (!conversa.length) {
             html = '<div class="vd-boasvindas"><img class="vd-foto" src="./Assets/img/vandinho/vandinho.webp" alt="Vandinho, o assistente de informática" width="800" height="600"><p><strong>Oi! Eu sou o Vandinho.</strong> Me pergunte qualquer coisa de informática: ' +
-                'eu explico passo a passo, do jeito mais simples.</p>' +
+                'eu explico passo a passo, do jeito mais simples.' +
+                (podeGravar() ? ' Você pode digitar ou tocar no 🎤 e falar comigo' : ' Pode escrever') + ' em português, inglês ou espanhol.</p>' +
                 '<div class="vd-sugestoes">' + SUGESTOES.map(function (s) {
                     return '<button type="button" data-sugestao="' + esc(s) + '">' + esc(s) + '</button>';
                 }).join('') + '</div></div>';
         } else {
-            html = conversa.map(htmlMensagem).join('');
+            html = conversa.map(function (m, i) { return htmlMensagem(m, i); }).join('');
+        }
+        if (transcrevendo) {
+            html += '<div class="vd-msg vd-msg--aluno"><div class="vd-balao vd-pensando"><span></span><span></span><span></span> Entendendo o áudio...</div></div>';
         }
         if (enviando) {
             html += '<div class="vd-msg vd-msg--bot">' + AVATAR + '<div class="vd-balao vd-pensando"><span></span><span></span><span></span> Pensando...</div></div>';
         }
         el.msgs.innerHTML = html;
-        el.msgs.scrollTop = conversa.length || enviando ? el.msgs.scrollHeight : 0;
+        el.msgs.scrollTop = conversa.length || enviando || transcrevendo ? el.msgs.scrollHeight : 0;
     }
 
     function enviar(texto) {
         texto = String(texto || '').trim();
         if (!texto || enviando) { return; }
+        pararFala();
         var usuario = window.firebase && firebase.auth && firebase.auth().currentUser;
         if (!usuario) {
             conversa.push({ papel: 'vandinho', erro: true, texto: 'Faça login para conversar com o Vandinho.' });
@@ -220,6 +262,7 @@
             });
         }).then(function (j) {
             conversa.push({ papel: 'vandinho', texto: j.texto, fontes: j.fontes || [] });
+            if (vozAuto) { falar(j.texto, conversa.length - 1); }
         }).catch(function (e) {
             var msg = e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'Sem conexão com o Vandinho. Verifique sua internet e tente de novo.';
             conversa.push({ papel: 'vandinho', erro: true, texto: msg });
@@ -232,7 +275,209 @@
         });
     }
 
+    // ===================== Voz: ouvir (microfone) =====================
+    function podeGravar() {
+        return !!(window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    }
+    function tipoGravacao() {
+        var tipos = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+        for (var i = 0; i < tipos.length; i++) {
+            if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(tipos[i])) { return tipos[i]; }
+        }
+        return '';
+    }
+    function marcarMic(ligado) {
+        gravando = ligado;
+        el.mic.classList.toggle('vd-mic--gravando', ligado);
+        el.mic.textContent = ligado ? '⏹' : '🎤';
+        el.mic.setAttribute('aria-label', ligado ? 'Parar e enviar o áudio' : 'Falar com o Vandinho');
+        el.mic.title = el.mic.getAttribute('aria-label');
+        el.campo.placeholder = ligado ? 'Ouvindo... toque no ⏹ para enviar' : 'Digite ou toque no microfone para falar...';
+        el.campo.disabled = ligado;
+    }
+    function cancelarGravacao() {
+        if (gravador) { gravador.cancelado = true; try { gravador.stop(); } catch (e) { /* já parou */ } }
+    }
+    function alternarGravacao() {
+        if (enviando || transcrevendo) { return; }
+        if (gravando) { if (gravador) { gravador.stop(); } return; }
+        pararFala();
+        var usuario = window.firebase && firebase.auth && firebase.auth().currentUser;
+        if (!usuario) {
+            conversa.push({ papel: 'vandinho', erro: true, texto: 'Faça login para conversar com o Vandinho.' });
+            desenhar();
+            return;
+        }
+        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            var tipo = tipoGravacao();
+            var rec = tipo ? new MediaRecorder(stream, { mimeType: tipo }) : new MediaRecorder(stream);
+            var partes = [];
+            gravador = rec;
+            rec.ondataavailable = function (e) { if (e.data && e.data.size) { partes.push(e.data); } };
+            rec.onstop = function () {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                clearTimeout(rec.limite);
+                marcarMic(false);
+                gravador = null;
+                if (rec.cancelado) { return; }
+                var blob = new Blob(partes, { type: (rec.mimeType || tipo || 'audio/webm') });
+                transcrever(blob, usuario);
+            };
+            rec.start();
+            rec.limite = setTimeout(function () { if (rec.state === 'recording') { rec.stop(); } }, 60000);
+            marcarMic(true);
+        }).catch(function () {
+            conversa.push({ papel: 'vandinho', erro: true, texto: 'Não consegui usar o microfone. Libere o acesso ao microfone no navegador (ícone do cadeado ao lado do endereço) e tente de novo.' });
+            desenhar();
+        });
+    }
+    function transcrever(blob, usuario) {
+        if (blob.size < 1500) {
+            conversa.push({ papel: 'vandinho', erro: true, texto: 'Não ouvi nada. Toque no 🎤, fale sua dúvida e depois toque no ⏹.' });
+            desenhar();
+            return;
+        }
+        transcrevendo = true;
+        el.enviar.disabled = true;
+        desenhar();
+        var base = (window.API_BASE || '').replace(/\/$/, '');
+        var leitor = new FileReader();
+        new Promise(function (ok, falha) {
+            leitor.onload = function () { ok(String(leitor.result).split(',')[1] || ''); };
+            leitor.onerror = falha;
+            leitor.readAsDataURL(blob);
+        }).then(function (audio64) {
+            return usuario.getIdToken().then(function (token) {
+                return fetch(base + '/api/vandinho-voz', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                    body: JSON.stringify({ audio: audio64, tipo: blob.type })
+                });
+            });
+        }).then(function (r) {
+            return r.json().catch(function () { return { ok: false }; }).then(function (j) {
+                if (!r.ok || !j.ok) { throw new Error(j.erro || 'Não consegui entender o áudio. Tente de novo.'); }
+                return j.texto;
+            });
+        }).then(function (texto) {
+            transcrevendo = false;
+            el.enviar.disabled = false;
+            enviar(texto);
+        }).catch(function (e) {
+            transcrevendo = false;
+            el.enviar.disabled = false;
+            var msg = e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'Sem conexão com o Vandinho. Verifique sua internet e tente de novo.';
+            conversa.push({ papel: 'vandinho', erro: true, texto: msg });
+            salvar();
+            desenhar();
+        });
+    }
+
+    // ===================== Voz: falar (respostas em áudio) =====================
+    var MASCULINAS = /\b(male|masculin[oa]|homem|daniel|ant[oó]nio|antonio|felipe|f[aá]bio|ricardo|diego|jorge|pablo|[aá]lvaro|ra[uú]l|enrique|carlos|juan|jos[eé]|guilherme|thiago|bruno|humberto|duarte|cristiano|gonzalo|tom[aá]s|nicol[aá]s|jorge|guy|david|mark|george|james|brian|eric|thomas|fred|alex|aaron|tom|arthur|christopher|roger|andrew|ryan|reed|rocko|eddy|grandpa|oliver|william)\b/i;
+    var FEMININAS = /\b(female|feminin[oa]|mulher|luciana|francisca|maria|joana|helena|helo[ií]sa|thalita|camila|vit[oó]ria|leila|let[ií]cia|m[oó]nica|paulina|laura|elvira|dalia|sabina|zira|aria|jenny|samantha|victoria|karen|moira|tessa|fiona|susan|hazel|ava|allison|emma|salli|kimberly|joanna|ivy|kendra|luc[ií]a|conchita|pen[eé]lope|lupe|mia|in[eê]s|catarina|raquel|sandy|shelley|flo|grandma|ximena|elena|ana|sara|marta)\b/i;
+    var vozes = [];
+    function podeFalar() { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); }
+    function carregarVozes() { if (podeFalar()) { vozes = speechSynthesis.getVoices() || []; } }
+
+    // Descobre o idioma pelo texto (português, espanhol ou inglês)
+    function idiomaDo(texto) {
+        var t = ' ' + String(texto || '').toLowerCase().replace(/[^a-zà-ÿ\s]/g, ' ') + ' ';
+        function conta(lista) { return lista.reduce(function (n, p) { return n + (t.split(' ' + p + ' ').length - 1); }, 0); }
+        var pt = conta(['você', 'não', 'é', 'os', 'as', 'um', 'uma', 'para', 'com', 'que', 'do', 'da', 'no', 'na', 'em', 'seu', 'sua', 'clique', 'isso', 'também', 'então', 'ou', 'mais', 'como', 'computador']);
+        var es = conta(['usted', 'tú', 'no', 'es', 'los', 'las', 'un', 'una', 'para', 'con', 'que', 'del', 'el', 'en', 'su', 'haz', 'esto', 'también', 'entonces', 'o', 'más', 'cómo', 'puedes', 'ordenador', 'computadora', 'y']);
+        var en = conta(['you', 'the', 'is', 'are', 'a', 'an', 'to', 'with', 'that', 'of', 'in', 'on', 'your', 'click', 'this', 'also', 'then', 'or', 'more', 'how', 'can', 'computer', 'and', 'it']);
+        // letras que só existem num idioma
+        if (/[ãõç]/.test(t)) { pt += 3; }
+        if (/[ñ¿¡]/.test(t)) { es += 3; }
+        if (en > pt && en > es) { return 'en'; }
+        if (es > pt) { return 'es'; }
+        return 'pt';
+    }
+    function escolherVoz(idioma) {
+        var preferidas = { pt: ['pt-br', 'pt'], es: ['es-mx', 'es-us', 'es-es', 'es'], en: ['en-us', 'en-gb', 'en'] }[idioma];
+        var melhor = null;
+        var pontos = -Infinity;
+        vozes.forEach(function (v) {
+            var lang = String(v.lang || '').toLowerCase().replace('_', '-');
+            var idx = -1;
+            preferidas.forEach(function (p, i) { if (idx < 0 && (lang === p || lang.indexOf(p + '-') === 0 || (p.length === 2 && lang.slice(0, 2) === p))) { idx = i; } });
+            if (idx < 0) { return; }
+            var n = 10 - idx * 2;
+            if (MASCULINAS.test(v.name)) { n += 20; }
+            if (FEMININAS.test(v.name)) { n -= 20; }
+            if (v.localService) { n += 1; }
+            if (n > pontos) { pontos = n; melhor = v; }
+        });
+        return melhor ? { voz: melhor, masculina: MASCULINAS.test(melhor.name) } : null;
+    }
+    function textoParaFala(texto) {
+        return String(texto || '')
+            .replace(/```[\s\S]*?```/g, ' ')
+            .replace(/`([^`]+)`/g, '$1')
+            .replace(/\*\*?([^*]+)\*\*?/g, '$1')
+            .replace(/\[\d{1,2}\]/g, '')
+            .replace(/^#{1,4}\s+/gm, '')
+            .replace(/^\s*[-*•]\s+/gm, '')
+            .replace(/https?:\/\/\S+/g, '')
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+            .replace(/([.!?:;])\s*\n+/g, '$1 ')
+            .replace(/\n+/g, '. ')
+            .replace(/\.\s*\./g, '.')
+            .trim();
+    }
+    // O Chrome corta falas longas: divide em frases de até ~220 caracteres
+    function pedacos(texto) {
+        var frases = texto.match(/[^.!?;:]+[.!?;:]*/g) || [texto];
+        var lista = [];
+        var atual = '';
+        frases.forEach(function (f) {
+            if ((atual + f).length > 220 && atual) { lista.push(atual); atual = ''; }
+            atual += f;
+        });
+        if (atual.trim()) { lista.push(atual); }
+        return lista;
+    }
+    function falar(texto, indice) {
+        if (!podeFalar() || !texto) { return; }
+        speechSynthesis.cancel();
+        carregarVozes();
+        var idioma = idiomaDo(texto);
+        var escolha = escolherVoz(idioma);
+        var limpo = textoParaFala(texto);
+        var lista = pedacos(limpo);
+        falandoIndice = indice;
+        lista.forEach(function (parte, i) {
+            var u = new SpeechSynthesisUtterance(parte);
+            u.lang = escolha ? escolha.voz.lang : ({ pt: 'pt-BR', es: 'es-ES', en: 'en-US' }[idioma]);
+            if (escolha) { u.voice = escolha.voz; }
+            // Sem voz masculina no aparelho: deixa a voz mais grave
+            u.pitch = escolha && escolha.masculina ? 1 : 0.7;
+            u.rate = 1;
+            if (i === lista.length - 1) {
+                u.onend = function () { if (falandoIndice === indice) { falandoIndice = -1; desenhar(); } };
+            }
+            speechSynthesis.speak(u);
+        });
+        desenhar();
+    }
+    function pararFala() {
+        if (podeFalar()) { speechSynthesis.cancel(); }
+        if (falandoIndice !== -1) { falandoIndice = -1; if (el.msgs) { desenhar(); } }
+    }
+    function atualizarSom() {
+        el.som.hidden = !podeFalar();
+        el.som.textContent = vozAuto ? '🔊' : '🔇';
+        el.som.setAttribute('aria-pressed', vozAuto ? 'true' : 'false');
+        el.som.title = vozAuto ? 'Respostas em voz alta: ligado (toque para desligar)' : 'Respostas em voz alta: desligado (toque para ligar)';
+    }
+
     function iniciar() {
+        try { vozAuto = localStorage.getItem(CHAVE_VOZ) !== '0'; } catch (e) { vozAuto = true; }
+        if (podeFalar()) {
+            carregarVozes();
+            if ('onvoiceschanged' in speechSynthesis) { speechSynthesis.onvoiceschanged = carregarVozes; }
+        }
         carregar();
         montar();
         if (/[?&#]vandinho\b/.test(location.search + location.hash)) { abrir(); }
