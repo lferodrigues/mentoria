@@ -21,6 +21,9 @@ html.vd-aberto { overflow: hidden; }
 .vd-topo p { font-size: 12px; color: var(--suave); }
 .vd-limpar { background: none; border: 1px solid var(--borda); color: var(--suave); border-radius: 8px; padding: 5px 9px; font: 600 12px var(--fonte); cursor: pointer; }
 .vd-limpar:hover { color: var(--forte); border-color: var(--acento); }
+.vd-som { background: none; border: 1px solid var(--borda); color: var(--suave); border-radius: 8px; width: 32px; height: 30px; font-size: 15px; cursor: pointer; flex: none; }
+.vd-som:hover { border-color: var(--acento); }
+.vd-som[aria-pressed="false"] { opacity: .6; }
 .vd-x { background: none; border: 0; color: var(--suave); font-size: 26px; line-height: 1; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; }
 .vd-x:hover { color: var(--forte); background: var(--painel-2); }
 
@@ -67,6 +70,12 @@ html.vd-aberto { overflow: hidden; }
 .vd-form { display: flex; gap: 8px; align-items: flex-end; padding: 12px 14px 6px; border-top: 1px solid var(--borda); background: var(--painel); }
 .vd-form textarea { flex: 1; resize: none; min-height: 42px; max-height: 140px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--borda); background: var(--fundo-2); color: var(--forte); font: 15px/1.4 var(--fonte); }
 .vd-form textarea:focus { outline: none; border-color: var(--acento); }
+.vd-mic { width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--borda); background: var(--fundo-2); color: var(--forte); font-size: 18px; cursor: pointer; flex: none; }
+.vd-mic:hover { border-color: var(--acento); }
+.vd-mic--gravando { background: var(--perigo); border-color: var(--perigo); color: #fff; animation: vd-pulsa 1.2s infinite; }
+@keyframes vd-pulsa { 0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, .55); } 70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); } }
+.vd-ouvir { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--borda); background: var(--fundo-2); color: var(--suave); font: 600 12.5px var(--fonte); cursor: pointer; }
+.vd-ouvir:hover, .vd-ouvir--ativo { border-color: var(--acento); color: var(--forte); }
 .vd-enviar { width: 42px; height: 42px; border-radius: 12px; border: 0; background: var(--acento); color: var(--acento-texto); font-size: 17px; cursor: pointer; flex: none; }
 .vd-enviar:hover { background: var(--acento-forte); }
 .vd-enviar:disabled { opacity: .5; cursor: wait; }
