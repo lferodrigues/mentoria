@@ -36,7 +36,10 @@
             <form class="cartao-login" id="form-login" novalidate>
                 <a href="./" class="login__logo-mobile"><img src="./Assets/img/logo.png" alt="Início" width="56" height="56"></a>
                 <h1>Entrar na plataforma</h1>
-                <p class="sub">Use o e-mail e a senha que você recebeu ao se matricular.</p>
+                <p class="sub">Entre com a sua conta Google ou Apple, ou com o e-mail e a senha que você recebeu ao se matricular.</p>
+
+                <!-- Continuar com Google / Apple -->
+                <div data-login-social></div>
 
                 <label for="email">E-mail</label>
                 <input type="email" id="email" autocomplete="username" placeholder="seuemail@exemplo.com" required>
@@ -48,7 +51,7 @@
                 </div>
 
                 <div class="linha-opcoes">
-                    <a href="./recuperacao.html">Esqueci minha senha</a>
+                    <a href="./recuperacao">Esqueci minha senha</a>
                 </div>
 
                 <!-- Cloudflare Turnstile: "Não sou robô" -->
@@ -71,6 +74,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
     <script src="./Assets/js/verificacao.js"></script>
+    <script src="./Assets/js/login-social.js"></script>
     <script src="./Assets/js/login.js"></script>
     <script src="./Assets/js/sec.js"></script>
 </body>

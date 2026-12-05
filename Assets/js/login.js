@@ -4,6 +4,8 @@
  * 1) confere o "Não sou robô" (Cloudflare Turnstile) no servidor;
  * 2) entra com o Firebase Auth;
  * 3) o administrador vai para o painel, os alunos para as aulas.
+ * Também tem "Continuar com Google / Apple" (login-social.js). Uma conta nova criada
+ * pelo Google/Apple sem matrícula é apagada na hora: o cadastro é feito pelo link do professor.
  */
 (function () {
     'use strict';
@@ -36,6 +38,27 @@
         'auth/network-request-failed': 'Sem conexão. Verifique sua internet.'
     };
 
+    function destino(usuario) {
+        var ehAdmin = (usuario.email || '').toLowerCase() === window.ADMIN_EMAIL;
+        window.location.href = ehAdmin ? './admin' : './mentoria';
+    }
+
+    if (window.LoginSocial) {
+        window.LoginSocial.montar(function (cred) {
+            erro.textContent = '';
+            var usuario = cred.user;
+            var ehAdmin = (usuario.email || '').toLowerCase() === window.ADMIN_EMAIL;
+            var novo = cred.additionalUserInfo && cred.additionalUserInfo.isNewUser;
+            if (novo && !ehAdmin) {
+                // Não é aluno: desfaz a conta criada agora
+                return usuario.delete().catch(function () { return firebase.auth().signOut(); }).then(function () {
+                    erro.textContent = 'Não encontramos uma matrícula com este e-mail. Para se cadastrar, use o link de cadastro enviado pelo professor.';
+                });
+            }
+            destino(usuario);
+        }, function (msg) { erro.textContent = msg; });
+    }
+
     form.addEventListener('submit', function (e) {
         e.preventDefault();
         erro.textContent = '';
@@ -44,10 +67,7 @@
         carregando(true);
         window.Verificacao.verificar()
             .then(function () { return firebase.auth().signInWithEmailAndPassword(em, senha.value); })
-            .then(function (cred) {
-                var ehAdmin = (cred.user.email || '').toLowerCase() === window.ADMIN_EMAIL;
-                window.location.href = ehAdmin ? './admin' : './mentoria';
-            })
+            .then(function (cred) { destino(cred.user); })
             .catch(function (falha) {
                 carregando(false);
                 if (falha && falha.code) {

@@ -36,6 +36,9 @@
                 <a href="./" class="login__logo-mobile"><img src="./Assets/img/logo.png" alt="Início" width="56" height="56"></a>
                 <h1>Criar meu acesso</h1>
                 <p class="sub">Seus dados aparecem no certificado. Confira o nome com atenção.</p>
+                <!-- Cadastrar com Google / Apple -->
+                <div data-login-social></div>
+                <p class="aviso-social" id="aviso-social" hidden></p>
 
                 <div class="duas-colunas">
                     <div><label for="nome">Nome</label><input type="text" id="nome" autocomplete="given-name" maxlength="100" required></div>
@@ -49,7 +52,7 @@
                 </div>
                 <label for="nascimento">Data de nascimento</label>
                 <input type="text" id="nascimento" placeholder="dd/mm/aaaa" inputmode="numeric" maxlength="10">
-                <div class="duas-colunas">
+                <div class="duas-colunas" id="bloco-senha">
                     <div><label for="senha">Senha</label><input type="password" id="senha" autocomplete="new-password" minlength="6" required placeholder="Mínimo 6 caracteres"></div>
                     <div><label for="senha2">Repita a senha</label><input type="password" id="senha2" autocomplete="new-password" required></div>
                 </div>
@@ -72,6 +75,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
     <script src="./Assets/js/verificacao.js"></script>
+    <script src="./Assets/js/login-social.js"></script>
     <script src="./Assets/js/cadastro-aluno.js"></script>
 </body>
 
