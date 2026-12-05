@@ -5,9 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Painel do administrador | Mentoria de Informática</title>
+    <title>Painel de Controle | Mentoria de Informática</title>
     <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Public+Sans:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="./Assets/css/admin-painel.css">
 </head>
 
@@ -47,28 +47,78 @@
     </div>
 
     <!-- ============ PAINEL ============ -->
-    <div id="tela-painel" hidden>
-        <header class="topo">
-            <div class="topo__interno">
+    <div id="tela-painel" class="layout" hidden>
+        <aside class="sidebar" id="sidebar" aria-label="Menu do painel">
+            <div class="sb-topo">
                 <img src="./Assets/img/logo.png" alt="">
-                <h1>Painel do administrador</h1>
-                <span class="usuario" id="email-usuario"></span>
-                <a class="btn btn--sec" href="./mentoria" target="_blank" rel="noopener">Ver área do aluno</a>
-                <button class="btn btn--sec" type="button" data-sair>Sair</button>
+                <strong>Painel de Controle</strong>
+                <button class="sb-x" type="button" id="sb-fechar" aria-label="Fechar menu">&times;</button>
             </div>
-            <nav class="abas" role="tablist">
-                <button class="aba" role="tab" aria-selected="true" data-aba="aulas">Vídeo aulas</button>
-                <button class="aba" role="tab" aria-selected="false" data-aba="modulos">Módulos</button>
-                <button class="aba" role="tab" aria-selected="false" data-aba="certificado">Certificado</button>
-                <button class="aba" role="tab" aria-selected="false" data-aba="site">Informações do site</button>
-                <button class="aba" role="tab" aria-selected="false" data-aba="alunos">Alunos</button>
-                <button class="aba" role="tab" aria-selected="false" data-aba="perguntas">Perguntas <span class="contador" id="contador-perguntas" hidden></span></button>
+            <div class="sb-ferramentas">
+                <label class="sb-busca"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="sb-busca" placeholder="Encontrar opção" aria-label="Encontrar opção"></label>
+                <div class="sb-botoes">
+                    <button type="button" id="sb-expandir"><b>+</b> Expandir</button>
+                    <button type="button" id="sb-recolher"><b>&minus;</b> Recolher</button>
+                </div>
+            </div>
+            <nav class="sb-menu" id="sb-menu">
+                    <a href="#inicio" class="sb-item" data-aba="inicio"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg><span>Início</span></a>
+                    <div class="sb-grupo" data-grupo="conteudo">
+                        <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Conteúdo</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                        <div class="sb-sub"><a href="#aulas" class="sb-subitem" data-aba="aulas">Vídeo aulas</a><a href="#modulos" class="sb-subitem" data-aba="modulos">Módulos</a></div>
+                    </div>
+                    <div class="sb-grupo" data-grupo="alunos">
+                        <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Alunos</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                        <div class="sb-sub"><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-link-cadastro">Link de cadastro</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-cadastrar-aluno">Cadastrar aluno</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-alunos-cadastrados">Alunos cadastrados</a></div>
+                    </div>
+                    <div class="sb-grupo" data-grupo="perguntas">
+                        <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3"/><path d="M12 14h.01"/></svg><span>Perguntas</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                        <div class="sb-sub"><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-perguntas">Perguntas dos alunos</a><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-comentarios">Comentários nas aulas</a></div>
+                    </div>
+                    <div class="sb-grupo" data-grupo="certificado">
+                        <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><circle cx="12" cy="17" r="3"/><path d="M10.5 19.5L10 23l2-1 2 1-.5-3.5"/><path d="M7 8h10M7 11h6"/></svg><span>Certificado</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+                        <div class="sb-sub"><a href="#certificado" class="sb-subitem" data-aba="certificado" data-alvo="card-assinatura">Assinatura</a><a href="#certificado" class="sb-subitem" data-aba="certificado" data-alvo="form-certificado">Dados do certificado</a></div>
+                    </div>
+                    <a href="#site" class="sb-item" data-aba="site"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Informações do site</span></a>
+                    <a href="./mentoria" class="sb-item" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg><span>Área do aluno</span></a>
+                    <p class="sb-nada" id="sb-nada" hidden>Nenhuma opção encontrada.</p>
             </nav>
+            <a class="sb-rodape" href="./" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span>Visitar site</span></a>
+        </aside>
+        <div class="sb-fundo" id="sb-fundo" hidden></div>
+
+        <div class="principal">
+        <header class="topo">
+            <button class="topo-menu" type="button" id="sb-abrir" aria-label="Abrir menu">&#9776;</button>
+            <span class="topo-espaco"></span>
+            <button class="sino" type="button" id="sino" title="Perguntas sem resposta" aria-label="Perguntas sem resposta"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span class="contador" id="contador-perguntas">0</span></button>
+            <span class="ola">Olá, <strong id="ola-nome">Felipe</strong></span>
+            <div class="avatar-caixa">
+                <button class="avatar" type="button" id="avatar" aria-haspopup="true" aria-expanded="false">FR</button>
+                <div class="avatar-menu" id="avatar-menu" hidden>
+                    <span class="usuario" id="email-usuario"></span>
+                    <a href="./mentoria" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/></svg> Ver área do aluno</a>
+                    <a href="./" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg> Visitar site</a>
+                    <button type="button" data-sair><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5v16h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg> Sair</button>
+                </div>
+            </div>
         </header>
 
         <main>
+            <!-- ---------- INÍCIO ---------- -->
+            <section id="aba-inicio" class="inicio" role="tabpanel">
+                <div class="inicio-marca">
+                    <div class="inicio-logo"><img src="./Assets/img/logo.png" alt="Logo Felipe Rodrigues"></div>
+                    <div class="inicio-textos">
+                        <h1>Felipe Rodrigues</h1>
+                        <p class="inicio-sub">Mentoria de Informática</p>
+                        <p class="inicio-desc">Painel de controle do curso online</p>
+                    </div>
+                </div>
+            </section>
+
             <!-- ---------- ABA: VÍDEO AULAS ---------- -->
-            <section id="aba-aulas" role="tabpanel">
+            <section id="aba-aulas" role="tabpanel" hidden>
                 <div class="cartao">
                     <h2>Adicionar vídeo aula</h2>
                     <form id="form-aula" class="form-aula">
@@ -126,7 +176,7 @@
 
             <!-- ---------- ABA: CERTIFICADO (assinatura e emissor) ---------- -->
             <section id="aba-certificado" role="tabpanel" hidden>
-                <div class="cartao">
+                <div class="cartao" id="card-assinatura">
                     <h2>Sua assinatura</h2>
                     <p class="dica" style="margin-bottom:12px">Desenhe com o mouse ou o dedo, ou envie uma foto/imagem da assinatura (de preferência PNG com fundo transparente ou fundo branco). Ela aparece em todos os certificados, inclusive nos que já foram emitidos.</p>
                     <div class="assinatura-area">
@@ -172,7 +222,7 @@
 
             <!-- ---------- ABA: PERGUNTAS ---------- -->
             <section id="aba-perguntas" role="tabpanel" hidden>
-                <div class="cartao">
+                <div class="cartao" id="card-perguntas">
                     <div class="lista-topo">
                         <h2>Perguntas dos alunos</h2>
                         <label class="opcao" style="margin:0"><input type="checkbox" id="so-pendentes" checked> Só as sem resposta</label>
@@ -180,7 +230,7 @@
                     <div id="lista-perguntas"></div>
                     <p class="vazio" id="perguntas-vazio" hidden>Nenhuma pergunta por aqui.</p>
                 </div>
-                <div class="cartao">
+                <div class="cartao" id="card-comentarios">
                     <h2>Comentários recentes nas aulas</h2>
                     <p class="dica" style="margin-bottom:12px">Os comentários aparecem para todos os alunos na aula. Você pode apagar os que não devem ficar.</p>
                     <div id="lista-comentarios"></div>
@@ -189,7 +239,7 @@
 
             <!-- ---------- ABA: ALUNOS ---------- -->
             <section id="aba-alunos" role="tabpanel" hidden>
-                <div class="cartao">
+                <div class="cartao" id="card-link-cadastro">
                     <h2>Link de cadastro</h2>
                     <p class="dica" style="margin-bottom:12px">Gere um link e envie para o aluno (WhatsApp, e-mail...). Ele abre a página de cadastro do site, onde o próprio aluno cria o login. O link pode ser usado por várias pessoas até vencer ou ser desativado.</p>
                     <form id="form-convite" class="form-convite">
@@ -215,7 +265,7 @@
                     </div>
                     <ul class="lista-convites" id="lista-convites"></ul>
                 </div>
-                <div class="cartao">
+                <div class="cartao" id="card-cadastrar-aluno">
                     <h2>Cadastrar aluno</h2>
                     <form id="form-aluno" class="grade-campos">
                         <div><label for="al-nome">Nome</label><input type="text" id="al-nome" required maxlength="100"></div>
@@ -230,7 +280,7 @@
                     </form>
                     <p class="dica" style="margin-top:10px">O aluno entra em /login com esse e-mail e senha. Ele pode trocar a senha em "Esqueci minha senha". Você continua logado no painel.</p>
                 </div>
-                <div class="cartao">
+                <div class="cartao" id="card-alunos-cadastrados">
                     <h2>Alunos cadastrados (<span id="total-alunos">0</span>)</h2>
                     <div class="tabela-rolagem">
                         <table class="tabela">
@@ -242,6 +292,12 @@
                 </div>
             </section>
         </main>
+
+        <footer class="rodape">
+            <span>Mentoria de Informática · Painel de Controle</span>
+            <span>Produzido por: <strong>Felipe Rodrigues</strong></span>
+        </footer>
+        </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
