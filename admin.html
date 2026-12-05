@@ -59,6 +59,7 @@
             <nav class="abas" role="tablist">
                 <button class="aba" role="tab" aria-selected="true" data-aba="aulas">Vídeo aulas</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="modulos">Módulos</button>
+                <button class="aba" role="tab" aria-selected="false" data-aba="certificado">Certificado</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="site">Informações do site</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="alunos">Alunos</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="perguntas">Perguntas <span class="contador" id="contador-perguntas" hidden></span></button>
@@ -121,6 +122,42 @@
                 </div>
                 <div id="lista-modulos"></div>
                 <p class="vazio" id="modulos-vazio">Nenhum módulo criado ainda.</p>
+            </section>
+
+            <!-- ---------- ABA: CERTIFICADO (assinatura e emissor) ---------- -->
+            <section id="aba-certificado" role="tabpanel" hidden>
+                <div class="cartao">
+                    <h2>Sua assinatura</h2>
+                    <p class="dica" style="margin-bottom:12px">Desenhe com o mouse ou o dedo, ou envie uma foto/imagem da assinatura (de preferência PNG com fundo transparente ou fundo branco). Ela aparece em todos os certificados, inclusive nos que já foram emitidos.</p>
+                    <div class="assinatura-area">
+                        <canvas id="assinatura-canvas" width="900" height="300" aria-label="Área para desenhar a assinatura"></canvas>
+                        <span class="assinatura-linha" aria-hidden="true"></span>
+                    </div>
+                    <div class="assinatura-acoes">
+                        <button class="btn btn--sec" type="button" id="assinatura-limpar">Limpar</button>
+                        <label class="btn btn--sec" for="assinatura-arquivo" style="margin:0;cursor:pointer">Enviar imagem</label>
+                        <input type="file" id="assinatura-arquivo" accept="image/*" hidden>
+                        <label class="opcao" style="margin:0"><input type="checkbox" id="assinatura-fundo" checked> Remover fundo branco da imagem</label>
+                    </div>
+                    <div class="assinatura-salva" id="assinatura-salva" hidden>
+                        <span class="dica">Assinatura salva hoje nos certificados:</span>
+                        <img id="assinatura-atual" alt="Assinatura salva">
+                    </div>
+                </div>
+                <form class="cartao" id="form-certificado">
+                    <h2>Dados do certificado</h2>
+                    <div class="grade-campos">
+                        <div><label for="cert-instrutor">Nome abaixo da assinatura</label><input type="text" id="cert-instrutor" maxlength="100" placeholder="Felipe Rodrigues"></div>
+                        <div><label for="cert-cargo">Cargo</label><input type="text" id="cert-cargo" maxlength="100" placeholder="Professor e Instrutor"></div>
+                        <div><label for="cert-emissor">Emitido por</label><input type="text" id="cert-emissor" maxlength="100" placeholder="Prof. Felipe Rodrigues"></div>
+                        <div><label for="cert-documento">CNPJ ou registro (opcional)</label><input type="text" id="cert-documento" maxlength="40" placeholder="Ex.: CNPJ 00.000.000/0001-00"></div>
+                    </div>
+                    <div class="assinatura-acoes">
+                        <button class="btn" type="submit">Salvar assinatura e dados</button>
+                        <button class="btn btn--perigo" type="button" id="assinatura-remover">Remover assinatura</button>
+                        <a class="btn btn--sec" href="./certificado?exemplo=1" target="_blank" rel="noopener">Ver certificado de exemplo</a>
+                    </div>
+                </form>
             </section>
 
             <!-- ---------- ABA: INFORMAÇÕES DO SITE ---------- -->

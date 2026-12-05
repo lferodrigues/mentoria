@@ -180,6 +180,7 @@
     function iniciarPainel() {
         iniciarAulas();
         iniciarModulos();
+        iniciarCertificado();
         iniciarSite();
         iniciarAlunos();
         iniciarConvites();
@@ -974,6 +975,137 @@
                 ]),
                 grade
             ]));
+        });
+    }
+    // ---------- Certificado: assinatura e dados do emissor ----------
+    // /certificadoConfig = { assinatura (PNG em data URL), instrutor, cargo, emissor, documento }
+    // Leitura pública: a página do certificado lê na hora, então vale para todos os certificados.
+    function iniciarCertificado() {
+        var canvas = $('#assinatura-canvas');
+        if (!canvas) { return; }
+        var ctx = canvas.getContext('2d');
+        var desenhando = false, ultimo = null, alterada = false;
+        var atual = {};
+
+        function ponto(e) {
+            var r = canvas.getBoundingClientRect();
+            return { x: (e.clientX - r.left) * canvas.width / r.width, y: (e.clientY - r.top) * canvas.height / r.height };
+        }
+        canvas.addEventListener('pointerdown', function (e) {
+            desenhando = true; alterada = true; ultimo = ponto(e);
+            canvas.setPointerCapture(e.pointerId);
+            ctx.beginPath(); ctx.arc(ultimo.x, ultimo.y, 2.2, 0, Math.PI * 2); ctx.fillStyle = '#14213d'; ctx.fill();
+        });
+        canvas.addEventListener('pointermove', function (e) {
+            if (!desenhando) { return; }
+            var p = ponto(e);
+            ctx.strokeStyle = '#14213d';
+            ctx.lineWidth = 4.5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(ultimo.x, ultimo.y);
+            ctx.quadraticCurveTo(ultimo.x, ultimo.y, (ultimo.x + p.x) / 2, (ultimo.y + p.y) / 2);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+            ultimo = p;
+        });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) {
+            canvas.addEventListener(ev, function () { desenhando = false; });
+        });
+
+        function limpar() { ctx.clearRect(0, 0, canvas.width, canvas.height); alterada = false; }
+        $('#assinatura-limpar').addEventListener('click', limpar);
+
+        $('#assinatura-arquivo').addEventListener('change', function () {
+            var arq = this.files && this.files[0];
+            this.value = '';
+            if (!arq) { return; }
+            var leitor = new FileReader();
+            leitor.onload = function () {
+                var img = new Image();
+                img.onload = function () {
+                    limpar();
+                    var esc = Math.min(canvas.width * 0.9 / img.width, canvas.height * 0.85 / img.height);
+                    var w = img.width * esc, h = img.height * esc;
+                    ctx.drawImage(img, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+                    if ($('#assinatura-fundo').checked) {
+                        var dados = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                        var d = dados.data;
+                        for (var i = 0; i < d.length; i += 4) {
+                            var claro = (d[i] + d[i + 1] + d[i + 2]) / 3;
+                            if (claro > 200) { d[i + 3] = 0; } else if (claro > 150) { d[i + 3] = Math.round(d[i + 3] * (200 - claro) / 50); }
+                        }
+                        ctx.putImageData(dados, 0, 0);
+                    }
+                    alterada = true;
+                };
+                img.src = leitor.result;
+            };
+            leitor.readAsDataURL(arq);
+        });
+
+        // Recorta só a parte desenhada e reduz para no máximo 600 px de largura
+        function exportar() {
+            var d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+            var x0 = canvas.width, y0 = canvas.height, x1 = -1, y1 = -1;
+            for (var y = 0; y < canvas.height; y++) {
+                for (var x = 0; x < canvas.width; x++) {
+                    if (d[(y * canvas.width + x) * 4 + 3] > 20) {
+                        if (x < x0) { x0 = x; } if (x > x1) { x1 = x; }
+                        if (y < y0) { y0 = y; } if (y > y1) { y1 = y; }
+                    }
+                }
+            }
+            if (x1 < 0) { return null; }
+            var m = 8;
+            x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m);
+            x1 = Math.min(canvas.width - 1, x1 + m); y1 = Math.min(canvas.height - 1, y1 + m);
+            var w = x1 - x0 + 1, h = y1 - y0 + 1;
+            var esc = Math.min(1, 600 / w);
+            var saida = document.createElement('canvas');
+            saida.width = Math.round(w * esc);
+            saida.height = Math.round(h * esc);
+            saida.getContext('2d').drawImage(canvas, x0, y0, w, h, 0, 0, saida.width, saida.height);
+            return saida.toDataURL('image/png');
+        }
+
+        function mostrarAtual() {
+            $('#assinatura-salva').hidden = !atual.assinatura;
+            if (atual.assinatura) { $('#assinatura-atual').src = atual.assinatura; }
+        }
+
+        db.ref('certificadoConfig').on('value', function (snap) {
+            atual = snap.val() || {};
+            $('#cert-instrutor').value = atual.instrutor || '';
+            $('#cert-cargo').value = atual.cargo || '';
+            $('#cert-emissor').value = atual.emissor || '';
+            $('#cert-documento').value = atual.documento || '';
+            mostrarAtual();
+        }, falhou);
+
+        $('#form-certificado').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var upd = {
+                instrutor: $('#cert-instrutor').value.trim() || null,
+                cargo: $('#cert-cargo').value.trim() || null,
+                emissor: $('#cert-emissor').value.trim() || null,
+                documento: $('#cert-documento').value.trim() || null,
+                atualizadoEm: firebase.database.ServerValue.TIMESTAMP
+            };
+            if (alterada) {
+                var png = exportar();
+                if (png && png.length > 200000) { avisar('A assinatura ficou grande demais. Desenhe menor ou use uma imagem mais simples.', true); return; }
+                upd.assinatura = png;
+            }
+            db.ref('certificadoConfig').update(upd)
+                .then(function () { limpar(); avisar('Salvo! Todos os certificados já usam esta assinatura.'); })
+                .catch(falhou);
+        });
+
+        $('#assinatura-remover').addEventListener('click', function () {
+            if (!confirm('Remover a assinatura de todos os certificados?')) { return; }
+            db.ref('certificadoConfig/assinatura').remove().then(function () { avisar('Assinatura removida.'); }).catch(falhou);
         });
     }
 })();

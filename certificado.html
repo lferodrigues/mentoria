@@ -7,12 +7,12 @@
     <meta name="robots" content="noindex, nofollow">
     <title>Certificado | Mentoria de Informática - Felipe Rodrigues</title>
     <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Great+Vibes&family=Public+Sans:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Public+Sans:wght@400;600;700&display=swap">
     <link rel="stylesheet" href="./Assets/css/certificado.css">
 </head>
 
 <body>
-    <!-- Mensagens e formulário (não aparecem na impressão) -->
+    <!-- Mensagens (não aparecem na impressão) -->
     <div class="tela" id="tela-status">
         <div class="caixa">
             <img src="./Assets/img/logo.png" alt="" width="64" height="64">
@@ -25,50 +25,70 @@
         <button class="botao" type="button" onclick="window.print()">Baixar PDF / Imprimir</button>
         <a class="botao botao--sec" href="./certificados">Meus certificados</a>
         <a class="botao botao--sec" id="link-validar" href="./validar">Página de validação</a>
-        <p class="dica">Na janela de impressão, escolha "Salvar como PDF" e a orientação "Paisagem".</p>
+        <p class="dica">Na janela de impressão, escolha "Salvar como PDF", orientação "Paisagem" e marque "Gráficos de segundo plano".</p>
     </div>
 
     <!-- ============ CERTIFICADO ============ -->
     <main id="certificado" hidden>
         <section class="folha frente">
-            <div class="moldura">
-                <header class="faixa">
-                    <img src="./Assets/img/banner04.png" alt="Felipe Rodrigues - Analista de Sistemas e Segurança da Informação">
-                </header>
-                <div class="conteudo">
-                    <p class="sobretitulo" id="c-sobretitulo">Mentoria Completa de Informática</p>
-                    <h1 id="c-titulo">Certificado de Conclusão</h1>
-                    <p class="texto">Certificamos que</p>
-                    <p class="nome" id="c-nome"></p>
-                    <p class="texto" id="c-texto"></p>
-                    <div class="rodape">
-                        <div class="assinatura">
-                            <span class="rubrica">Felipe Rodrigues</span>
-                            <span class="linha"></span>
-                            <strong>Prof. Felipe Rodrigues</strong>
-                            <span>Analista de Sistemas e Especialista em Segurança da Informação</span>
+            <svg class="moldura" id="moldura" aria-hidden="true"></svg>
+            <div class="miolo">
+                <div class="topo-cert">
+                    <div class="campo-topo">
+                        <span class="rotulo">Certificado gerado em</span>
+                        <strong id="c-emissao"></strong>
+                        <span class="rotulo">Para certificar que:</span>
+                    </div>
+                    <div class="selo-topo">
+                        <img src="./Assets/img/logo.png" alt="Felipe Rodrigues">
+                    </div>
+                    <div class="campo-topo campo-topo--dir">
+                        <span class="rotulo">Número do certificado</span>
+                        <strong id="c-codigo"></strong>
+                    </div>
+                </div>
+
+                <h1 class="titulo-cert">Certificado</h1>
+                <p class="subtitulo-cert" id="c-titulo">de Conclusão</p>
+
+                <p class="nome" id="c-nome"></p>
+
+                <p class="texto" id="c-texto1"></p>
+                <p class="curso" id="c-curso"></p>
+                <p class="texto" id="c-texto2"></p>
+                <p class="texto horas">Com carga horária de <strong id="c-horas"></strong></p>
+
+                <div class="rodape-cert">
+                    <div class="emissor">
+                        <span class="rotulo">Emitido por:</span>
+                        <strong id="c-emissor">Prof. Felipe Rodrigues</strong>
+                        <span id="c-documento"></span>
+                        <span>professorfeliperodrigues.com.br</span>
+                    </div>
+                    <div class="assinatura">
+                        <div class="assinatura-img">
+                            <img id="c-assinatura" alt="" hidden>
+                            <span class="rubrica" id="c-rubrica">Felipe Rodrigues</span>
                         </div>
-                        <img class="selo" src="./Assets/img/logo.png" alt="">
-                        <div class="dados">
-                            <div class="qr" id="c-qr" aria-label="QR code de validação"></div>
-                            <div class="dados-texto">
-                                <span>Emitido em <strong id="c-emissao"></strong></span>
-                                <span>Código: <strong id="c-codigo"></strong></span>
-                                <span>Valide com o QR code ou em<br><strong id="c-site">professorfeliperodrigues.com.br/validar</strong></span>
-                            </div>
-                        </div>
+                        <span class="linha"></span>
+                        <span class="cargo" id="c-cargo">Professor e Instrutor</span>
+                        <strong class="instrutor" id="c-instrutor">Felipe Rodrigues</strong>
+                    </div>
+                    <div class="validacao">
+                        <span class="rotulo">Consulte a validade do certificado em:</span>
+                        <span class="site" id="c-site">professorfeliperodrigues.com.br/validar</span>
+                        <div class="qr" id="c-qr" aria-label="QR code de validação"></div>
                     </div>
                 </div>
             </div>
         </section>
 
         <section class="folha verso">
-            <div class="moldura">
-                <div class="conteudo conteudo--verso">
-                    <h2 id="c-titulo-verso">Conteúdo programático</h2>
-                    <ol id="c-conteudo"></ol>
-                    <p class="total">Carga horária total: <strong id="c-horas-verso"></strong></p>
-                </div>
+            <svg class="moldura" id="moldura-verso" aria-hidden="true"></svg>
+            <div class="miolo miolo--verso">
+                <h2 id="c-titulo-verso">Conteúdo programático</h2>
+                <ol id="c-conteudo"></ol>
+                <p class="total">Carga horária total: <strong id="c-horas-verso"></strong> · Certificado nº <strong id="c-codigo-verso"></strong></p>
             </div>
         </section>
     </main>
@@ -78,6 +98,7 @@
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
     <script src="./Assets/js/vendor/qrcode.js"></script>
+    <script src="./Assets/js/guilloche.js"></script>
     <script src="./Assets/js/certificados-comum.js"></script>
     <script src="./Assets/js/certificado.js"></script>
 </body>

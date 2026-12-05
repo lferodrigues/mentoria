@@ -261,6 +261,31 @@
           ".validate": "newData.isString() && root.child('certificados').child(newData.val()).child('uid').val() === $uid && ($chave === 'curso' || root.child('modulos').child($chave).exists())"
         }
       }
+    },
+    "certificadoConfig": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "assinatura": {
+        ".validate": "newData.isString() && newData.val().beginsWith('data:image/png;base64,') && newData.val().length <= 200000"
+      },
+      "instrutor": {
+        ".validate": "newData.isString() && newData.val().length <= 100"
+      },
+      "cargo": {
+        ".validate": "newData.isString() && newData.val().length <= 100"
+      },
+      "emissor": {
+        ".validate": "newData.isString() && newData.val().length <= 100"
+      },
+      "documento": {
+        ".validate": "newData.isString() && newData.val().length <= 40"
+      },
+      "atualizadoEm": {
+        ".validate": "newData.isNumber()"
+      },
+      "$outro": {
+        ".validate": false
+      }
     }
   }
 }
