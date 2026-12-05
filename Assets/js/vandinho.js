@@ -1,7 +1,7 @@
 /*
  * Vandinho I.A: chat de dúvidas de informática na área do aluno.
  * Abre num painel lateral pelo botão [data-vandinho-abrir]. As perguntas vão para /api/vandinho
- * (função da Vercel), que pesquisa na web, responde com as fontes e traz vídeos do YouTube.
+ * (função da Vercel), que pesquisa na web e responde com as fontes.
  * A conversa fica salva só neste navegador (sessionStorage) enquanto a aba estiver aberta.
  */
 (function () {
@@ -164,12 +164,6 @@
                     '<span class="vd-fonte-titulo">' + esc(f.titulo) + '</span><span class="vd-fonte-site">' + esc(dominio(f.url)) + '</span></a></li>';
             }).join('') + '</ol></div>';
         }
-        if (m.videos && m.videos.length) {
-            html += '<div class="vd-videos"><h5>Vídeos no YouTube</h5>' + m.videos.map(function (v) {
-                return '<a class="vd-video" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.id) + '" target="_blank" rel="noopener noreferrer">' +
-                    '<img src="' + esc(v.thumb) + '" alt="" loading="lazy"><span><strong>' + esc(v.titulo) + '</strong><small>' + esc(v.canal) + '</small></span></a>';
-            }).join('') + '</div>';
-        }
         return html + '</div></div>';
     }
 
@@ -177,7 +171,7 @@
         var html;
         if (!conversa.length) {
             html = '<div class="vd-boasvindas"><span aria-hidden="true">👋</span><p><strong>Oi! Eu sou o Vandinho.</strong> Me pergunte qualquer coisa de informática: ' +
-                'eu pesquiso na internet, explico passo a passo, mostro as fontes e indico vídeos.</p>' +
+                'eu pesquiso na internet, explico passo a passo e mostro as fontes.</p>' +
                 '<div class="vd-sugestoes">' + SUGESTOES.map(function (s) {
                     return '<button type="button" data-sugestao="' + esc(s) + '">' + esc(s) + '</button>';
                 }).join('') + '</div></div>';
@@ -224,7 +218,7 @@
                 return j;
             });
         }).then(function (j) {
-            conversa.push({ papel: 'vandinho', texto: j.texto, fontes: j.fontes || [], videos: j.videos || [] });
+            conversa.push({ papel: 'vandinho', texto: j.texto, fontes: j.fontes || [] });
         }).catch(function (e) {
             var msg = e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'Sem conexão com o Vandinho. Verifique sua internet e tente de novo.';
             conversa.push({ papel: 'vandinho', erro: true, texto: msg });

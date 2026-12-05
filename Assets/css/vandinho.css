@@ -38,8 +38,8 @@ html.vd-aberto { overflow: hidden; }
 .vd-balao pre code { border: 0; padding: 0; background: none; }
 .vd-ref { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 4px; margin: 0 1px; border-radius: 9px; background: var(--acento-suave); color: var(--acento-forte); font-size: 11px; font-weight: 700; text-decoration: none; vertical-align: 2px; }
 
-.vd-fontes, .vd-videos { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--borda); }
-.vd-fontes h5, .vd-videos h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin-bottom: 6px; }
+.vd-fontes { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--borda); }
+.vd-fontes h5 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); margin-bottom: 6px; }
 .vd-fontes ol { padding-left: 20px; margin: 0; font-size: 13px; }
 .vd-fontes a { display: flex; flex-direction: column; text-decoration: none; padding: 2px 4px; border-radius: 6px; }
 .vd-fontes a:hover .vd-fonte-titulo { text-decoration: underline; }
@@ -47,13 +47,6 @@ html.vd-aberto { overflow: hidden; }
 .vd-fonte-site { color: var(--suave); font-size: 12px; }
 .vd-pisca { background: var(--acento-suave); }
 
-.vd-videos { display: flex; flex-direction: column; gap: 8px; }
-.vd-video { display: flex; gap: 10px; align-items: center; text-decoration: none; color: var(--texto); padding: 6px; border-radius: 10px; border: 1px solid var(--borda); background: var(--fundo-2); }
-.vd-video:hover { border-color: var(--acento); }
-.vd-video img { width: 112px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 6px; flex: none; background: var(--painel-2); }
-.vd-video span { display: flex; flex-direction: column; min-width: 0; }
-.vd-video strong { font-size: 13px; line-height: 1.35; color: var(--forte); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.vd-video small { color: var(--suave); font-size: 12px; margin-top: 2px; }
 
 .vd-boasvindas { margin: auto 0; text-align: center; padding: 10px 6px; }
 .vd-boasvindas > span { font-size: 34px; }

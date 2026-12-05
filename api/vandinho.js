@@ -1,11 +1,10 @@
 /*
  * POST /api/vandinho  { mensagens: [{ papel: 'aluno'|'vandinho', texto }] }   (aluno logado)
  * Vandinho I.A: tira dúvidas de informática. Pesquisa na web (ferramenta web_search do Claude),
- * responde citando as fontes e traz vídeos do YouTube relacionados (YouTube Data API v3).
+ * e responde citando as fontes.
  *
  * Variáveis de ambiente (Vercel > Project > Settings > Environment Variables):
  *   ANTHROPIC_API_KEY   chave da API da Anthropic (obrigatória)  https://console.anthropic.com
- *   YOUTUBE_API_KEY     chave da YouTube Data API v3 (opcional; sem ela o chat responde sem vídeos)
  *   VANDINHO_MODELO     opcional, padrão claude-opus-5-5
  *   VANDINHO_LIMITE_HORA opcional, perguntas por aluno por hora (padrão 30)
  */
@@ -32,11 +31,7 @@ const SISTEMA = [
     '- Não escreva uma seção de fontes nem links no texto: o site mostra as fontes automaticamente.',
     '- Se a pergunta não for sobre informática ou tecnologia, diga com gentileza que só ajuda com informática',
     '  e sugira que o aluno use "Pergunte ao professor" na aula para outros assuntos. Nesse caso não pesquise.',
-    '- Nunca peça senhas, CPF ou dados pessoais.',
-    '',
-    'Na ÚLTIMA linha da resposta, escreva exatamente: [[YOUTUBE: termos]] com 3 a 6 palavras em português para',
-    'buscar um vídeo-tutorial sobre a dúvida (ex.: [[YOUTUBE: como fazer procv no excel]]).',
-    'Se a pergunta não for de informática, escreva [[YOUTUBE: nenhum]].'
+    '- Nunca peça senhas, CPF ou dados pessoais.'
 ].join('\n');
 
 // Limite simples por aluno (por instância da função; evita abuso básico)
@@ -68,11 +63,6 @@ function limparMensagens(lista) {
     return final;
 }
 
-// A YouTube API devolve títulos com entidades HTML (&quot; &#39; &amp;)
-function desescapar(t) {
-    return String(t || '').replace(/&(quot|#39|amp|lt|gt);/g, (m, e) => ({ quot: '"', '#39': "'", amp: '&', lt: '<', gt: '>' }[e]));
-}
-
 function separarResposta(resposta) {
     let texto = '';
     const fontes = [];
@@ -102,11 +92,7 @@ function separarResposta(resposta) {
     });
     // Se o modelo não citou trechos, mostra os primeiros resultados que ele consultou
     if (!fontes.length) { resultadosBusca.slice(0, 4).forEach((r) => addFonte(r.url, r.title)); }
-
-    let busca = '';
-    texto = texto.replace(/\[\[\s*YOUTUBE\s*:\s*([^\]]*)\]\](\[\d+\])*/gi, (m, termos) => { busca = termos.trim(); return ''; }).trim();
-    if (/^nenhum$/i.test(busca)) { busca = null; }
-    return { texto, fontes, busca };
+    return { texto: texto.trim(), fontes };
 }
 
 async function perguntarAoClaude(mensagens) {
@@ -136,30 +122,6 @@ async function perguntarAoClaude(mensagens) {
     return resposta;
 }
 
-async function buscarVideos(termos) {
-    const chave = process.env.YOUTUBE_API_KEY;
-    if (!chave || !termos) { return []; }
-    const params = new URLSearchParams({
-        part: 'snippet', type: 'video', maxResults: '3', q: termos.slice(0, 120),
-        relevanceLanguage: 'pt', regionCode: 'BR', safeSearch: 'strict', videoEmbeddable: 'true', key: chave
-    });
-    try {
-        const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + params.toString());
-        if (!r.ok) { console.error('YouTube', r.status, (await r.text()).slice(0, 300)); return []; }
-        const json = await r.json();
-        return (json.items || []).filter((v) => v.id && v.id.videoId).map((v) => ({
-            id: v.id.videoId,
-            titulo: desescapar(v.snippet.title),
-            canal: desescapar(v.snippet.channelTitle),
-            thumb: (v.snippet.thumbnails && (v.snippet.thumbnails.medium || v.snippet.thumbnails.default) || {}).url ||
-                'https://i.ytimg.com/vi/' + v.id.videoId + '/mqdefault.jpg'
-        }));
-    } catch (e) {
-        console.error('YouTube', e.message);
-        return [];
-    }
-}
-
 module.exports = async (req, res) => {
     if (preparar(req, res)) { return; }
     const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
@@ -175,7 +137,6 @@ module.exports = async (req, res) => {
         return res.status(429).json({ ok: false, erro: 'Você fez muitas perguntas na última hora. Tente de novo daqui a pouco.' });
     }
 
-    const ultima = mensagens[mensagens.length - 1].content;
     let resposta;
     try {
         resposta = await perguntarAoClaude(mensagens);
@@ -186,15 +147,13 @@ module.exports = async (req, res) => {
     }
 
     if (resposta.stop_reason === 'refusal') {
-        return res.status(200).json({ ok: true, texto: 'Desculpe, não posso ajudar com essa pergunta. Que tal perguntar algo sobre informática?', fontes: [], videos: [] });
+        return res.status(200).json({ ok: true, texto: 'Desculpe, não posso ajudar com essa pergunta. Que tal perguntar algo sobre informática?', fontes: [] });
     }
-    const { texto, fontes, busca } = separarResposta(resposta);
-    const videos = busca === null ? [] : await buscarVideos(busca || ultima);
+    const { texto, fontes } = separarResposta(resposta);
     return res.status(200).json({
         ok: true,
         texto: texto || 'Não consegui montar uma resposta. Pode reformular a pergunta?',
-        fontes,
-        videos
+        fontes
     });
 };
 

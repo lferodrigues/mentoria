@@ -131,13 +131,11 @@ Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/logi
 
 O botão **Vandinho I.A** na página das aulas abre um chat. O aluno precisa estar logado.
 A pergunta vai para `/api/vandinho` (função da Vercel), que pesquisa na internet com o Claude
-(Anthropic), responde com as fontes numeradas e busca até 3 vídeos no YouTube sobre o assunto.
+(Anthropic) e responde com as fontes numeradas.
 As chaves ficam só na Vercel, nunca no site.
 
 Na Vercel > Project > Settings > Environment Variables (depois, faça um Redeploy):
 
 - `ANTHROPIC_API_KEY` (obrigatória): crie em https://console.anthropic.com > API Keys. Precisa de créditos.
-- `YOUTUBE_API_KEY` (opcional, para os vídeos): Google Cloud Console > crie um projeto > ative a
-  "YouTube Data API v3" > Credenciais > Criar chave de API. Grátis até 100 buscas por dia (cota padrão).
 - `VANDINHO_MODELO` (opcional): padrão `claude-opus-5-5`. Para gastar menos, use `claude-sonnet-5-5` ou `claude-haiku-5-5`.
 - `VANDINHO_LIMITE_HORA` (opcional): perguntas por aluno por hora, padrão 30.
