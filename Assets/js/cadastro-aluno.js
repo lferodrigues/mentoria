@@ -2,6 +2,8 @@
  * cadastro-aluno.js
  * Página pública de cadastro, aberta pelo link gerado no painel (cadastro?convite=CODIGO).
  * Confere o link, o "Não sou robô", cria o login no Firebase e salva os dados em /alunos/{uid}.
+ * Também dá para se cadastrar com Google ou Apple: o login vem da conta escolhida e o aluno
+ * só completa CPF, telefone e nascimento.
  */
 (function () {
     'use strict';
@@ -12,6 +14,7 @@
     var form = $('form-cadastro');
     var erro = $('erro-cadastro');
     var botao = $('botao-cadastro');
+    var social = null; // { usuario, provedor } quando o cadastro é pelo Google/Apple
 
     $('ano').textContent = new Date().getFullYear();
 
@@ -68,6 +71,7 @@
         $('status-convite').hidden = true;
         form.hidden = false;
         window.Verificacao.iniciar('#turnstile');
+        if (window.LoginSocial) { window.LoginSocial.montar(aoEntrarSocial, function (msg) { erro.textContent = msg; }, 'Cadastrar com'); }
     }).catch(function () {
         linkInvalido('Não foi possível conferir o link agora. Tente de novo em instantes.');
     });
@@ -80,6 +84,45 @@
         'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos.'
     };
 
+    // 2a) Cadastro com Google / Apple: preenche o que der e esconde e-mail e senha
+    function aoEntrarSocial(cred, provedor) {
+        erro.textContent = '';
+        var u = cred.user;
+        var novo = cred.additionalUserInfo && cred.additionalUserInfo.isNewUser;
+        return db.ref('alunos/' + u.uid).once('value').then(function (snap) {
+            if (!novo && snap.exists()) {
+                window.location.href = './mentoria'; // já era aluno
+                return;
+            }
+            social = { usuario: u, provedor: provedor };
+            var partes = (u.displayName || '').trim().split(/\s+/).filter(Boolean);
+            if (partes.length && !$('nome').value) { $('nome').value = partes[0]; }
+            if (partes.length > 1 && !$('sobrenome').value) { $('sobrenome').value = partes.slice(1).join(' '); }
+            $('email').value = u.email || '';
+            $('email').readOnly = true;
+            $('bloco-senha').hidden = true;
+            document.querySelector('[data-login-social]').hidden = true;
+            $('aviso-social').hidden = false;
+            $('aviso-social').textContent = 'Conta ' + (provedor === 'apple' ? 'Apple' : 'Google') + ' conectada (' + (u.email || 'sem e-mail') +
+                '). Complete os dados abaixo para concluir o cadastro.';
+            botao.querySelector('.texto').textContent = 'Concluir cadastro';
+            $('cpf').focus();
+        });
+    }
+
+    function salvarAluno(usuario, nome, sobrenome, email, nascimento) {
+        return db.ref('alunos/' + usuario.uid).set({
+            nome: nome,
+            sobrenome: sobrenome,
+            email: email,
+            cpf: formatarCpf($('cpf').value),
+            nascimento: nascimento,
+            telefone: $('telefone').value.trim(),
+            convite: codigo,
+            criadoEm: firebase.database.ServerValue.TIMESTAMP
+        });
+    }
+
     // 2) Cadastro
     form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -91,34 +134,36 @@
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { erro.textContent = 'Digite um e-mail válido.'; return; }
         if (!cpfValido($('cpf').value)) { erro.textContent = 'CPF inválido. Confira os números.'; return; }
         if (nascimento === null) { erro.textContent = 'Data de nascimento inválida (use dd/mm/aaaa).'; return; }
-        if ($('senha').value.length < 6) { erro.textContent = 'A senha precisa de pelo menos 6 caracteres.'; return; }
-        if ($('senha').value !== $('senha2').value) { erro.textContent = 'As senhas não são iguais.'; return; }
+        if (!social && $('senha').value.length < 6) { erro.textContent = 'A senha precisa de pelo menos 6 caracteres.'; return; }
+        if (!social && $('senha').value !== $('senha2').value) { erro.textContent = 'As senhas não são iguais.'; return; }
 
         botao.disabled = true;
         botao.classList.add('carregando');
+        var falhou = function (falha) {
+            botao.disabled = false;
+            botao.classList.remove('carregando');
+            erro.textContent = (falha && MENSAGENS[falha.code]) || (falha && !falha.code && falha.message) ||
+                'Não foi possível concluir o cadastro. Tente de novo.';
+        };
+        if (social) {
+            var u = social.usuario;
+            window.Verificacao.verificar()
+                .then(function () { return u.displayName ? null : u.updateProfile({ displayName: nome + ' ' + sobrenome }); })
+                .then(function () { return salvarAluno(u, nome, sobrenome, email, nascimento); })
+                .then(function () { return enviarBoasVindas(u, nome, email, ''); })
+                .then(function () { window.location.href = './mentoria'; })
+                .catch(falhou);
+            return;
+        }
         window.Verificacao.verificar()
             .then(function () { return firebase.auth().createUserWithEmailAndPassword(email, $('senha').value); })
             .then(function (cred) {
                 return cred.user.updateProfile({ displayName: nome + ' ' + sobrenome }).then(function () {
-                    return db.ref('alunos/' + cred.user.uid).set({
-                        nome: nome,
-                        sobrenome: sobrenome,
-                        email: email,
-                        cpf: formatarCpf($('cpf').value),
-                        nascimento: nascimento,
-                        telefone: $('telefone').value.trim(),
-                        convite: codigo,
-                        criadoEm: firebase.database.ServerValue.TIMESTAMP
-                    });
+                    return salvarAluno(cred.user, nome, sobrenome, email, nascimento);
                 }).then(function () { return enviarBoasVindas(cred.user, nome, email, $('senha').value); });
             })
             .then(function () { window.location.href = './mentoria'; })
-            .catch(function (falha) {
-                botao.disabled = false;
-                botao.classList.remove('carregando');
-                erro.textContent = (falha && MENSAGENS[falha.code]) || (falha && !falha.code && falha.message) ||
-                    'Não foi possível concluir o cadastro. Tente de novo.';
-            });
+            .catch(falhou);
     });
     // E-mail de boas-vindas (Resend, pela API da Vercel). Não trava o cadastro se falhar.
     function enviarBoasVindas(usuario, nome, email, senha) {

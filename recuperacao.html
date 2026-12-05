@@ -1,83 +1,104 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./Assets/css/estilo-video-aula.css">
-    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js"></script>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Recuperar senha | Mentoria de Informática - Felipe Rodrigues</title>
+    <meta name="theme-color" content="#040c22">
     <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
-    <link rel="shortcut icon" href="Assets/img/logo.ico" type="image/x-icon" />
-    <title>Recuperação de Senha</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/login.css">
 </head>
+
 <body>
-    <div id="password-recovery-screen" class="auth-container">
-        <div>
-            <a href="https://feliperodrigues.net">
-                <img class="pre-nav-image" src="./Assets/img/banner04.png" alt="Logo">
-            </a>
-        </div>
-        <div class="bordered-box">
-            <center>
-                <h3>Recuperação de Senha</h3>
-            </center>
-            <br>
-            <input type="email" id="recovery-email" class="auth-input" placeholder="Digite seu email">
-            <div class="auth-buttons">
-                <button id="recover-password-btn" class="auth-button">Enviar</button>
+    <main class="login">
+        <section class="login__marca" aria-hidden="true">
+            <div class="login__fundo"></div>
+            <div class="login__marca-conteudo">
+                <img class="login__banner" src="./Assets/img/banner04.png" alt="">
+                <h2>Recupere seu <span class="realce">acesso</span></h2>
+                <ul>
+                    <li><span>1</span> Informe o e-mail da sua matrícula</li>
+                    <li><span>2</span> Abra o link que enviamos para você</li>
+                    <li><span>3</span> Crie uma senha nova e volte às aulas</li>
+                </ul>
             </div>
-            <p id="success-message" class="success-message" style="display: none;">
-                Um email de recuperação foi enviado. Verifique sua caixa de entrada!
-            </p>
-            <p id="error-message" class="error-message" style="display: none;"></p>
-        </div>
-    </div>
-    <script src="./Assets/js/funcao-video.js"></script>
+        </section>
+
+        <section class="login__form-lado">
+            <!-- Passo 1: pedir o link -->
+            <form class="cartao-login" id="form-pedido" novalidate>
+                <a href="./" class="login__logo-mobile"><img src="./Assets/img/logo.png" alt="Início" width="56" height="56"></a>
+                <div class="icone-topo" aria-hidden="true">🔑</div>
+                <h1>Esqueceu a senha?</h1>
+                <p class="sub">Digite o e-mail da sua matrícula. Vamos enviar um link seguro para você criar uma senha nova.</p>
+                <label for="email">E-mail</label>
+                <input type="email" id="email" autocomplete="email" placeholder="seuemail@exemplo.com" required>
+                <div class="turnstile" id="turnstile" hidden></div>
+                <button class="botao" type="submit" id="botao-pedido">
+                    <span class="texto">Enviar link de recuperação</span>
+                    <span class="girando" aria-hidden="true"></span>
+                </button>
+                <p class="erro" id="erro-pedido" role="alert"></p>
+                <p class="rodape-form"><a href="./login">← Voltar para o login</a></p>
+            </form>
+
+            <!-- Passo 1 concluído -->
+            <div class="cartao-login" id="tela-enviado" hidden>
+                <div class="icone-topo icone-topo--ok" aria-hidden="true">✉</div>
+                <h1>Confira seu e-mail</h1>
+                <p class="sub">Se <strong id="email-enviado"></strong> tiver cadastro com senha, você vai receber um link para criar uma senha nova em instantes.</p>
+                <ul class="dicas">
+                    <li>Olhe também a caixa de spam e a aba Promoções.</li>
+                    <li>O link vale por 1 hora e só pode ser usado uma vez.</li>
+                    <li>Se você entra com Google ou Apple, não precisa de senha: use o botão da sua conta no login.</li>
+                </ul>
+                <button class="botao botao--sec" type="button" id="reenviar">Enviar de novo</button>
+                <p class="rodape-form"><a href="./login">← Voltar para o login</a></p>
+            </div>
+
+            <!-- Passo 2: criar a senha nova (aberto pelo link do e-mail) -->
+            <form class="cartao-login" id="form-nova" novalidate hidden>
+                <div class="icone-topo" aria-hidden="true">🔒</div>
+                <h1>Criar nova senha</h1>
+                <p class="sub">Conta: <strong id="email-conta"></strong></p>
+                <label for="nova">Nova senha</label>
+                <div class="senha">
+                    <input type="password" id="nova" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres" required>
+                    <button type="button" class="mostrar" id="mostrar-nova" aria-label="Mostrar senha">Mostrar</button>
+                </div>
+                <div class="forca" aria-hidden="true"><span id="forca-barra"></span></div>
+                <p class="dica-forca" id="forca-texto"></p>
+                <label for="nova2">Repita a nova senha</label>
+                <input type="password" id="nova2" autocomplete="new-password" required>
+                <button class="botao" type="submit" id="botao-nova">
+                    <span class="texto">Salvar nova senha</span>
+                    <span class="girando" aria-hidden="true"></span>
+                </button>
+                <p class="erro" id="erro-nova" role="alert"></p>
+            </form>
+
+            <!-- Mensagens finais (sucesso ou link inválido) -->
+            <div class="cartao-login" id="tela-final" hidden>
+                <div class="icone-topo" id="final-icone" aria-hidden="true">✓</div>
+                <h1 id="final-titulo"></h1>
+                <p class="sub" id="final-texto"></p>
+                <a class="botao" id="final-botao" href="./login"><span class="texto">Ir para o login</span></a>
+            </div>
+
+            <p class="direitos">© <span id="ano"></span> Felipe Rodrigues · Ambiente protegido</p>
+        </section>
+    </main>
+
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
-    <script src="./Assets/js/login.js"></script>
-    
-    <script>
-        document.getElementById("recover-password-btn").addEventListener("click", () => {
-            const email = document.getElementById("recovery-email").value;
-    
-            if (email) {
-                // Tenta enviar o email de recuperação
-                firebase.auth().sendPasswordResetEmail(email)
-                    .then(() => {
-                        // Se o email foi encontrado, envia o email de recuperação
-                        document.getElementById("success-message").style.display = "block";
-                        document.getElementById("success-message").textContent =
-                            "Um email de recuperação foi enviado. Verifique sua caixa de entrada!";
-                        document.getElementById("error-message").style.display = "none";
-                    })
-                    .catch((error) => {
-                        // Verifica o erro para determinar se o email foi encontrado ou não
-                        if (error.code === 'auth/user-not-found') {
-                            // Email não encontrado, exibe a mensagem apropriada
-                            document.getElementById("error-message").style.display = "block";
-                            document.getElementById("error-message").textContent =
-                                "Email não encontrado em nossa base de dados.";
-                        } else {
-                            // Para outros erros, exibe a mensagem padrão
-                            document.getElementById("error-message").style.display = "block";
-                            document.getElementById("error-message").textContent =
-                                "Erro ao enviar email de recuperação: " + error.message;
-                        }
-                        document.getElementById("success-message").style.display = "none";
-                    });
-            } else {
-                // Exibe mensagem de erro se o email não for preenchido
-                document.getElementById("error-message").style.display = "block";
-                document.getElementById("error-message").textContent =
-                    "Por favor, insira um email válido.";
-                document.getElementById("success-message").style.display = "none";
-            }
-        });
-    </script>
-    
-    
-    
+    <script src="./Assets/js/verificacao.js"></script>
+    <script src="./Assets/js/recuperacao.js"></script>
 </body>
+
 </html>

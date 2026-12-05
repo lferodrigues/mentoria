@@ -102,3 +102,18 @@ Enquanto `TURNSTILE_SITE_KEY` estiver vazia, o login funciona sem a verificaçã
 - O botão **Sair** virou um ícone de menu (☰) com foto, nome e e-mail do aluno, e os atalhos **Editar cadastro**, **Certificados** e **Sair**.
 - **Editar cadastro** (`/perfil`): nome, sobrenome, CPF, nascimento, telefone e foto (reduzida para 256x256 e salva no próprio banco, sem precisar do Firebase Storage). Também envia o link para trocar a senha.
 - Ao mudar nome ou CPF, os certificados já emitidos são atualizados.
+
+## Login com Google e Apple
+
+Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/login`) e no cadastro pelo link (`/cadastro?convite=...`).
+
+1. **Firebase > Authentication > Sign-in method**: ative **Google** (basta escolher o e-mail de suporte) e **Apple**.
+2. A Apple exige uma conta Apple Developer (paga): crie um *Services ID*, uma *Key* com "Sign in with Apple" e informe no Firebase o Services ID, o Team ID, o Key ID e a chave. Em "Return URLs" da Apple use `https://cursos-online-b4f4a.firebaseapp.com/__/auth/handler`.
+3. **Authentication > Settings > Authorized domains**: adicione `professorfeliperodrigues.com.br` (e `www.` se usar).
+4. Quem entra pelo Google/Apple no login sem ter matrícula tem a conta apagada na hora e recebe o aviso para usar o link de cadastro.
+5. Se um aluno que tinha senha entrar com o Google usando o mesmo e-mail, o Firebase junta as contas (o progresso continua o mesmo). A partir daí ele entra pelo Google.
+
+## Recuperar senha
+
+- `/recuperacao` envia o link com o Firebase Auth (`sendPasswordResetEmail`) e mostra a tela para criar a senha nova (`confirmPasswordReset`).
+- Para o link do e-mail abrir a página do site (e não a página padrão do Firebase): **Authentication > Templates > Redefinição de senha > editar > Personalizar URL de ação** = `https://professorfeliperodrigues.com.br/recuperacao`. Ali também dá para mudar o idioma do e-mail para português.
