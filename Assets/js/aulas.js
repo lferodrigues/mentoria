@@ -250,6 +250,25 @@
         });
     });
 
+    // ---------- Mostrar / ocultar comentários (a escolha fica salva) ----------
+    var alternar = $('alternar-comentarios');
+    if (alternar) {
+        var aplicarComentarios = function (aberto) {
+            $('conteudo-interacoes').hidden = !aberto;
+            alternar.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+            alternar.querySelector('.texto').textContent = aberto ? 'Ocultar comentários' : 'Mostrar comentários';
+            alternar.classList.toggle('fechado', !aberto);
+        };
+        var salvo = null;
+        try { salvo = localStorage.getItem('comentarios-abertos'); } catch (e) {}
+        aplicarComentarios(salvo !== 'nao');
+        alternar.addEventListener('click', function () {
+            var aberto = $('conteudo-interacoes').hidden;
+            aplicarComentarios(aberto);
+            try { localStorage.setItem('comentarios-abertos', aberto ? 'sim' : 'nao'); } catch (e) {}
+        });
+    }
+
     firebase.auth().onAuthStateChanged(function (usuario) {
         if (!usuario) {
             window.location.href = './login';
