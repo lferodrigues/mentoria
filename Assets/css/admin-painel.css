@@ -1,0 +1,269 @@
+/* Painel do administrador — mesmo visual escuro da página inicial */
+:root {
+    --fundo: #040c22;
+    --fundo-2: #071636;
+    --painel: #0b1d45;
+    --borda: rgba(80, 160, 255, 0.18);
+    --texto: #c9d6ee;
+    --suave: #8ea0c2;
+    --branco: #fff;
+    --ciano: #2cc8ff;
+    --azul: #1f6bff;
+    --perigo: #ff5d6c;
+    --ok: #3ddc97;
+    --raio: 12px;
+    --fonte: 'Public Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { background: var(--fundo); }
+
+body {
+    font-family: var(--fonte);
+    background: radial-gradient(circle at 20% 0%, #0d2a66 0%, var(--fundo) 55%);
+    background-attachment: fixed;
+    color: var(--texto);
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+[hidden] { display: none !important; }
+
+a { color: var(--ciano); }
+
+h1, h2, h3 { color: var(--branco); line-height: 1.2; }
+
+/* ---------- Botões e campos ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--ciano), var(--azul));
+    color: var(--branco);
+    font: 600 15px var(--fonte);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.btn:hover { filter: brightness(1.1); }
+.btn:disabled { opacity: .5; cursor: wait; }
+.btn--sec { background: transparent; border: 1px solid var(--borda); color: var(--texto); }
+.btn--sec:hover { border-color: var(--ciano); color: var(--branco); }
+.btn--perigo { background: transparent; border: 1px solid rgba(255, 93, 108, .4); color: var(--perigo); }
+
+.icone {
+    width: 36px;
+    height: 36px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+    background: transparent;
+    color: var(--texto);
+    cursor: pointer;
+    font-size: 15px;
+}
+.icone:hover { border-color: var(--ciano); color: var(--branco); }
+.icone--perigo:hover { border-color: var(--perigo); color: var(--perigo); }
+
+label { display: block; font-weight: 600; color: var(--branco); margin-bottom: 6px; font-size: 14px; }
+
+input[type=text], input[type=email], input[type=password], input[type=url], textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: var(--fundo-2);
+    color: var(--branco);
+    font: 15px var(--fonte);
+}
+input:focus, textarea:focus { outline: 2px solid var(--ciano); outline-offset: 1px; }
+textarea { resize: vertical; min-height: 90px; }
+
+.dica { font-size: 13px; color: var(--suave); margin-top: 4px; }
+.erro { color: var(--perigo); font-size: 14px; min-height: 20px; margin-top: 8px; }
+
+.cartao {
+    background: rgba(11, 29, 69, .85);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.cartao h2 { font-size: 19px; margin-bottom: 14px; }
+
+/* ---------- Login ---------- */
+.tela-central {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+}
+.tela-central .cartao { width: 100%; max-width: 400px; }
+.tela-central img { display: block; max-width: 220px; margin: 0 auto 18px; }
+.tela-central h1 { font-size: 22px; text-align: center; margin-bottom: 16px; }
+.tela-central .campo { margin-bottom: 12px; }
+.tela-central .btn { width: 100%; margin-top: 6px; }
+.uid {
+    font-family: monospace;
+    background: var(--fundo);
+    padding: 8px;
+    border-radius: 8px;
+    word-break: break-all;
+    margin: 10px 0;
+    color: var(--branco);
+}
+
+/* ---------- Topo do painel ---------- */
+.topo {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(4, 12, 34, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--borda);
+}
+.topo__interno {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+.topo img { height: 36px; }
+.topo h1 { font-size: 18px; flex: 1; }
+.topo .usuario { font-size: 13px; color: var(--suave); }
+
+.abas {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+}
+.aba {
+    padding: 10px 16px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--suave);
+    font: 600 15px var(--fonte);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.aba[aria-selected=true] { color: var(--branco); border-bottom-color: var(--ciano); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* ---------- Adicionar aula ---------- */
+.form-aula {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+}
+.previa {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 12px;
+    font-size: 14px;
+}
+.previa img { width: 120px; border-radius: 8px; }
+.previa .ok { color: var(--ok); }
+.previa .ruim { color: var(--perigo); }
+
+details summary { cursor: pointer; color: var(--ciano); font-weight: 600; margin-top: 14px; }
+details[open] summary { margin-bottom: 10px; }
+
+/* ---------- Lista de aulas ---------- */
+.lista-topo {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+.lista-topo h2 { flex: 1; margin: 0; }
+
+.lista-aulas { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+.aula {
+    display: grid;
+    grid-template-columns: 28px 34px 96px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--fundo-2);
+    border: 1px solid var(--borda);
+}
+.aula.oculta { opacity: .5; }
+.aula .alca { cursor: grab; color: var(--suave); font-size: 20px; text-align: center; user-select: none; touch-action: none; }
+.aula .numero { color: var(--suave); font-weight: 700; text-align: right; }
+.aula .miniatura {
+    width: 96px;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 6px;
+    background: var(--painel);
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    color: var(--suave);
+}
+.aula .campos { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.aula .campos input { padding: 6px 10px; font-size: 14px; }
+.aula .campos .link { color: var(--suave); }
+.aula .linha2 { display: flex; gap: 6px; }
+.aula .linha2 .link { flex: 1; min-width: 0; }
+.aula .linha2 .duracao { width: 92px; flex: none; text-align: center; }
+.aula .linha2 .duracao.faltando { border-color: rgba(255, 209, 102, .6); }
+.aula .acoes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.aula.arrastando { border-color: var(--ciano); box-shadow: 0 0 0 2px var(--ciano); }
+.aula.fantasma { opacity: .3; }
+
+.vazio { text-align: center; padding: 30px; color: var(--suave); }
+
+/* ---------- Informações do site ---------- */
+.grade-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grade-campos .largo { grid-column: 1 / -1; }
+.salvar-barra { position: sticky; bottom: 16px; display: flex; justify-content: flex-end; }
+
+/* ---------- Tabela de alunos ---------- */
+.tabela-rolagem { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tabela th, .tabela td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+.tabela th { color: var(--suave); font-weight: 600; }
+.tabela td.ok { color: var(--ok); }
+
+/* ---------- Aviso rápido (toast) ---------- */
+.aviso {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    background: var(--painel);
+    border: 1px solid var(--ciano);
+    color: var(--branco);
+    padding: 10px 18px;
+    border-radius: 10px;
+    z-index: 100;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
+}
+.aviso.erro-aviso { border-color: var(--perigo); }
+
+@media (max-width: 760px) {
+    .form-aula, .grade-campos { grid-template-columns: 1fr; }
+    .aula { grid-template-columns: 24px 1fr auto; }
+    .aula .numero, .aula .miniatura { display: none; }
+    .aula .acoes { grid-column: 1 / -1; justify-content: flex-start; }
+}

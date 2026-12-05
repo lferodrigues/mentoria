@@ -31,6 +31,45 @@
     margin-right: 5px;
 }
 
+.aviso-mentoria {
+    margin: 15px 20px 0;
+    padding: 12px 16px;
+    background-color: #00c0ff22;
+    border-left: 4px solid #00c0ff;
+    border-radius: 6px;
+}
+
+.barra-progresso {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 0 20px 10px;
+    padding: 12px 16px;
+    background-color: #333;
+    border-radius: 10px;
+}
+.barra-progresso[hidden] { display: none; }
+.btn-concluir, .btn-certificado {
+    border: 0;
+    border-radius: 6px;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    background-color: #00c0ff;
+    color: #fff;
+    text-decoration: none;
+}
+.btn-concluir.feito { background-color: #2e7d32; }
+.btn-concluir:disabled { opacity: .6; cursor: wait; }
+.btn-certificado { background-color: #ffb300; color: #1e1e1e; }
+.btn-certificado[hidden] { display: none; }
+.progresso { flex: 1; min-width: 200px; font-size: 14px; }
+.progresso-trilho { height: 8px; background: #555; border-radius: 4px; margin-top: 6px; overflow: hidden; }
+.progresso-preenchimento { height: 100%; width: 0; background: #00c0ff; transition: width .3s; }
+.video-list li .marca-concluida { display: inline-block; width: 18px; color: #4caf50; font-weight: bold; }
+
 .logout-btn:hover {
     background-color: #d32f2f; /* Vermelho mais escuro */
 }
@@ -84,6 +123,9 @@
         </nav>
     </header>
 
+    <!-- Aviso editável pelo painel do administrador (só aparece se houver texto) -->
+    <p class="aviso-mentoria" data-site-opcional="mentoria/aviso" hidden></p>
+
     <!-- Conteúdo principal -->
     <div class="container">
         <!-- Player principal -->
@@ -97,7 +139,7 @@
             </iframe>
         </div>
 
-        <!-- Lista de vídeos -->
+        <!-- Lista de vídeos (carregada do painel do administrador; a lista abaixo é a reserva) -->
         <div class="video-list">
             <h3>Próximos Vídeos</h3>
             <ul>
@@ -139,10 +181,20 @@
             </ul>
         </div>
     </div>
+
+    <!-- Progresso do aluno: marcar aula concluída e gerar certificado -->
+    <div class="barra-progresso" id="barra-progresso" hidden>
+        <button type="button" class="btn-concluir" id="btn-concluir">Marcar aula como concluída</button>
+        <div class="progresso">
+            <span id="texto-progresso"></span>
+            <div class="progresso-trilho"><div class="progresso-preenchimento" id="progresso-preenchimento"></div></div>
+        </div>
+        <a class="btn-certificado" id="btn-certificado" href="./certificado.html" hidden>🎓 Gerar certificado</a>
+    </div>
      <div class="comment-section">
         <img src="./Assets/img/perfil.png" alt="Foto de perfil" class="profile-pic">
         <div class="comment-text">
-            <p><strong>Felipe Rodrigues:</strong><a href="https://drive.google.com/drive/folders/1WYSb2_R84v7Cm04tDWzqc3NVW1g3IzBo?usp=drive_link" target="_blank"> Clique aqui para baixar o material do curso</a>
+            <p><strong>Felipe Rodrigues:</strong> <a href="https://drive.google.com/drive/folders/1WYSb2_R84v7Cm04tDWzqc3NVW1g3IzBo?usp=drive_link" target="_blank" data-site-link="mentoria/materialUrl" data-site-texto="mentoria/materialTexto">Clique aqui para baixar o material do curso</a>
             
             </p>
             </a>
@@ -152,17 +204,17 @@
     <div class="comment-section">
         <img src="./Assets/img/perfil.png" alt="Foto de perfil" class="profile-pic">
         <div class="comment-text">
-            <p><strong>Tira dúvidas com o Vandinho I.A:</strong><a href="https://aistudio.instagram.com/ai/950361277257786?utm_source=ai_agent" target="_blank"> Clique aqui para acessar </a>
+            <p><strong>Tira dúvidas com o Vandinho I.A:</strong> <a href="https://aistudio.instagram.com/ai/950361277257786?utm_source=ai_agent" target="_blank" data-site-link="mentoria/iaUrl">Clique aqui para acessar</a>
             </p>
             </a>
         </div>
      </div>    
         <div class="social-icons">
                 <p>Contato:</p>
-                <a class="fa fa-instagram w3-hover-opacity" href="https://www.instagram.com/prof_lferodrigues/" target="_blank"></a>
-                <a class="fa fa-twitter w3-hover-opacity" href="https://twitter.com/lferodrigues" target="_blank"></a>
-                <a class="fa fa-linkedin w3-hover-opacity" href="https://www.linkedin.com/in/felipe-rodrigues-12732b235" target="_blank"></a>
-                <a class="fa fa-whatsapp w3-hover-opacity" href="https://wa.me/5532998409798" target="_blank"></a>
+                <a class="fa fa-instagram w3-hover-opacity" href="https://www.instagram.com/prof_lferodrigues/" target="_blank" data-site-link="redes/instagram"></a>
+                <a class="fa fa-twitter w3-hover-opacity" href="https://twitter.com/lferodrigues" target="_blank" data-site-link="redes/twitter"></a>
+                <a class="fa fa-linkedin w3-hover-opacity" href="https://www.linkedin.com/in/felipe-rodrigues-12732b235" target="_blank" data-site-link="redes/linkedin"></a>
+                <a class="fa fa-whatsapp w3-hover-opacity" href="https://wa.me/5532998409798" target="_blank" data-site-link="redes/whatsapp"></a>
             </div>
             
             </p>
@@ -178,6 +230,12 @@
         </div>
     </footer>
     
+<script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+<script src="./Assets/js/firebase-config.js"></script>
+<script src="./Assets/js/site-dados.js"></script>
+<script src="./Assets/js/aulas.js"></script>
 <script src="./Assets/js/mentoria.js"></script>
 <script src="./Assets/js/sec.js"></script>
 </body>

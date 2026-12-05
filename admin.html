@@ -2,49 +2,154 @@
 <html lang="pt-BR">
 
 <head>
-    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js"></script>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./administrador/Assets/css/estilo-video-aula.css">
-    <title>Mentoria de Informática | administrador</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Painel do administrador | Mentoria de Informática</title>
     <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/admin-painel.css">
 </head>
 
 <body>
-    <div id="login-screen" class="auth-container">
-        <div>
-            <a href="https://feliperodrigues.net"><img class="pre-nav-image" src="./Assets/img/banner04.png" alt="Logo"></a>
-        </div>
-        <div class="bordered-box">
-            <center>
-                <h3>Login do administrador</h3>
-            </center>
-            <br>
-            <input type="email" id="email" class="auth-input" placeholder="Email">
-            <input type="password" id="password" class="auth-input" placeholder="Senha">
-            <div class="auth-buttons">
-                <button id="login-btn" class="auth-button">Login</button>
-            </div>
-            <p id="error-message" class="error-message"></p>
-        </div>
-    </div>
-
-    <!-- Tela de carregamento -->
-    <div id="loading-screen" class="loading-container" style="display: none;">
-        <div class="spinner"></div>
+    <!-- ============ CARREGANDO ============ -->
+    <div id="tela-carregando" class="tela-central">
         <p>Carregando...</p>
     </div>
 
+    <!-- ============ LOGIN ============ -->
+    <div id="tela-login" class="tela-central" hidden>
+        <form id="form-login" class="cartao">
+            <img src="./Assets/img/banner04.png" alt="Felipe Rodrigues">
+            <h1>Login do administrador</h1>
+            <div class="campo">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" autocomplete="username" required>
+            </div>
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" autocomplete="current-password" required>
+            </div>
+            <button class="btn" type="submit">Entrar</button>
+            <p class="erro" id="erro-login" role="alert"></p>
+            <p class="dica"><a href="#" id="esqueci-senha">Esqueci minha senha</a></p>
+        </form>
+    </div>
 
-    <script src="./administrador/Assets/js/admin.js"></script>
+    <!-- ============ SEM PERMISSÃO ============ -->
+    <div id="tela-sem-permissao" class="tela-central" hidden>
+        <div class="cartao">
+            <h1>Acesso negado</h1>
+            <p>A conta <strong id="email-sem-permissao"></strong> não tem acesso ao painel do administrador.</p>
+            <button class="btn" type="button" id="voltar-login" style="margin-top:14px">Voltar ao login</button>
+        </div>
+    </div>
+
+    <!-- ============ PAINEL ============ -->
+    <div id="tela-painel" hidden>
+        <header class="topo">
+            <div class="topo__interno">
+                <img src="./Assets/img/logo.png" alt="">
+                <h1>Painel do administrador</h1>
+                <span class="usuario" id="email-usuario"></span>
+                <a class="btn btn--sec" href="./mentoria" target="_blank" rel="noopener">Ver área do aluno</a>
+                <button class="btn btn--sec" type="button" data-sair>Sair</button>
+            </div>
+            <nav class="abas" role="tablist">
+                <button class="aba" role="tab" aria-selected="true" data-aba="aulas">Vídeo aulas</button>
+                <button class="aba" role="tab" aria-selected="false" data-aba="site">Informações do site</button>
+                <button class="aba" role="tab" aria-selected="false" data-aba="alunos">Alunos</button>
+            </nav>
+        </header>
+
+        <main>
+            <!-- ---------- ABA: VÍDEO AULAS ---------- -->
+            <section id="aba-aulas" role="tabpanel">
+                <div class="cartao">
+                    <h2>Adicionar vídeo aula</h2>
+                    <form id="form-aula" class="form-aula">
+                        <div>
+                            <label for="aula-titulo">Título</label>
+                            <input type="text" id="aula-titulo" placeholder="Ex.: Aula 31 - Tabelas dinâmicas" maxlength="200" required>
+                        </div>
+                        <div>
+                            <label for="aula-link">Link do vídeo</label>
+                            <input type="text" id="aula-link" placeholder="Cole o link do YouTube, Google Drive ou Vimeo" required>
+                        </div>
+                        <button class="btn" type="submit">Adicionar aula</button>
+                    </form>
+                    <div class="previa" id="previa-link" hidden></div>
+                    <p class="dica">Pode colar o link do jeito que vem do navegador ou do botão "Compartilhar" (youtube.com/watch?v=..., youtu.be/..., Shorts, Drive). O painel converte sozinho.</p>
+
+                    <details>
+                        <summary>Adicionar várias aulas de uma vez</summary>
+                        <label for="lote">Uma aula por linha, no formato: Título | link</label>
+                        <textarea id="lote" rows="6" placeholder="Aula 31 - Tabelas dinâmicas | https://youtu.be/xxxxxxxxxxx&#10;Aula 32 - Gráficos | https://www.youtube.com/watch?v=yyyyyyyyyyy"></textarea>
+                        <button class="btn" type="button" id="adicionar-lote" style="margin-top:10px">Adicionar todas</button>
+                    </details>
+                </div>
+
+                <div class="cartao">
+                    <div class="lista-topo">
+                        <h2>Aulas publicadas (<span id="total-aulas">0</span>) · <span id="carga-horaria" title="Soma da duração das aulas visíveis; é a carga horária do certificado">0 h</span></h2>
+                        <button class="btn btn--sec" type="button" id="buscar-duracoes" title="Busca no YouTube a duração das aulas que ainda estão sem duração">Buscar durações do YouTube</button>
+                        <button class="btn btn--sec" type="button" id="renumerar" title="Ajusta o 'Aula 00, Aula 01...' do começo de cada título conforme a ordem atual">Renumerar títulos</button>
+                        <button class="btn btn--sec" type="button" id="importar" hidden>Importar aulas atuais da página</button>
+                    </div>
+                    <p class="dica" style="margin-bottom:12px">Arraste pela alça ⠿ (ou use as setas) para mudar a ordem. A nova ordem é salva na hora. Alterações no título, no link e na duração são salvas ao sair do campo. A duração (ex.: 12:30 ou 1:05:00) é preenchida sozinha para vídeos do YouTube e soma a carga horária do certificado.</p>
+                    <ul class="lista-aulas" id="lista-aulas"></ul>
+                    <p class="vazio" id="lista-vazia" hidden>Nenhuma aula cadastrada no banco ainda. Use "Importar aulas atuais da página" para trazer as aulas que já estão no site.</p>
+                </div>
+            </section>
+
+            <!-- ---------- ABA: INFORMAÇÕES DO SITE ---------- -->
+            <section id="aba-site" role="tabpanel" hidden>
+                <form id="form-site">
+                    <div id="campos-site"></div>
+                    <div class="salvar-barra">
+                        <button class="btn" type="submit">Salvar informações</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ---------- ABA: ALUNOS ---------- -->
+            <section id="aba-alunos" role="tabpanel" hidden>
+                <div class="cartao">
+                    <h2>Cadastrar aluno</h2>
+                    <form id="form-aluno" class="grade-campos">
+                        <div><label for="al-nome">Nome</label><input type="text" id="al-nome" required maxlength="100"></div>
+                        <div><label for="al-sobrenome">Sobrenome</label><input type="text" id="al-sobrenome" required maxlength="100"></div>
+                        <div><label for="al-email">E-mail (login do aluno)</label><input type="email" id="al-email" required></div>
+                        <div><label for="al-senha">Senha inicial (mínimo 6 caracteres)</label><input type="text" id="al-senha" required minlength="6"></div>
+                        <div><label for="al-cpf">CPF</label><input type="text" id="al-cpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00"></div>
+                        <div><label for="al-nascimento">Data de nascimento</label><input type="date" id="al-nascimento"></div>
+                        <div><label for="al-telefone">Telefone</label><input type="text" id="al-telefone" maxlength="20"></div>
+                        <div style="align-self:end"><button class="btn" type="submit">Cadastrar aluno</button></div>
+                    </form>
+                    <p class="dica" style="margin-top:10px">O aluno entra em /login com esse e-mail e senha. Ele pode trocar a senha em "Esqueci minha senha". Você continua logado no painel.</p>
+                </div>
+                <div class="cartao">
+                    <h2>Alunos cadastrados (<span id="total-alunos">0</span>)</h2>
+                    <div class="tabela-rolagem">
+                        <table class="tabela">
+                            <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF</th><th>Aulas concluídas</th><th>Certificado</th></tr></thead>
+                            <tbody id="lista-alunos"></tbody>
+                        </table>
+                    </div>
+                    <p class="dica" style="margin-top:10px">Alunos antigos aparecem aqui quando completam os dados (o site pede na hora de gerar o certificado). Para remover o acesso de um aluno, use o Firebase Console &gt; Authentication &gt; Users.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
-    <script src="./Assets/js/funcao-vodeo.js"></script>
-    <script src="./Assets/js/sec.js"></script>
-    <script>localStorage.setItem('authenticated', 'true');</script>
+    <script>window.SITE_DADOS_SEM_AUTO = true;</script>
+    <script src="./Assets/js/site-dados.js"></script>
+    <script src="./Assets/js/admin-painel.js"></script>
 </body>
 
 </html>

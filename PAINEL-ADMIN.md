@@ -1,0 +1,54 @@
+# Painel do administrador
+
+Página: `https://professorfeliperodrigues.com.br/admin`
+
+O painel salva tudo no **Firebase Realtime Database** do projeto `cursos-online-b4f4a`:
+
+| Nó no banco | O que guarda | Quem lê | Quem escreve |
+|---|---|---|---|
+| `/aulas` | Vídeo aulas (título, link, ordem, oculta) | Alunos logados | Só o administrador |
+| `/site` | Textos e links das páginas públicas | Qualquer visitante | Só o administrador |
+| `/alunos/{uid}` | Cadastro do aluno (nome, sobrenome, e-mail, CPF, nascimento, telefone) | O próprio aluno e o administrador | O próprio aluno e o administrador |
+| `/progresso/{uid}/{aulaId}` | Data em que o aluno concluiu cada aula | O próprio aluno e o administrador | O próprio aluno |
+
+## Configuração (uma vez só)
+
+1. **Criar o banco**: Firebase Console > Build > Realtime Database > *Criar banco de dados*.
+   Copie o endereço que aparece no topo (ex.: `https://cursos-online-b4f4a-default-rtdb.firebaseio.com`).
+   Se for diferente, troque o `databaseURL` em `Assets/js/firebase-config.js`,
+   `administrador/Assets/js/firebase-config.js` e a constante `DATABASE_URL` em `Assets/js/site-dados.js`.
+2. **Regras**: aba *Regras* do Realtime Database > cole o conteúdo de `database.rules.json` > *Publicar*.
+3. **Login por e-mail**: Authentication > Sign-in method > *E-mail/senha* precisa estar ativado (já está, pois os alunos usam).
+4. **Administrador**: só o e-mail `contato@feliperodrigues.net` entra no painel. Ao fazer login com ele em
+   qualquer página de login do site (`/login`, `/programas`, `/admin`), ele é levado direto para o painel.
+   Para trocar o e-mail, mude `ADMIN_EMAIL` nos dois `firebase-config.js` e o e-mail no `database.rules.json`.
+5. **Primeiro uso**: na aba *Vídeo aulas*, clique em *Importar aulas atuais da página* para trazer as aulas que já estavam no `mentoria.html`.
+
+Enquanto o banco estiver vazio, o site continua mostrando o conteúdo que já está escrito no HTML.
+
+## Como usar
+
+- **Adicionar aula**: título + link do YouTube (qualquer formato), Google Drive ou Vimeo. Dá para colar várias de uma vez (`Título | link`, uma por linha).
+- **Mudar a ordem**: arraste pela alça ⠿ ou use as setas. Salva na hora.
+- **Renumerar títulos**: reescreve o "Aula 00, Aula 01..." do começo dos títulos conforme a ordem.
+- **Esconder aula** (👁): some da área do aluno sem apagar.
+- **Informações do site**: título e subtítulo da página inicial, link de compra, vídeo de apresentação, preço, aviso para os alunos, link do material e redes sociais. Campo vazio = mantém o texto original do HTML.
+
+## Alunos, aulas concluídas e certificado
+
+- **Cadastro**: aba *Alunos* do painel. Cria o login do aluno e salva todos os dados em `/alunos`. Você continua logado.
+  A tabela mostra cada aluno, quantas aulas concluiu e quando gerou o certificado.
+- **Aula concluída**: na área do aluno (`/mentoria`), o botão *Marcar aula como concluída* salva no banco e abre a próxima aula.
+- **Certificado**: quando o aluno conclui todas as aulas visíveis, aparece *Gerar certificado* (`/certificado.html`).
+  O certificado usa o nome e o CPF do cadastro (alunos antigos preenchem os dados na hora) e pode ser salvo em PDF.
+- **Carga horária** = soma da duração das aulas visíveis, arredondada para horas inteiras (mínimo 1 h).
+  A duração dos vídeos do YouTube é preenchida sozinha ao adicionar a aula; use *Buscar durações do YouTube* para as aulas já existentes.
+  Vídeos do Drive/Vimeo: digite a duração (ex.: `12:30` ou `1:05:00`).
+
+## Arquivos
+
+- `admin.html`, `Assets/js/admin-painel.js`, `Assets/css/admin-painel.css`: o painel.
+- `Assets/js/site-dados.js`: aplica `/site` nas páginas (marcações `data-site-*` no HTML).
+- `Assets/js/aulas.js`: carrega `/aulas` no `mentoria.html`.
+- `certificado.html`, `Assets/js/certificado.js`, `Assets/css/certificado.css`: certificado.
+- `database.rules.json`: regras de segurança do banco.
