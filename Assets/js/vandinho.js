@@ -14,6 +14,7 @@
         'Como saber se um link é golpe?',
         'Meu computador está lento, o que fazer?'
     ];
+    var AVATAR = '<img class="vd-mini" src="./Assets/img/vandinho/avatar.webp" alt="" width="28" height="28">';
     var conversa = [];
     var enviando = false;
     var el = {};
@@ -74,7 +75,7 @@
             '<div class="vd-fundo" data-vandinho-fechar hidden></div>' +
             '<section class="vd" id="vandinho" role="dialog" aria-modal="true" aria-labelledby="vd-titulo" hidden>' +
             '  <header class="vd-topo">' +
-            '    <span class="vd-avatar" aria-hidden="true">🤖</span>' +
+            '    <img class="vd-avatar" src="./Assets/img/vandinho/avatar.webp" alt="" width="44" height="44">' +
             '    <div><h2 id="vd-titulo">Vandinho I.A</h2><p>Tira suas dúvidas de informática</p></div>' +
             '    <button type="button" class="vd-limpar" title="Nova conversa">Nova conversa</button>' +
             '    <button type="button" class="vd-x" data-vandinho-fechar aria-label="Fechar">×</button>' +
@@ -157,7 +158,7 @@
             return '<div class="vd-msg vd-msg--erro"><div class="vd-balao">' + esc(m.texto) + '</div></div>';
         }
         var fontes = m.fontes || [];
-        var html = '<div class="vd-msg vd-msg--bot"><div class="vd-balao">' + markdown(m.texto, fontes.length);
+        var html = '<div class="vd-msg vd-msg--bot">' + AVATAR + '<div class="vd-balao">' + markdown(m.texto, fontes.length);
         if (fontes.length) {
             html += '<div class="vd-fontes"><h5>Fontes pesquisadas</h5><ol>' + fontes.map(function (f) {
                 return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -170,7 +171,7 @@
     function desenhar() {
         var html;
         if (!conversa.length) {
-            html = '<div class="vd-boasvindas"><span aria-hidden="true">👋</span><p><strong>Oi! Eu sou o Vandinho.</strong> Me pergunte qualquer coisa de informática: ' +
+            html = '<div class="vd-boasvindas"><img class="vd-foto" src="./Assets/img/vandinho/vandinho.webp" alt="Vandinho, o assistente de informática" width="800" height="600"><p><strong>Oi! Eu sou o Vandinho.</strong> Me pergunte qualquer coisa de informática: ' +
                 'eu explico passo a passo, do jeito mais simples.</p>' +
                 '<div class="vd-sugestoes">' + SUGESTOES.map(function (s) {
                     return '<button type="button" data-sugestao="' + esc(s) + '">' + esc(s) + '</button>';
@@ -179,10 +180,10 @@
             html = conversa.map(htmlMensagem).join('');
         }
         if (enviando) {
-            html += '<div class="vd-msg vd-msg--bot"><div class="vd-balao vd-pensando"><span></span><span></span><span></span> Pensando...</div></div>';
+            html += '<div class="vd-msg vd-msg--bot">' + AVATAR + '<div class="vd-balao vd-pensando"><span></span><span></span><span></span> Pensando...</div></div>';
         }
         el.msgs.innerHTML = html;
-        el.msgs.scrollTop = el.msgs.scrollHeight;
+        el.msgs.scrollTop = conversa.length || enviando ? el.msgs.scrollHeight : 0;
     }
 
     function enviar(texto) {
