@@ -42,8 +42,7 @@
             { chave: 'mentoria/aviso', rotulo: 'Aviso para os alunos (aparece no topo; vazio = sem aviso)', tipo: 'textarea', largo: true,
               padrao: 'Ex.: Nova aula liberada! Encontro ao vivo sexta às 19h.' },
             { chave: 'mentoria/materialTexto', rotulo: 'Texto do link do material', padrao: 'Clique aqui para baixar o material do curso' },
-            { chave: 'mentoria/materialUrl', rotulo: 'Link do material do curso', padrao: 'https://drive.google.com/drive/folders/...' },
-            { chave: 'mentoria/iaUrl', rotulo: 'Link do Vandinho I.A', padrao: 'https://aistudio.instagram.com/ai/950361277257786' }
+            { chave: 'mentoria/materialUrl', rotulo: 'Link do material do curso', padrao: 'https://drive.google.com/drive/folders/...' }
         ] },
         { titulo: 'Redes sociais', campos: [
             { chave: 'redes/instagram', rotulo: 'Instagram', padrao: 'https://www.instagram.com/prof_lferodrigues/' },
