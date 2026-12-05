@@ -32,6 +32,11 @@
         player.src = li.dataset.video;
         atual = li.dataset.id || null;
         atualizarBarra();
+        // Avisa os comentários e perguntas (interacoes.js) qual aula está aberta
+        if (atual) {
+            var aula = aulas.find(function (x) { return x.id === atual; });
+            document.dispatchEvent(new CustomEvent('aula-selecionada', { detail: { id: atual, titulo: aula ? aula.titulo : '' } }));
+        }
     }
 
     // Clique em qualquer aula (funciona também para itens criados depois)

@@ -248,6 +248,52 @@ details[open] summary { margin-bottom: 10px; }
 .tabela th { color: var(--suave); font-weight: 600; }
 .tabela td.ok { color: var(--ok); }
 
+/* ---------- Link de cadastro ---------- */
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--borda);
+    background: var(--fundo-2);
+    color: var(--branco);
+    font: 15px var(--fonte);
+}
+.form-convite { display: grid; grid-template-columns: 160px 1fr auto; gap: 12px; align-items: end; }
+.link-gerado { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.link-gerado input { flex: 1; min-width: 240px; font-family: monospace; color: var(--ciano); }
+.lista-convites { list-style: none; margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.lista-convites li {
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+    padding: 8px 12px; border: 1px solid var(--borda); border-radius: 10px; background: var(--fundo-2); font-size: 14px;
+}
+.lista-convites li .info { flex: 1; min-width: 200px; }
+.lista-convites li.inativo { opacity: .5; }
+.etiqueta { font-size: 12px; padding: 2px 8px; border-radius: 20px; background: rgba(61, 220, 151, .15); color: var(--ok); }
+.etiqueta.ruim { background: rgba(255, 93, 108, .15); color: var(--perigo); }
+
+/* ---------- Perguntas e comentários ---------- */
+.contador {
+    display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 4px;
+    border-radius: 10px; background: var(--perigo); color: #fff; font-size: 12px; line-height: 20px; text-align: center;
+}
+.pergunta {
+    border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo-2);
+    padding: 14px 16px; margin-bottom: 12px;
+}
+.pergunta.respondida { border-color: rgba(61, 220, 151, .35); }
+.pergunta .meta { font-size: 13px; color: var(--suave); margin-bottom: 6px; }
+.pergunta .meta strong { color: var(--branco); }
+.pergunta .texto { color: var(--branco); white-space: pre-wrap; margin-bottom: 10px; }
+.pergunta textarea { min-height: 70px; margin-bottom: 8px; }
+.pergunta .acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+.comentario-admin {
+    display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--borda); font-size: 14px;
+}
+.comentario-admin .corpo { flex: 1; }
+.comentario-admin .corpo p { color: var(--branco); white-space: pre-wrap; }
+
+@media (max-width: 760px) { .form-convite { grid-template-columns: 1fr; } }
+
 /* ---------- Aviso rápido (toast) ---------- */
 .aviso {
     position: fixed;

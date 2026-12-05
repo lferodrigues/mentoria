@@ -60,6 +60,7 @@
                 <button class="aba" role="tab" aria-selected="true" data-aba="aulas">Vídeo aulas</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="site">Informações do site</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="alunos">Alunos</button>
+                <button class="aba" role="tab" aria-selected="false" data-aba="perguntas">Perguntas <span class="contador" id="contador-perguntas" hidden></span></button>
             </nav>
         </header>
 
@@ -114,8 +115,51 @@
                 </form>
             </section>
 
+            <!-- ---------- ABA: PERGUNTAS ---------- -->
+            <section id="aba-perguntas" role="tabpanel" hidden>
+                <div class="cartao">
+                    <div class="lista-topo">
+                        <h2>Perguntas dos alunos</h2>
+                        <label class="opcao" style="margin:0"><input type="checkbox" id="so-pendentes" checked> Só as sem resposta</label>
+                    </div>
+                    <div id="lista-perguntas"></div>
+                    <p class="vazio" id="perguntas-vazio" hidden>Nenhuma pergunta por aqui.</p>
+                </div>
+                <div class="cartao">
+                    <h2>Comentários recentes nas aulas</h2>
+                    <p class="dica" style="margin-bottom:12px">Os comentários aparecem para todos os alunos na aula. Você pode apagar os que não devem ficar.</p>
+                    <div id="lista-comentarios"></div>
+                </div>
+            </section>
+
             <!-- ---------- ABA: ALUNOS ---------- -->
             <section id="aba-alunos" role="tabpanel" hidden>
+                <div class="cartao">
+                    <h2>Link de cadastro</h2>
+                    <p class="dica" style="margin-bottom:12px">Gere um link e envie para o aluno (WhatsApp, e-mail...). Ele abre a página de cadastro do site, onde o próprio aluno cria o login. O link pode ser usado por várias pessoas até vencer ou ser desativado.</p>
+                    <form id="form-convite" class="form-convite">
+                        <div>
+                            <label for="convite-validade">Validade</label>
+                            <select id="convite-validade">
+                                <option value="1">1 dia</option>
+                                <option value="7" selected>7 dias</option>
+                                <option value="30">30 dias</option>
+                                <option value="0">Sem prazo</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="convite-nota">Anotação (opcional)</label>
+                            <input type="text" id="convite-nota" maxlength="100" placeholder="Ex.: Turma de dezembro">
+                        </div>
+                        <button class="btn" type="submit">Gerar link de cadastro</button>
+                    </form>
+                    <div class="link-gerado" id="link-gerado" hidden>
+                        <input type="text" id="link-convite" readonly aria-label="Link de cadastro">
+                        <button class="btn" type="button" id="copiar-convite">Copiar</button>
+                        <a class="btn btn--sec" id="whatsapp-convite" target="_blank" rel="noopener">Enviar no WhatsApp</a>
+                    </div>
+                    <ul class="lista-convites" id="lista-convites"></ul>
+                </div>
                 <div class="cartao">
                     <h2>Cadastrar aluno</h2>
                     <form id="form-aluno" class="grade-campos">

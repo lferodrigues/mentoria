@@ -190,3 +190,8 @@ input:focus { outline: none; border-color: var(--ciano); box-shadow: 0 0 0 3px r
             var(--fundo);
     }
 }
+
+/* Cadastro */
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+@media (max-width: 480px) { .duas-colunas { grid-template-columns: 1fr; } }
+#status-convite { max-width: 400px; text-align: center; }

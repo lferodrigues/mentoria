@@ -77,3 +77,14 @@ Configuração:
 4. Se o domínio estiver no GitHub Pages (e não na Vercel), preencha `API_BASE` nos `firebase-config.js` com o endereço da Vercel.
 
 Enquanto `TURNSTILE_SITE_KEY` estiver vazia, o login funciona sem a verificação.
+
+## Link de cadastro, comentários e perguntas
+
+- **Link de cadastro**: aba *Alunos* > *Gerar link de cadastro* (validade de 1, 7, 30 dias ou sem prazo).
+  O link abre `/cadastro?convite=CODIGO`, onde o aluno cria o próprio acesso (com "Não sou robô").
+  Os dados vão para `/alunos/{uid}` com o código do link. Dá para desativar um link a qualquer momento.
+- **Comentários** (`/comentarios/{aulaId}`): cada aula tem seus comentários, visíveis para todos os alunos logados.
+  O aluno pode apagar o próprio comentário; o professor apaga qualquer um na aba *Perguntas*.
+- **Perguntas** (`/perguntas/{uid}`): só o aluno e o professor veem. Ao enviar, `/api/email-pergunta` manda um aviso
+  para `contato@feliperodrigues.net` (ou `EMAIL_PROFESSOR`, se definido na Vercel). A resposta é dada na aba *Perguntas*
+  do painel e aparece para o aluno na aula.
