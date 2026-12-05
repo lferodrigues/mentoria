@@ -80,7 +80,7 @@
                 <a href="#instrutor">Instrutor</a>
                 <a href="#perguntas">Dúvidas</a>
             </nav>
-            <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero minha vaga</a>
+            <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" data-site-link="landing/linkCompra" rel="noopener">Quero minha vaga</a>
         </div>
     </header>
 
@@ -94,11 +94,11 @@
                 <div class="hero__texto">
                     <span class="hero__etiqueta"><i class="fa-solid fa-microchip" aria-hidden="true"></i> Mentoria Completa de Informática</span>
 
-                    <h1>Descubra como usar a <span class="realce">tecnologia</span> para conquistar seu espaço no mercado de trabalho</h1>
+                    <h1 data-site-realce="landing/heroTitulo">Descubra como usar a <span class="realce">tecnologia</span> para conquistar seu espaço no mercado de trabalho</h1>
 
-                    <p class="hero__sub">Aprenda Excel, Word, PowerPoint, Power BI, Canva e Inteligência Artificial com aulas práticas, acompanhamento do professor Felipe Rodrigues e certificado de conclusão.</p>
+                    <p class="hero__sub" data-site-texto="landing/heroSubtitulo">Aprenda Excel, Word, PowerPoint, Power BI, Canva e Inteligência Artificial com aulas práticas, acompanhamento do professor Felipe Rodrigues e certificado de conclusão.</p>
 
-                    <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
+                    <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" data-site-link="landing/linkCompra" rel="noopener">Quero garantir minha vaga</a>
 
                     <ul class="selos" aria-label="Garantias">
                         <li><i class="fa-solid fa-lock" aria-hidden="true"></i><span>Compra<br>segura</span></li>
@@ -158,7 +158,7 @@
             <div class="wrap video-bloco">
                 <h2 class="titulo-central">Assista à apresentação da mentoria</h2>
                 <div class="video">
-                    <iframe
+                    <iframe data-site-video="landing/videoApresentacao"
                         src="https://www.youtube.com/embed/teqAhdP3GC4?rel=0&playsinline=1&origin=https%3A%2F%2Fprofessorfeliperodrigues.com.br&widget_referrer=https%3A%2F%2Fprofessorfeliperodrigues.com.br"
                         title="Vídeo de apresentação da Mentoria Completa de Informática"
                         loading="lazy"
@@ -221,7 +221,7 @@
 
                 <div class="chamada">
                     <p>Tudo isso em uma única mentoria, com certificado de conclusão.</p>
-                    <a class="btn" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
+                    <a class="btn" href="https://pay.kiwify.com.br/zqPkf1Y" data-site-link="landing/linkCompra" rel="noopener">Quero garantir minha vaga</a>
                 </div>
             </div>
         </section>
@@ -296,11 +296,11 @@
                     </div>
 
                     <div class="redes">
-                        <a href="https://www.instagram.com/prof_lferodrigues/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="https://www.linkedin.com/in/felipe-rodrigues-12732b235" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-                        <a href="https://twitter.com/lferodrigues" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
-                        <a href="https://www.youtube.com/@lferodrigues" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                        <a href="https://www.tiktok.com/@proflferodrigues" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                        <a href="https://www.instagram.com/prof_lferodrigues/" data-site-link="redes/instagram" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="https://www.linkedin.com/in/felipe-rodrigues-12732b235" data-site-link="redes/linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                        <a href="https://twitter.com/lferodrigues" data-site-link="redes/twitter" target="_blank" rel="noopener" aria-label="Twitter"><i class="fa-brands fa-twitter"></i></a>
+                        <a href="https://www.youtube.com/@lferodrigues" data-site-link="redes/youtube" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="https://www.tiktok.com/@proflferodrigues" data-site-link="redes/tiktok" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
                         <a href="https://feliperodrigues.net" target="_blank" rel="noopener" aria-label="Site do professor"><i class="fa-solid fa-globe"></i></a>
                     </div>
                 </div>
@@ -350,15 +350,14 @@
                 </div>
 
                 <div class="painel">
-                    <span class="selo">Vagas limitadas</span>
+                    <span class="selo" data-site-texto="landing/selo">Vagas limitadas</span>
                     <h3>Mentoria Completa de Informática</h3>
                     <p>Acesso a todos os módulos, com aulas práticas e certificado de conclusão.</p>
 
-                    <!-- PREÇO: para exibir o valor, remova o comentário e ajuste o texto.
-                    <p class="oferta-preco">12x de R$ 00,00</p>
-                    -->
+                    <!-- PREÇO: aparece só quando preenchido no painel do administrador (admin.html) -->
+                    <p class="oferta-preco" data-site-opcional="landing/preco" hidden></p>
 
-                    <a class="btn btn--grande btn--total" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
+                    <a class="btn btn--grande btn--total" href="https://pay.kiwify.com.br/zqPkf1Y" data-site-link="landing/linkCompra" rel="noopener">Quero garantir minha vaga</a>
 
                     <ul class="painel__garantias">
                         <li><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <span>Garantia de 7 dias, conforme o Código de Defesa do Consumidor.</span></li>
@@ -402,7 +401,7 @@
             <div class="wrap">
                 <h2>Garanta sua vaga na mentoria</h2>
                 <p>As vagas são limitadas. Matricule-se e aprenda informática com quem ensina na prática.</p>
-                <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero garantir minha vaga</a>
+                <a class="btn btn--grande" href="https://pay.kiwify.com.br/zqPkf1Y" data-site-link="landing/linkCompra" rel="noopener">Quero garantir minha vaga</a>
             </div>
         </section>
     </main>
@@ -414,10 +413,10 @@
                 <img src="./Assets/img/banner04.png" alt="Logo do professor Felipe Rodrigues">
             </a>
             <div class="redes">
-                <a href="https://www.instagram.com/prof_lferodrigues/" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                <a href="https://www.linkedin.com/in/felipe-rodrigues-12732b235" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-                <a href="https://www.youtube.com/@lferodrigues" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-                <a href="https://www.tiktok.com/@proflferodrigues" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
+                <a href="https://www.instagram.com/prof_lferodrigues/" data-site-link="redes/instagram" target="_blank" rel="noopener" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://www.linkedin.com/in/felipe-rodrigues-12732b235" data-site-link="redes/linkedin" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+                <a href="https://www.youtube.com/@lferodrigues" data-site-link="redes/youtube" target="_blank" rel="noopener" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
+                <a href="https://www.tiktok.com/@proflferodrigues" data-site-link="redes/tiktok" target="_blank" rel="noopener" aria-label="TikTok"><i class="fa-brands fa-tiktok"></i></a>
                 <a href="https://feliperodrigues.net" target="_blank" rel="noopener" aria-label="Site do professor"><i class="fa-solid fa-globe"></i></a>
             </div>
             <div class="rodape__legal">
@@ -430,7 +429,7 @@
     <!-- Barra de matrícula para celular: aparece depois do topo da página -->
     <div class="barra-fixa" id="barra-fixa">
         <span>Vagas limitadas</span>
-        <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" rel="noopener">Quero minha vaga</a>
+        <a class="btn btn--pequeno" href="https://pay.kiwify.com.br/zqPkf1Y" data-site-link="landing/linkCompra" rel="noopener">Quero minha vaga</a>
     </div>
 
     <script>
@@ -475,6 +474,8 @@
             alvos.forEach(function (alvo) { observador.observe(alvo); });
         })();
     </script>
+    <!-- Textos e links editáveis pelo painel do administrador -->
+    <script src="./Assets/js/site-dados.js"></script>
     <script src="./Assets/js/sec.js"></script>
 </body>
 </html>
