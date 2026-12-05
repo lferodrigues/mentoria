@@ -1,7 +1,7 @@
 /*
  * Vandinho I.A: chat de dúvidas de informática na área do aluno.
  * Abre num painel lateral pelo botão [data-vandinho-abrir]. As perguntas vão para /api/vandinho
- * (função da Vercel), que responde usando o Llama pela API do Groq.
+ * (função da Vercel), que responde pela API do Groq.
  * A conversa fica salva só neste navegador (sessionStorage) enquanto a aba estiver aberta.
  */
 (function () {

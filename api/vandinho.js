@@ -1,19 +1,21 @@
 /*
  * POST /api/vandinho  { mensagens: [{ papel: 'aluno'|'vandinho', texto }] }   (aluno logado)
- * Vandinho I.A: tira dúvidas de informática usando o Llama (Meta) pela API do Groq,
- * que tem plano gratuito (com limite de perguntas por minuto e por dia).
+ * Vandinho I.A: tira dúvidas de informática pela API do Groq, que tem plano gratuito (com limite de
+ * perguntas por minuto e por dia). Os modelos Llama no Groq são só para clientes Enterprise, então o
+ * padrão é o GPT-OSS 120B (modelo aberto); se ele não estiver liberado na conta, tenta o GPT-OSS 20B.
  * Endpoint compatível com o formato da OpenAI: https://console.groq.com/docs
  *
  * Variáveis de ambiente (Vercel > Project > Settings > Environment Variables):
  *   GROQ_API_KEY         chave da API do Groq (obrigatória)  https://console.groq.com/keys
- *   VANDINHO_MODELO      opcional, padrão llama-3.3-70b-versatile (ou llama-3.1-8b-instant, mais rápido e com limite diário maior)
+ *   VANDINHO_MODELO      opcional, padrão openai/gpt-oss-120b (ou openai/gpt-oss-20b, mais rápido)
  *   VANDINHO_LIMITE_HORA opcional, perguntas por aluno por hora (padrão 30)
  */
 'use strict';
 const { preparar, corpo, verificarToken } = require('./_comum');
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
-const MODELO = process.env.VANDINHO_MODELO || 'llama-3.3-70b-versatile';
+const MODELOS = [process.env.VANDINHO_MODELO || 'openai/gpt-oss-120b', 'openai/gpt-oss-20b']
+    .filter((m, i, lista) => lista.indexOf(m) === i);
 const LIMITE_HORA = Number(process.env.VANDINHO_LIMITE_HORA || 30);
 
 const SISTEMA = [
@@ -62,7 +64,7 @@ function limparMensagens(lista) {
     return final;
 }
 
-async function perguntarAoModelo(mensagens) {
+async function chamarGroq(modelo, mensagens) {
     const controle = new AbortController();
     const tempo = setTimeout(() => controle.abort(), 50000);
     try {
@@ -70,9 +72,10 @@ async function perguntarAoModelo(mensagens) {
             method: 'POST',
             headers: { Authorization: 'Bearer ' + process.env.GROQ_API_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                model: MODELO,
-                max_tokens: 1500,
-                temperature: 0.4,
+                model: modelo,
+                max_tokens: 3000,
+                reasoning_effort: 'low',
+                include_reasoning: false,
                 messages: [{ role: 'system', content: SISTEMA }].concat(mensagens)
             }),
             signal: controle.signal
@@ -88,6 +91,19 @@ async function perguntarAoModelo(mensagens) {
     } finally {
         clearTimeout(tempo);
     }
+}
+
+// Tenta o modelo principal; se a conta não tiver acesso a ele (404), tenta o próximo
+async function perguntarAoModelo(mensagens) {
+    let ultimoErro;
+    for (const modelo of MODELOS) {
+        try { return await chamarGroq(modelo, mensagens); } catch (e) {
+            ultimoErro = e;
+            if (e.status !== 404) { throw e; }
+            console.error('Groq', e.status, e.message);
+        }
+    }
+    throw ultimoErro;
 }
 
 module.exports = async (req, res) => {

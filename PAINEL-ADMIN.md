@@ -130,14 +130,14 @@ Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/logi
 ## Vandinho I.A (chat de dúvidas de informática)
 
 O botão **Vandinho I.A** na página das aulas abre um chat. O aluno precisa estar logado.
-A pergunta vai para `/api/vandinho` (função da Vercel), que responde com o Llama (Meta) pela API do
-Groq, no plano gratuito. Ele não pesquisa na internet, então não mostra fontes.
+A pergunta vai para `/api/vandinho` (função da Vercel), que responde pela API do Groq, no plano
+gratuito, com o modelo aberto GPT-OSS 120B (os modelos Llama do Groq são só para clientes Enterprise). Ele não pesquisa na internet, então não mostra fontes.
 A chave fica só na Vercel, nunca no site.
 
 Na Vercel > Project > Settings > Environment Variables (depois, faça um Redeploy):
 
 - `GROQ_API_KEY` (obrigatória): crie em https://console.groq.com > API Keys > Create API Key.
   O plano gratuito tem limite de perguntas por minuto e por dia (veja em console.groq.com > Settings > Limits).
-- `VANDINHO_MODELO` (opcional): padrão `llama-3.3-70b-versatile`. `llama-3.1-8b-instant` é mais rápido e
-  aguenta mais perguntas por dia, mas responde com menos qualidade.
+- `VANDINHO_MODELO` (opcional): padrão `openai/gpt-oss-120b`. `openai/gpt-oss-20b` é mais rápido, mas
+  responde com menos qualidade. Se o modelo escolhido não estiver liberado, o site tenta o 20B sozinho.
 - `VANDINHO_LIMITE_HORA` (opcional): perguntas por aluno por hora, padrão 30.
