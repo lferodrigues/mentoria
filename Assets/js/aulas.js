@@ -180,7 +180,6 @@
     function atualizarBarra() {
         if (!barra || !aulas.length) { return; }
         barra.hidden = false;
-        btnConcluir.hidden = false;
         var total = aulas.length;
         var feitas = aulas.filter(function (a) { return concluidas[a.id]; }).length;
         var pct = Math.round((feitas / total) * 100);
@@ -237,7 +236,19 @@
         }).then(function () { btnConcluir.disabled = false; });
     }
 
-    btnConcluir.addEventListener('click', function () { alternarConclusao(atual, true); });
+    btnConcluir.addEventListener('click', function () {
+        if (!aulas.length) {
+            // As aulas ainda não estão no banco (painel > Vídeo aulas > Importar), então não há onde salvar
+            var aviso = $('aviso-aula');
+            aviso.textContent = refProgresso === null && uidAtual
+                ? 'Ainda não dá para marcar esta aula: as aulas estão sendo atualizadas pelo professor. Tente de novo mais tarde.'
+                : 'Carregando suas aulas... tente de novo em alguns segundos.';
+            aviso.hidden = false;
+            return;
+        }
+        $('aviso-aula').hidden = true;
+        alternarConclusao(atual, true);
+    });
 
     // ---------- Abas: comentários / perguntas ----------
     document.querySelectorAll('.aba-interacao').forEach(function (aba) {
