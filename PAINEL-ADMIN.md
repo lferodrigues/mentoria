@@ -116,6 +116,7 @@ Enquanto `TURNSTILE_SITE_KEY` estiver vazia, o login funciona sem a verificaçã
 
 - O vídeo do YouTube fica atrás de uma camada transparente: o aluno não consegue clicar em "Assistir no YouTube", no título, nos vídeos sugeridos nem usar o botão direito em cima do vídeo. Os controles são do site (`Assets/js/player-aula.js` e `Assets/css/player-aula.css`): play/pausa, barra de progresso, volume, velocidade, qualidade e tela cheia. No fim da aula aparece "Assistir de novo" / "Próxima aula".
 - Deixe os vídeos como **Não listado** no YouTube (não "Privado", senão não tocam no site). Nenhum site consegue esconder 100% o vídeo: o código dele precisa chegar ao navegador do aluno.
+- Legendas: botão **CC** no player (ou tecla C) liga, desliga e escolhe o idioma. Começa desligada e a escolha do aluno fica salva no navegador. Funciona com as legendas que o vídeo tiver no YouTube, inclusive as automáticas.
 - Qualidade: desde 2019 o YouTube não deixa o site escolher a qualidade; ele decide sozinho pela internet do aluno e pelo tamanho do player (em tela cheia costuma subir). O menu mostra isso. No Vimeo a escolha funciona nos planos pagos.
 - Vimeo usa os mesmos controles. Vídeos do Google Drive abrem com os controles do Drive (só o botão "abrir em nova janela" fica bloqueado); para proteção completa, prefira YouTube não listado ou Vimeo.
 

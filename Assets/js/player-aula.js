@@ -6,10 +6,10 @@
  *    cobre o vídeo inteiro, então nenhum clique chega no YouTube (sem "Assistir no YouTube",
  *    sem título clicável, sem vídeos sugeridos, sem menu do botão direito);
  *  - os botões são nossos: play/pausa, barra de progresso, volume, velocidade, qualidade
- *    e tela cheia (a tela cheia é do quadro inteiro, então a proteção continua valendo);
+ *    legendas (liga/desliga e idioma) e tela cheia (a tela cheia é do quadro inteiro, então a proteção continua valendo);
  *  - no fim da aula aparece a nossa tela ("Assistir de novo" / "Próxima aula") por cima
  *    das sugestões do YouTube.
- * Atalhos (com o player em foco): espaço/K tocar ou pausar, ←/→ 5 s, ↑/↓ volume, M mudo, F tela cheia.
+ * Atalhos (com o player em foco): espaço/K tocar ou pausar, ←/→ 5 s, ↑/↓ volume, M mudo, C legendas, F tela cheia.
  *
  * Limites (não dá para resolver no navegador):
  *  - o código do vídeo precisa ir para o navegador do aluno, então alguém com conhecimento
@@ -66,6 +66,7 @@
         engrenagem: '<svg viewBox="0 0 24 24"><path class="t" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/><path class="t" d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5A7.6 7.6 0 0 0 7 6.5l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.4 1 2-3.4z"/></svg>',
         cheia: '<svg viewBox="0 0 24 24"><path class="t" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
         sair: '<svg viewBox="0 0 24 24"><path class="t" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
+        cc: '<svg viewBox="0 0 24 24"><rect class="t" x="3" y="5.5" width="18" height="13" rx="2.5"/><path class="t" d="M10.5 10.3a2.2 2.2 0 1 0 0 3.4M17 10.3a2.2 2.2 0 1 0 0 3.4"/></svg>',
         denovo: '<svg viewBox="0 0 24 24"><path class="t" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5"/></svg>'
     };
 
@@ -97,6 +98,8 @@
     var volume = el('input', { type: 'range', 'class': 'pa-volume', min: '0', max: '100', step: '1', value: '100', 'aria-label': 'Volume' });
     var tempo = el('span', { 'class': 'pa-tempo' });
     var btnVel = el('button', { type: 'button', 'class': 'pa-btn pa-btn--texto', title: 'Velocidade', 'aria-haspopup': 'true', 'aria-expanded': 'false' });
+    var btnCC = el('button', { type: 'button', 'class': 'pa-btn pa-btn--cc', title: 'Legendas (C)', 'aria-label': 'Legendas', 'aria-haspopup': 'true', 'aria-expanded': 'false', 'aria-pressed': 'false', html: ICONES.cc });
+    var menuCC = el('div', { 'class': 'pa-menu', role: 'menu', hidden: '' });
     var btnQual = el('button', { type: 'button', 'class': 'pa-btn', title: 'Qualidade', 'aria-label': 'Qualidade', 'aria-haspopup': 'true', 'aria-expanded': 'false', html: ICONES.engrenagem });
     var btnCheia = el('button', { type: 'button', 'class': 'pa-btn', title: 'Tela cheia (F)', 'aria-label': 'Tela cheia', html: ICONES.cheia });
     var menuVel = el('div', { 'class': 'pa-menu', role: 'menu', hidden: '' });
@@ -110,6 +113,7 @@
             tempo,
             el('span', { 'class': 'pa-espaco' }),
             el('div', { 'class': 'pa-menu-caixa' }, [btnVel, menuVel]),
+            el('div', { 'class': 'pa-menu-caixa' }, [btnCC, menuCC]),
             el('div', { 'class': 'pa-menu-caixa' }, [btnQual, menuQual]),
             btnCheia
         ])
@@ -130,6 +134,8 @@
     var nivelVolume = ler('player-volume') === null ? 100 : Math.min(100, Math.max(0, Number(ler('player-volume')) || 0));
     var mudo = ler('player-mudo') === 'sim';
     var qualidadeEscolhida = 'auto';
+    // Legendas: 'off' (desligadas, padrão) ou o código do idioma ('pt', 'en'...); 'on' = idioma padrão do vídeo
+    var legenda = ler('player-legenda') || 'off';
 
     var NOMES_QUALIDADE = { highres: '4K+', hd2160: '2160p (4K)', hd1440: '1440p', hd1080: '1080p HD', hd720: '720p HD',
         large: '480p', medium: '360p', small: '240p', tiny: '144p', auto: 'Automática' };
@@ -187,7 +193,8 @@
 
     // ---------- Menus (velocidade e qualidade) ----------
     function fecharMenus() {
-        [menuVel, menuQual].forEach(function (m) { m.hidden = true; });
+        [menuVel, menuQual, menuCC].forEach(function (m) { m.hidden = true; });
+        btnCC.setAttribute('aria-expanded', 'false');
         btnVel.setAttribute('aria-expanded', 'false');
         btnQual.setAttribute('aria-expanded', 'false');
         raiz.classList.remove('pa-menu-aberto');
@@ -247,6 +254,40 @@
             montarMenuQualidade();
             mostrarAviso('Qualidade: ' + (NOMES_QUALIDADE[q] || q));
         }, nota);
+    }
+
+    function nomeIdioma(cod) {
+        try { return new Intl.DisplayNames(['pt-BR'], { type: 'language' }).of(cod).replace(/^./, function (c) { return c.toUpperCase(); }); }
+        catch (e) { return cod; }
+    }
+    function atualizarBotaoCC() {
+        var ligada = legenda !== 'off';
+        btnCC.classList.toggle('pa-ligado', ligada);
+        btnCC.setAttribute('aria-pressed', String(ligada));
+        btnCC.setAttribute('aria-label', ligada ? 'Legendas ligadas' : 'Legendas desligadas');
+    }
+    function escolherLegenda(cod, avisar) {
+        legenda = cod;
+        gravar('player-legenda', cod);
+        if (cod !== 'off') { gravar('player-legenda-ultima', cod); }
+        if (motor && motor.legenda) { motor.legenda(cod); }
+        atualizarBotaoCC();
+        montarMenuLegendas();
+        if (avisar) {
+            mostrarAviso(cod === 'off' ? 'Legendas desligadas' : 'Legendas: ' + (cod === 'on' ? 'ligadas' : nomeIdioma(cod)));
+        }
+    }
+    function montarMenuLegendas() {
+        var faixas = (motor && motor.legendas && motor.legendas()) || [];
+        var opcoes = [{ valor: 'off', nome: 'Desligadas' }];
+        faixas.forEach(function (f) { opcoes.push({ valor: f.codigo, nome: f.nome || nomeIdioma(f.codigo) }); });
+        if (!faixas.length) { opcoes.push({ valor: 'on', nome: 'Ligadas' }); }
+        var atual = legenda;
+        if (legenda !== 'off' && !opcoes.some(function (o) { return o.valor === legenda; })) {
+            atual = faixas.length ? ((motor.legendaAtual && motor.legendaAtual()) || '') : 'on';
+        }
+        preencherMenu(menuCC, 'Legendas', opcoes, atual, function (cod) { escolherLegenda(cod, true); },
+            faixas.length ? '' : 'Se o vídeo tiver legenda (ou legenda automática), ela aparece ao ligar.');
     }
 
     // ---------- Tela cheia (do quadro todo, para a proteção continuar valendo) ----------
@@ -354,6 +395,7 @@
         setTimeout(atualizarTempo, 150);
     });
     btnVel.addEventListener('click', function () { abrirMenu(menuVel, btnVel); });
+    btnCC.addEventListener('click', function () { montarMenuLegendas(); abrirMenu(menuCC, btnCC); });
     btnQual.addEventListener('click', function () { montarMenuQualidade(); abrirMenu(menuQual, btnQual); });
     btnCheia.addEventListener('click', alternarTelaCheia);
     btnDeNovo.addEventListener('click', function () { if (motor) { motor.ir(0); jaTocou = true; motor.tocar(); } });
@@ -398,6 +440,10 @@
             mostrarAviso('Volume ' + nivelVolume + '%');
         }
         else if (k === 'm' || k === 'M') { btnSom.click(); }
+        else if (k === 'c' || k === 'C') {
+            var ultima = ler('player-legenda-ultima') || 'on';
+            escolherLegenda(legenda === 'off' ? ultima : 'off', true);
+        }
         else if (k === 'f' || k === 'F') { alternarTelaCheia(); }
         mostrarControles(raiz.getAttribute('data-estado') !== 'tocando');
     });
@@ -441,6 +487,29 @@
                 // O YouTube ignora esse pedido na maior parte dos casos (ele decide sozinho)
                 try { ytPlayer.setPlaybackQuality(q === 'auto' ? 'default' : q); } catch (e) { /* ignora */ }
             },
+            legendas: function () {
+                try {
+                    var l = ytPlayer.getOption('captions', 'tracklist') || [];
+                    var vistos = {};
+                    return l.map(function (f) {
+                        return { codigo: f.languageCode, nome: f.displayName || nomeIdioma(f.languageCode) };
+                    }).filter(function (f) { if (!f.codigo || vistos[f.codigo]) { return false; } vistos[f.codigo] = 1; return true; });
+                } catch (e) { return []; }
+            },
+            legendaAtual: function () {
+                try { return (ytPlayer.getOption('captions', 'track') || {}).languageCode || ''; } catch (e) { return ''; }
+            },
+            legenda: function (cod) {
+                try {
+                    if (cod === 'off') {
+                        ytPlayer.unloadModule('captions');
+                        ytPlayer.unloadModule('cc');
+                    } else {
+                        ytPlayer.loadModule('captions');
+                        if (cod !== 'on') { ytPlayer.setOption('captions', 'track', { languageCode: cod }); }
+                    }
+                } catch (e) { /* vídeo sem legenda */ }
+            },
             destruir: function () { /* o mesmo player do YouTube é reaproveitado entre as aulas */ }
         };
 
@@ -455,6 +524,7 @@
             if (ev.data === S.PLAYING) {
                 ytPlayer.setPlaybackRate(velocidade);
                 montarMenuVelocidade();
+                adaptador.legenda(legenda);
             }
         }
 
@@ -468,7 +538,7 @@
                     width: '100%', height: '100%',
                     videoId: id,
                     playerVars: {
-                        controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1,
+                        cc_lang_pref: 'pt', controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, playsinline: 1,
                         modestbranding: 1, cc_load_policy: 0, enablejsapi: 1, origin: location.origin,
                         autoplay: tocarJa ? 1 : 0
                     },
@@ -480,6 +550,8 @@
                             ok();
                         },
                         onStateChange: function (ev) { if (ytPlayer.__aoMudar) { ytPlayer.__aoMudar(ev); } },
+                        // A lista de idiomas das legendas chega depois que o vídeo começa
+                        onApiChange: function () { if (!menuCC.hidden) { montarMenuLegendas(); } },
                         onError: function () {
                             if (motor === adaptador) { estado('parado'); mostrarAviso('Não foi possível abrir este vídeo.'); }
                         }
@@ -507,7 +579,7 @@
 
     // ---------- Adaptador Vimeo (player.js) ----------
     function motorVimeo(id, tocarJa) {
-        var p = null, t = 0, d = 0, carg = 0, rates = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], quals = [];
+        var p = null, t = 0, d = 0, carg = 0, rates = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2], quals = [], faixas = [];
         var adaptador = {
             tocar: function () { if (p) { p.play().catch(function () {}); } },
             pausar: function () { if (p) { p.pause().catch(function () {}); } },
@@ -522,6 +594,13 @@
             qualidades: function () { return quals; },
             qualidade: function (q) {
                 if (p) { p.setQuality(q).catch(function () { mostrarAviso('Este vídeo não permite trocar a qualidade.'); }); }
+            },
+            legendas: function () { return faixas; },
+            legenda: function (cod) {
+                if (!p) { return; }
+                if (cod === 'off') { p.disableTextTrack().catch(function () {}); return; }
+                var alvo = cod === 'on' ? (faixas[0] && faixas[0].codigo) : cod;
+                if (alvo) { p.enableTextTrack(alvo).catch(function () {}); }
             },
             destruir: function () { if (p) { p.destroy().catch(function () {}); } }
         };
@@ -548,6 +627,10 @@
                 p.getDuration().then(function (x) { d = x; atualizarTempo(); });
                 p.getQualities().then(function (l) {
                     quals = (l || []).map(function (q) { return q.id; }).filter(function (q) { return q !== 'auto'; });
+                }).catch(function () {});
+                p.getTextTracks().then(function (l) {
+                    faixas = (l || []).map(function (f) { return { codigo: f.language, nome: f.label }; });
+                    adaptador.legenda(legenda);
                 }).catch(function () {});
                 p.setPlaybackRate(velocidade).catch(function () { rates = [1]; montarMenuVelocidade(); });
                 aplicarSom();
@@ -619,6 +702,7 @@
 
     atualizarSom();
     montarMenuVelocidade();
+    atualizarBotaoCC();
     atualizarTelaCheia();
 
     window.PlayerAula = { carregar: carregar };

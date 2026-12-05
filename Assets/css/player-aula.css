@@ -99,6 +99,9 @@
 .pa-btn:focus-visible { outline: 2px solid var(--acento); outline-offset: 1px; }
 .pa-btn svg { width: 22px; height: 22px; fill: currentColor; }
 .pa-btn svg .t, .pa-btn svg path.t { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pa-btn--cc.pa-ligado { color: var(--acento); }
+.pa-btn--cc.pa-ligado::after { content: ""; position: absolute; width: 18px; height: 2px; border-radius: 2px; background: var(--acento); margin-top: 26px; }
+.pa-btn--cc { position: relative; }
 .pa-btn--texto { width: auto; min-width: 38px; padding: 0 8px; font: 700 13px var(--fonte); }
 
 /* Sliders (progresso e volume) */
