@@ -88,3 +88,17 @@ Enquanto `TURNSTILE_SITE_KEY` estiver vazia, o login funciona sem a verificaçã
 - **Perguntas** (`/perguntas/{uid}`): só o aluno e o professor veem. Ao enviar, `/api/email-pergunta` manda um aviso
   para `contato@feliperodrigues.net` (ou `EMAIL_PROFESSOR`, se definido na Vercel). A resposta é dada na aba *Perguntas*
   do painel e aparece para o aluno na aula.
+
+## Módulos e certificados
+
+- **Painel > Módulos**: crie um módulo (ex.: "Excel") e marque as aulas que fazem parte dele. Uma aula pode estar em mais de um módulo.
+- Quando o aluno conclui todas as aulas de um módulo, o certificado daquele módulo é gerado sozinho. Ao concluir todas as aulas visíveis do curso, sai o certificado da mentoria completa.
+- O certificado só é gerado quando o cadastro do aluno tem nome, sobrenome e CPF válido. Se faltar, a área do aluno avisa e leva para **Editar cadastro**.
+- Cada certificado tem um código de 12 caracteres e um QR code que abre `/validar?c=CODIGO`. A página de validação é pública e mostra nome, CPF parcial (`***.456.789-**`, por causa da LGPD), o curso ou módulo, a carga horária e as aulas assistidas.
+- Banco: `/modulos`, `/certificados/{codigo}` (leitura pública por código, sem listagem) e `/certificadosAluno/{uid}/{curso|idDoModulo}`.
+
+## Área do aluno
+
+- O botão **Sair** virou um ícone de menu (☰) com foto, nome e e-mail do aluno, e os atalhos **Editar cadastro**, **Certificados** e **Sair**.
+- **Editar cadastro** (`/perfil`): nome, sobrenome, CPF, nascimento, telefone e foto (reduzida para 256x256 e salva no próprio banco, sem precisar do Firebase Storage). Também envia o link para trocar a senha.
+- Ao mudar nome ou CPF, os certificados já emitidos são atualizados.

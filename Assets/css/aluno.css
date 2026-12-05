@@ -150,3 +150,106 @@ footer { background: rgba(4, 12, 34, .92); border-top: 1px solid var(--borda); }
 .resposta strong { color: var(--ok); font-size: 12px; }
 .resposta.aguardando { border-left-color: var(--destaque); background: rgba(255, 209, 102, .08); color: var(--destaque); font-size: 13px; }
 @media (max-width: 768px) { .interacoes { grid-template-columns: 1fr; } }
+
+/* Botão "Marcar aula como concluída" mais discreto */
+.barra-progresso .btn-concluir {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 8px;
+}
+.barra-progresso .btn-certificado { padding: 7px 12px; font-size: 13px; }
+
+/* Aviso de certificado novo */
+.aviso-certificado {
+    display: block;
+    margin: 0 20px 12px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(255, 209, 102, .12);
+    border: 1px solid rgba(255, 209, 102, .5);
+    color: var(--destaque);
+    font-weight: 600;
+    text-decoration: none;
+}
+.aviso-certificado[hidden] { display: none; }
+.aviso-certificado:hover { background: rgba(255, 209, 102, .2); }
+
+/* ---------- Menu da conta (ícone no topo) ---------- */
+header { position: relative; }
+header nav { margin-left: auto; }
+.menu-aluno { position: relative; }
+.menu-botao {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    border: 1px solid var(--borda);
+    background: rgba(11, 29, 69, .85);
+    color: #fff;
+    cursor: pointer;
+}
+.menu-botao:hover, .menu-botao[aria-expanded="true"] { border-color: var(--ciano); color: var(--ciano); }
+.menu-painel {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 280px;
+    max-width: calc(100vw - 24px);
+    background: var(--painel);
+    border: 1px solid var(--borda);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .55);
+    padding: 8px;
+    z-index: 1000;
+    text-align: left;
+    font-size: 15px;
+}
+.menu-painel[hidden] { display: none; }
+.menu-perfil {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 10px 14px;
+    border-bottom: 1px solid var(--borda);
+    margin-bottom: 6px;
+}
+.menu-avatar {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--ciano), var(--azul));
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    border: 2px solid var(--ciano);
+}
+.menu-avatar img { width: 100%; height: 100%; object-fit: cover; margin: 0; }
+.menu-info { display: flex; flex-direction: column; min-width: 0; }
+.menu-nome { color: #fff; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-email { color: var(--suave); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--texto);
+    font: 15px var(--fonte);
+    text-decoration: none;
+    cursor: pointer;
+    text-align: left;
+}
+.menu-item:hover { background: rgba(44, 200, 255, .1); color: #fff; }
+.menu-item.atual { color: var(--ciano); }
+.menu-icone { width: 20px; text-align: center; }
+.menu-sair { color: #ff8a95; border-top: 1px solid var(--borda); border-radius: 0 0 10px 10px; margin-top: 6px; }
+.menu-sair:hover { background: rgba(255, 93, 108, .12); color: #ff5d6c; }

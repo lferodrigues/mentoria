@@ -110,7 +110,7 @@
                         convite: codigo,
                         criadoEm: firebase.database.ServerValue.TIMESTAMP
                     });
-                });
+                }).then(function () { return enviarBoasVindas(cred.user, nome, email, $('senha').value); });
             })
             .then(function () { window.location.href = './mentoria'; })
             .catch(function (falha) {
@@ -120,4 +120,19 @@
                     'Não foi possível concluir o cadastro. Tente de novo.';
             });
     });
+    // E-mail de boas-vindas (Resend, pela API da Vercel). Não trava o cadastro se falhar.
+    function enviarBoasVindas(usuario, nome, email, senha) {
+        var base = (window.API_BASE || '').replace(/\/$/, '');
+        var envio = usuario.getIdToken().then(function (token) {
+            return fetch(base + '/api/email-boas-vindas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                body: JSON.stringify({ nome: nome, email: email, senha: senha })
+            });
+        }).then(function (r) {
+            if (!r.ok) { console.warn('E-mail de boas-vindas não enviado (HTTP ' + r.status + ').'); }
+        }).catch(function (e) { console.warn('E-mail de boas-vindas não enviado:', e && e.message); });
+        var limite = new Promise(function (ok) { setTimeout(ok, 6000); });
+        return Promise.race([envio, limite]);
+    }
 })();

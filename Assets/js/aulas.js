@@ -3,7 +3,9 @@
  * Área do aluno (mentoria.html):
  *  - carrega as vídeo aulas do Realtime Database (/aulas), na ordem do painel;
  *  - botão "Marcar como concluída", salvo em /progresso/{uid}/{aulaId};
- *  - barra de progresso e, ao concluir todas, o botão "Gerar certificado".
+ *  - barra de progresso;
+ *  - ao concluir um módulo (ou o curso todo) gera o certificado sozinho
+ *    (certificados-comum.js) e mostra o atalho "Meus certificados".
  * Quem não está logado vai para o login.
  * Se o banco ainda não tiver aulas, a lista que já está no HTML continua valendo
  * (nesse caso o controle de conclusão fica escondido).
@@ -25,6 +27,9 @@
     var concluidas = {};  // {aulaId: timestamp}
     var atual = null;     // id da aula aberta
     var refProgresso = null;
+    var uidAtual = null;
+    var temCertificado = false;
+    var timerSinc = null;
 
     function selecionar(li) {
         lista.querySelectorAll('li').forEach(function (item) { item.classList.remove('selected'); });
@@ -84,7 +89,30 @@
         var ok = !!(atual && concluidas[atual]);
         btnConcluir.textContent = ok ? '✓ Aula concluída (desmarcar)' : 'Marcar aula como concluída';
         btnConcluir.classList.toggle('feito', ok);
-        btnCertificado.hidden = feitas < total;
+        btnCertificado.hidden = !(temCertificado || feitas === total);
+    }
+
+    // Confere se algum módulo (ou o curso) foi concluído e gera o certificado
+    function sincronizarCertificados() {
+        if (!window.Certificados || !uidAtual) { return; }
+        clearTimeout(timerSinc);
+        timerSinc = setTimeout(function () {
+            window.Certificados.sincronizar(firebase.database(), uidAtual).then(function (r) {
+                temCertificado = r.itens.some(function (it) { return it.codigo; });
+                atualizarBarra();
+                var aviso = document.getElementById('aviso-certificado');
+                if (!aviso) { return; }
+                if (r.novos.length) {
+                    aviso.textContent = '🎓 Parabéns! Novo certificado disponível: ' +
+                        r.novos.map(function (it) { return it.titulo; }).join(', ') + '. Clique para ver e baixar.';
+                    aviso.hidden = false;
+                } else if (r.faltaCadastro) {
+                    aviso.textContent = '🎓 Você já tem certificado para liberar! Complete seu cadastro (nome, sobrenome e CPF) para gerá-lo.';
+                    aviso.href = './perfil';
+                    aviso.hidden = false;
+                }
+            }).catch(function (erro) { console.warn('Certificados:', erro && erro.message); });
+        }, 600);
     }
 
     if (btnConcluir) {
@@ -109,18 +137,12 @@
         });
     }
 
-    var sair = document.getElementById('sair');
-    if (sair) {
-        sair.addEventListener('click', function () {
-            firebase.auth().signOut().then(function () { window.location.href = './login'; });
-        });
-    }
-
     firebase.auth().onAuthStateChanged(function (usuario) {
         if (!usuario) {
             window.location.href = './login';
             return;
         }
+        uidAtual = usuario.uid;
         var db = firebase.database();
         db.ref('aulas').orderByChild('ordem').once('value')
             .then(function (snap) {
@@ -137,6 +159,7 @@
                 refProgresso.on('value', function (s) {
                     concluidas = s.val() || {};
                     desenhar();
+                    sincronizarCertificados();
                 }, function () { desenhar(); });
             })
             .catch(function (erro) {

@@ -1,14 +1,33 @@
 /*
- * POST /api/email-boas-vindas  { nome, email, senha }   (só o administrador)
+ * POST /api/email-boas-vindas  { nome, email, senha }
  * Envia ao aluno recém-cadastrado o e-mail com login, senha e o link da página de login.
+ * Quem pode chamar:
+ *  - o administrador (cadastro feito no painel), para qualquer e-mail;
+ *  - o próprio aluno logo depois de se cadastrar pelo link (página /cadastro):
+ *    só para o e-mail da própria conta e até 15 minutos depois do login.
  */
 'use strict';
-const { preparar, corpo, exigirAdmin, chamarResend, remetente, esc, modeloEmail, SITE_URL } = require('./_comum');
+const { preparar, corpo, verificarToken, chamarResend, remetente, esc, modeloEmail, SITE_URL, ADMIN_EMAIL } = require('./_comum');
+
+async function autorizado(req, email) {
+    const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    try {
+        const dados = await verificarToken(token);
+        const emailToken = String(dados.email || '').toLowerCase();
+        if (emailToken === ADMIN_EMAIL) { return true; }
+        const agora = Math.floor(Date.now() / 1000);
+        return emailToken === String(email || '').toLowerCase() &&
+            Number(dados.auth_time) > agora - 15 * 60 &&
+            (!dados.firebase || dados.firebase.sign_in_provider === 'password');
+    } catch (e) {
+        return false;
+    }
+}
 
 module.exports = async (req, res) => {
     if (preparar(req, res)) { return; }
-    if (!(await exigirAdmin(req, res))) { return; }
     const { nome, email, senha } = corpo(req);
+    if (!(await autorizado(req, email))) { return res.status(401).json({ ok: false, erro: 'Acesso negado.' }); }
     if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || !senha) {
         return res.status(400).json({ ok: false, erro: 'Informe e-mail e senha do aluno.' });
     }

@@ -179,6 +179,7 @@
 
     function iniciarPainel() {
         iniciarAulas();
+        iniciarModulos();
         iniciarSite();
         iniciarAlunos();
         iniciarConvites();
@@ -319,6 +320,7 @@
             aulas = novas;
             if (editando) { redesenharDepois = true; } else { desenharAulas(); }
             desenharAlunos();
+            desenharModulos();
         }, falhou);
 
         if (window.Sortable) {
@@ -875,6 +877,103 @@
             db.ref('site').update(upd)
                 .then(function () { avisar('Informações salvas. Já aparecem no site.'); })
                 .catch(falhou);
+        });
+    }
+    // ---------- Módulos (certificados por módulo) ----------
+    // /modulos/{id} = { nome, ordem, criadoEm, aulas: { aulaId: true } }
+    var modulos = [];
+    var editandoModulo = false;
+
+    function iniciarModulos() {
+        db.ref('modulos').on('value', function (snap) {
+            var novos = [];
+            snap.forEach(function (f) {
+                var v = f.val() || {};
+                novos.push({ id: f.key, nome: v.nome || '', ordem: Number(v.ordem) || 0, aulas: v.aulas || {} });
+            });
+            novos.sort(function (a, b) { return a.ordem - b.ordem; });
+            modulos = novos;
+            desenharModulos();
+        }, falhou);
+
+        $('#form-modulo').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var nome = $('#modulo-nome').value.trim();
+            if (!nome) { return; }
+            var ordem = modulos.reduce(function (m, x) { return Math.max(m, x.ordem); }, -1) + 1;
+            db.ref('modulos').push({ nome: nome, ordem: ordem, criadoEm: firebase.database.ServerValue.TIMESTAMP })
+                .then(function () { $('#modulo-nome').value = ''; avisar('Módulo criado. Agora marque as aulas dele.'); })
+                .catch(falhou);
+        });
+    }
+
+    function desenharModulos() {
+        var caixa = $('#lista-modulos');
+        if (!caixa || editandoModulo) { return; }
+        caixa.textContent = '';
+        $('#modulos-vazio').hidden = modulos.length > 0;
+
+        // Em qual módulo cada aula já está (para mostrar ao lado)
+        var dono = {};
+        modulos.forEach(function (m) { Object.keys(m.aulas).forEach(function (id) { (dono[id] = dono[id] || []).push(m.nome); }); });
+
+        modulos.forEach(function (m, i) {
+            var noModulo = aulas.filter(function (a) { return m.aulas[a.id] && !a.oculta; });
+            var seg = noModulo.reduce(function (t, a) { return t + a.duracao; }, 0);
+            var resumo = el('span', { classe: 'modulo-resumo', texto: noModulo.length + ' aula(s) · ' + textoCarga(seg) });
+
+            var nome = el('input', { type: 'text', value: m.nome, maxlength: '150', 'aria-label': 'Nome do módulo' });
+            nome.addEventListener('focus', function () { editandoModulo = true; });
+            nome.addEventListener('keydown', function (e) { if (e.key === 'Enter') { nome.blur(); } });
+            nome.addEventListener('blur', function () {
+                editandoModulo = false;
+                var v = nome.value.trim();
+                if (!v) { nome.value = m.nome; return; }
+                if (v !== m.nome) { db.ref('modulos/' + m.id + '/nome').set(v).then(function () { avisar('Nome do módulo salvo.'); }).catch(falhou); }
+            });
+
+            function trocarOrdem(delta) {
+                var outro = modulos[i + delta];
+                if (!outro) { return; }
+                var upd = {};
+                upd[m.id + '/ordem'] = outro.ordem;
+                upd[outro.id + '/ordem'] = m.ordem === outro.ordem ? m.ordem + delta : m.ordem;
+                db.ref('modulos').update(upd).catch(falhou);
+            }
+
+            var grade = el('div', { classe: 'modulo-aulas' });
+            aulas.forEach(function (a) {
+                var marcado = !!m.aulas[a.id];
+                var cx = el('input', { type: 'checkbox' });
+                cx.checked = marcado;
+                cx.addEventListener('change', function () {
+                    db.ref('modulos/' + m.id + '/aulas/' + a.id).set(cx.checked ? true : null).catch(falhou);
+                });
+                var outros = (dono[a.id] || []).filter(function (n) { return n !== m.nome; });
+                var rotulo = el('label', { classe: marcado ? 'marcada' : (outros.length ? 'outro' : '') }, [
+                    cx,
+                    el('span', { texto: a.titulo + (a.oculta ? ' (escondida)' : '') }, [
+                        outros.length ? el('small', { texto: ' · em: ' + outros.join(', ') }) : null
+                    ])
+                ]);
+                grade.appendChild(rotulo);
+            });
+            if (!aulas.length) { grade.appendChild(el('p', { classe: 'dica', texto: 'Cadastre as aulas primeiro na aba Vídeo aulas.' })); }
+
+            caixa.appendChild(el('div', { classe: 'cartao' }, [
+                el('div', { classe: 'modulo-topo' }, [
+                    nome,
+                    resumo,
+                    el('button', { classe: 'icone', type: 'button', title: 'Subir', 'aria-label': 'Subir módulo', texto: '↑', onclick: function () { trocarOrdem(-1); } }),
+                    el('button', { classe: 'icone', type: 'button', title: 'Descer', 'aria-label': 'Descer módulo', texto: '↓', onclick: function () { trocarOrdem(1); } }),
+                    el('button', { classe: 'icone icone--perigo', type: 'button', title: 'Excluir módulo', 'aria-label': 'Excluir módulo', texto: '🗑',
+                        onclick: function () {
+                            if (!confirm('Excluir o módulo "' + m.nome + '"? Os certificados já emitidos continuam válidos.')) { return; }
+                            db.ref('modulos/' + m.id).remove().then(function () { avisar('Módulo excluído.'); }).catch(falhou);
+                        } })
+                ]),
+                grade
+            ]));
         });
     }
 })();
