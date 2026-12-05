@@ -85,6 +85,9 @@ input[type=text], input[type=email], input[type=password], input[type=url], text
 input:focus, textarea:focus { outline: 2px solid var(--ciano); outline-offset: 1px; }
 textarea { resize: vertical; min-height: 90px; }
 
+.opcao { display: flex; gap: 8px; align-items: center; font-weight: 500; color: var(--texto); margin-top: 12px; cursor: pointer; }
+.opcao input { width: 18px; height: 18px; accent-color: var(--ciano); }
+.turnstile { margin: 4px 0 10px; min-height: 65px; }
 .dica { font-size: 13px; color: var(--suave); margin-top: 4px; }
 .erro { color: var(--perigo); font-size: 14px; min-height: 20px; margin-top: 8px; }
 

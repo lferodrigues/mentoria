@@ -1,75 +1,60 @@
-document.getElementById("login-btn").addEventListener("click", () => {
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
+/*
+ * login.js
+ * Login dos alunos e do administrador.
+ * 1) confere o "Não sou robô" (Cloudflare Turnstile) no servidor;
+ * 2) entra com o Firebase Auth;
+ * 3) o administrador vai para o painel, os alunos para as aulas.
+ */
+(function () {
+    'use strict';
 
-    // Criação da tela de loading
-    const loadingScreen = document.createElement("div");
-    loadingScreen.id = "loading-screen";
-    loadingScreen.style.position = "fixed";
-    loadingScreen.style.top = "0";
-    loadingScreen.style.left = "0";
-    loadingScreen.style.width = "100%";
-    loadingScreen.style.height = "100%";
-    loadingScreen.style.backgroundColor = "rgba(30, 30, 30, 0.9)";
-    loadingScreen.style.display = "flex";
-    loadingScreen.style.flexDirection = "column";
-    loadingScreen.style.justifyContent = "center";
-    loadingScreen.style.alignItems = "center";
-    loadingScreen.style.color = "#fff";
-    loadingScreen.style.zIndex = "1000";
+    var form = document.getElementById('form-login');
+    var botao = document.getElementById('login-btn');
+    var erro = document.getElementById('erro-login');
+    var email = document.getElementById('email');
+    var senha = document.getElementById('password');
 
-    const spinner = document.createElement("div");
-    spinner.style.border = "6px solid rgba(255, 255, 255, 0.2)";
-    spinner.style.borderTop = "6px solid #00c0ff";
-    spinner.style.borderRadius = "50%";
-    spinner.style.width = "50px";
-    spinner.style.height = "50px";
-    spinner.style.animation = "spin 1s linear infinite";
+    document.getElementById('ano').textContent = new Date().getFullYear();
+    window.Verificacao.iniciar('#turnstile');
 
-    const message = document.createElement("p");
-    message.textContent = "Carregando...";
-    message.style.marginTop = "15px";
-    message.style.fontFamily = "Arial, sans-serif";
+    document.getElementById('mostrar-senha').addEventListener('click', function () {
+        var mostrar = senha.type === 'password';
+        senha.type = mostrar ? 'text' : 'password';
+        this.textContent = mostrar ? 'Ocultar' : 'Mostrar';
+        this.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
+    });
 
-    loadingScreen.appendChild(spinner);
-    loadingScreen.appendChild(message);
-    document.body.appendChild(loadingScreen);
+    function carregando(sim) {
+        botao.disabled = sim;
+        botao.classList.toggle('carregando', sim);
+    }
 
-    // Adiciona animação de spin ao spinner
-    const styleSheet = document.createElement("style");
-    styleSheet.type = "text/css";
-    styleSheet.textContent = `
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-    `;
-    document.head.appendChild(styleSheet);
+    var MENSAGENS = {
+        'auth/invalid-email': 'E-mail inválido.',
+        'auth/user-disabled': 'Este acesso foi desativado. Fale com o professor.',
+        'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+        'auth/network-request-failed': 'Sem conexão. Verifique sua internet.'
+    };
 
-    // Lógica original de autenticação e carregamento
-    firebase.auth().signInWithEmailAndPassword(email, password)
-        .then((userCredential) => {
-            console.log("Login realizado com sucesso:", userCredential.user);
-
-            // O administrador vai direto para o painel, em qualquer página de login
-            if ((userCredential.user.email || "").toLowerCase() === ADMIN_EMAIL) {
-                window.location.href = "https://professorfeliperodrigues.com.br/admin";
-                return;
-            }
-
-            // Redireciona para a página de mentoria
-            window.location.href = "https://professorfeliperodrigues.com.br/mentoria";
-
-            // Remove a tela de loading após o redirecionamento
-            document.body.removeChild(loadingScreen);
-        })
-        .catch((error) => {
-            console.error("Erro ao fazer login:", error);
-
-            // Exibe uma mensagem de erro com alert
-            alert("Erro ao fazer login: E-mail e/ou senha incorretos. Por favor, tente novamente.");
-
-            // Remove a tela de loading em caso de erro
-            document.body.removeChild(loadingScreen);
-        });
-});
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        erro.textContent = '';
+        var em = email.value.trim();
+        if (!em || !senha.value) { erro.textContent = 'Preencha e-mail e senha.'; return; }
+        carregando(true);
+        window.Verificacao.verificar()
+            .then(function () { return firebase.auth().signInWithEmailAndPassword(em, senha.value); })
+            .then(function (cred) {
+                var ehAdmin = (cred.user.email || '').toLowerCase() === window.ADMIN_EMAIL;
+                window.location.href = ehAdmin ? './admin' : './mentoria';
+            })
+            .catch(function (falha) {
+                carregando(false);
+                if (falha && falha.code) {
+                    erro.textContent = MENSAGENS[falha.code] || 'E-mail e/ou senha incorretos.';
+                } else {
+                    erro.textContent = (falha && falha.message) || 'Não foi possível entrar.';
+                }
+            });
+    });
+})();

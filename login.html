@@ -2,58 +2,77 @@
 <html lang="pt-BR">
 
 <head>
-    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js"></script>
-
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="./Assets/css/estilo-video-aula.css">
-    <title>Mentoria de Informática | Aprenda Word, Excel e Mais!</title>
-    <meta name="description"
-        content="Plataforma da kentoria informáticacom cursos de Word, Excel, PowerPoint I.A e muito mias. Aprenda online com materiais práticos e mentoria personalizada. Inscreva-se já!">
-    <meta name="keywords"
-        content="cursos de informática básica, aprender informática, Word, Excel, PowerPoint, Windows, cursos gratuitos, habilidades digitais, informática online, mentoria personalizada">
+    <title>Entrar | Mentoria de Informática - Felipe Rodrigues</title>
+    <meta name="description" content="Acesse a plataforma da Mentoria Completa de Informática do professor Felipe Rodrigues.">
+    <meta name="theme-color" content="#040c22">
     <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/login.css">
 </head>
 
 <body>
-    <div id="login-screen" class="auth-container">
-        <div>
-            <a href="https://feliperodrigues.net"><img class="pre-nav-image" src="./Assets/img/banner04.png" alt="Logo"></a>
-        </div>
-        <div class="bordered-box">
-            <center>
-                <h1>Login</h1>
-            </center>
-            <br>
-            <input type="email" id="email" class="auth-input" placeholder="Email">
-            <input type="password" id="password" class="auth-input" placeholder="Senha" >
-            <a href="./recuperacao.html" id="forgot-password-link" class="auth-link left-aligned">Esqueci minha senha</a>
-            <div class="auth-buttons">
-                <button id="login-btn" class="auth-button">Login</button>
+    <main class="login">
+        <!-- Lado da marca -->
+        <section class="login__marca" aria-hidden="true">
+            <div class="login__fundo"></div>
+            <div class="login__marca-conteudo">
+                <img class="login__banner" src="./Assets/img/banner04.png" alt="">
+                <h2>Mentoria Completa de <span class="realce">Informática</span></h2>
+                <ul>
+                    <li><span>✓</span> Excel, Word, PowerPoint e Power BI</li>
+                    <li><span>✓</span> Canva, Photoshop e Inteligência Artificial</li>
+                    <li><span>✓</span> Acompanhe seu progresso aula por aula</li>
+                    <li><span>✓</span> Certificado de conclusão</li>
+                </ul>
             </div>
-            <p id="error-message" class="error-message"></p>
-        </div>
-    </div>
-    <!-- Tela de carregamento -->
-<div id="loading-screen" class="loading-container" style="display: none;">
-    <div class="spinner"></div>
-    <p>Carregando...</p>
-</div>
+        </section>
 
-    <!-- Área onde o conteúdo da mentoria será carregado -->
-    <div id="app-content" style="display: none;"></div>
-   
-   
+        <!-- Formulário -->
+        <section class="login__form-lado">
+            <form class="cartao-login" id="form-login" novalidate>
+                <a href="./" class="login__logo-mobile"><img src="./Assets/img/logo.png" alt="Início" width="56" height="56"></a>
+                <h1>Entrar na plataforma</h1>
+                <p class="sub">Use o e-mail e a senha que você recebeu ao se matricular.</p>
+
+                <label for="email">E-mail</label>
+                <input type="email" id="email" autocomplete="username" placeholder="seuemail@exemplo.com" required>
+
+                <label for="password">Senha</label>
+                <div class="senha">
+                    <input type="password" id="password" autocomplete="current-password" placeholder="Sua senha" required>
+                    <button type="button" class="mostrar" id="mostrar-senha" aria-label="Mostrar senha">Mostrar</button>
+                </div>
+
+                <div class="linha-opcoes">
+                    <a href="./recuperacao.html">Esqueci minha senha</a>
+                </div>
+
+                <!-- Cloudflare Turnstile: "Não sou robô" -->
+                <div class="turnstile" id="turnstile" hidden></div>
+
+                <button class="botao" type="submit" id="login-btn">
+                    <span class="texto">Entrar</span>
+                    <span class="girando" aria-hidden="true"></span>
+                </button>
+                <p class="erro" id="erro-login" role="alert"></p>
+
+                <p class="rodape-form">Ainda não é aluno? <a href="./#matricula">Garanta sua vaga</a></p>
+            </form>
+            <p class="direitos">© <span id="ano"></span> Felipe Rodrigues · Ambiente protegido</p>
+        </section>
+    </main>
+
     <script src="./Assets/js/index.js"></script>
-
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
+    <script src="./Assets/js/verificacao.js"></script>
     <script src="./Assets/js/login.js"></script>
-    
-<script src="./Assets/js/funcao-vodeo.js"></script>
-<script src="./Assets/js/sec.js"></script>
+    <script src="./Assets/js/sec.js"></script>
 </body>
 
 </html>

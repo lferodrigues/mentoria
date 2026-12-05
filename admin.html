@@ -30,6 +30,7 @@
                 <label for="senha">Senha</label>
                 <input type="password" id="senha" autocomplete="current-password" required>
             </div>
+            <div class="turnstile" id="turnstile" hidden></div>
             <button class="btn" type="submit">Entrar</button>
             <p class="erro" id="erro-login" role="alert"></p>
             <p class="dica"><a href="#" id="esqueci-senha">Esqueci minha senha</a></p>
@@ -78,6 +79,7 @@
                         </div>
                         <button class="btn" type="submit">Adicionar aula</button>
                     </form>
+                    <label class="opcao"><input type="checkbox" id="avisar-alunos" checked> Avisar todos os alunos por e-mail quando eu adicionar aulas</label>
                     <div class="previa" id="previa-link" hidden></div>
                     <p class="dica">Pode colar o link do jeito que vem do navegador ou do botão "Compartilhar" (youtube.com/watch?v=..., youtu.be/..., Shorts, Drive). O painel converte sozinho.</p>
 
@@ -125,6 +127,7 @@
                         <div><label for="al-nascimento">Data de nascimento</label><input type="date" id="al-nascimento"></div>
                         <div><label for="al-telefone">Telefone</label><input type="text" id="al-telefone" maxlength="20"></div>
                         <div style="align-self:end"><button class="btn" type="submit">Cadastrar aluno</button></div>
+                        <label class="opcao largo"><input type="checkbox" id="enviar-boas-vindas" checked> Enviar e-mail para o aluno com o login, a senha e o link da plataforma</label>
                     </form>
                     <p class="dica" style="margin-top:10px">O aluno entra em /login com esse e-mail e senha. Ele pode trocar a senha em "Esqueci minha senha". Você continua logado no painel.</p>
                 </div>
@@ -149,6 +152,7 @@
     <script src="./Assets/js/firebase-config.js"></script>
     <script>window.SITE_DADOS_SEM_AUTO = true;</script>
     <script src="./Assets/js/site-dados.js"></script>
+    <script src="./Assets/js/verificacao.js"></script>
     <script src="./Assets/js/admin-painel.js"></script>
 </body>
 

@@ -94,9 +94,39 @@
         e.preventDefault();
         var erro = $('#erro-login');
         erro.textContent = '';
-        auth.signInWithEmailAndPassword($('#email').value.trim(), $('#senha').value)
-            .catch(function () { erro.textContent = 'E-mail ou senha incorretos.'; });
+        var email = $('#email').value.trim(), senha = $('#senha').value;
+        window.Verificacao.verificar()
+            .then(function () {
+                return auth.signInWithEmailAndPassword(email, senha)
+                    .catch(function () { throw new Error('E-mail ou senha incorretos.'); });
+            })
+            .catch(function (falha) { erro.textContent = falha.message; });
     });
+    window.Verificacao.iniciar('#turnstile');
+
+    // ---------- API (pasta /api na Vercel): e-mails pelo Resend ----------
+    function chamarApi(rota, dados) {
+        var base = (window.API_BASE || '').replace(/\/$/, '');
+        return auth.currentUser.getIdToken().then(function (token) {
+            return fetch(base + '/api/' + rota, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+                body: JSON.stringify(dados)
+            });
+        }).then(function (r) {
+            return r.json().catch(function () { return {}; }).then(function (j) {
+                if (!r.ok || !j.ok) { throw new Error(j.erro || ('erro ' + r.status)); }
+                return j;
+            });
+        }, function () { throw new Error('sem conexão com a API'); });
+    }
+
+    function avisarAlunos(titulos) {
+        if (!$('#avisar-alunos').checked || !titulos.length) { return; }
+        chamarApi('email-nova-aula', { titulos: titulos })
+            .then(function (j) { avisar('E-mail de aula nova enviado para ' + j.enviados + ' aluno(s).'); })
+            .catch(function (e) { avisar('Aula salva, mas o e-mail para os alunos falhou: ' + e.message, true); });
+    }
 
     $('#esqueci-senha').addEventListener('click', function (e) {
         e.preventDefault();
@@ -440,7 +470,8 @@
 
     $('#form-aula').addEventListener('submit', function (e) {
         e.preventDefault();
-        var titulo = $('#aula-titulo').value.trim();
+        // Se colou um título que já tem "Aula NN" depois da sugestão automática, tira a sugestão
+        var titulo = $('#aula-titulo').value.trim().replace(/^Aula\s+\d+\s*-\s*(?=Aula\s+\d+)/i, '');
         var url = SD.converterVideo(inputLinkNovo.value);
         if (!url) { avisar('Link de vídeo inválido.', true); return; }
         var botao = this.querySelector('button');
@@ -448,6 +479,7 @@
         adicionar([{ titulo: titulo, url: url }])
             .then(function () {
                 avisar('Aula adicionada no fim da lista.');
+                avisarAlunos([titulo]);
                 $('#form-aula').reset();
                 previa.hidden = true;
             })
@@ -469,6 +501,7 @@
         adicionar(itens)
             .then(function () {
                 $('#lote').value = ruins.join('\n');
+                avisarAlunos(itens.map(function (i) { return i.titulo; }));
                 avisar(itens.length + ' aula(s) adicionada(s).' + (ruins.length ? ' ' + ruins.length + ' linha(s) com problema ficaram no campo.' : ''), ruins.length > 0);
             })
             .catch(falhou);
@@ -551,7 +584,9 @@
             var app = obterAppCadastro();
             var nome = $('#al-nome').value.trim(), sobrenome = $('#al-sobrenome').value.trim();
             var email = $('#al-email').value.trim().toLowerCase();
-            app.auth().createUserWithEmailAndPassword(email, $('#al-senha').value)
+            var senha = $('#al-senha').value;
+            var enviarEmail = $('#enviar-boas-vindas').checked;
+            app.auth().createUserWithEmailAndPassword(email, senha)
                 .then(function (cred) {
                     return cred.user.updateProfile({ displayName: nome + ' ' + sobrenome }).then(function () {
                         // Grava os dados com a conta do próprio aluno (as regras permitem)
@@ -567,8 +602,13 @@
                     });
                 })
                 .then(function () {
-                    avisar('Aluno ' + nome + ' cadastrado.');
                     form.reset();
+                    $('#enviar-boas-vindas').checked = enviarEmail;
+                    if (!enviarEmail) { avisar('Aluno ' + nome + ' cadastrado.'); return; }
+                    avisar('Aluno ' + nome + ' cadastrado. Enviando e-mail...');
+                    return chamarApi('email-boas-vindas', { nome: nome, email: email, senha: senha })
+                        .then(function () { avisar('Aluno ' + nome + ' cadastrado e e-mail de acesso enviado.'); })
+                        .catch(function (e) { avisar('Aluno cadastrado, mas o e-mail não foi enviado: ' + e.message, true); });
                 })
                 .catch(function (erro) {
                     var msgs = {

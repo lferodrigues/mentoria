@@ -15,3 +15,11 @@ firebase.initializeApp(firebaseConfig);
 // Único e-mail com acesso ao painel do administrador (/admin).
 // Se trocar aqui, troque também no database.rules.json.
 var ADMIN_EMAIL = "contato@feliperodrigues.net";
+
+// Chave do site do Cloudflare Turnstile ("Não sou robô"). É pública: pode ficar aqui.
+// Vazia = login sem a verificação (útil enquanto não estiver configurado).
+var TURNSTILE_SITE_KEY = "";
+
+// Endereço da API (pasta /api, publicada na Vercel). Vazio = mesmo site.
+// Se o domínio estiver no GitHub Pages, coloque aqui o endereço da Vercel, ex.: "https://mentoria.vercel.app".
+var API_BASE = "";

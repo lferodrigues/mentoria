@@ -104,6 +104,13 @@
         });
     }
 
+    var sair = document.getElementById('sair');
+    if (sair) {
+        sair.addEventListener('click', function () {
+            firebase.auth().signOut().then(function () { window.location.href = './login'; });
+        });
+    }
+
     firebase.auth().onAuthStateChanged(function (usuario) {
         if (!usuario) {
             window.location.href = './login';

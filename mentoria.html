@@ -10,6 +10,7 @@
     <link rel="shortcut icon" href="Assets/img/logo.ico" type="image/x-icon" />
     <title>Felipe Rodrigues | Video Aula</title>
     <link rel="stylesheet" href="./Assets/css/estilo-video-aula.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
     <script src="./Assets/js/funcao-video.js"></script>
     <style>
 .logout-btn {
@@ -107,6 +108,8 @@
 }
  
     </style>
+    <!-- Cores da área do aluno (mesma paleta do painel) -->
+    <link rel="stylesheet" href="./Assets/css/aluno.css">
 </head>
 <body>
     <!-- Cabeçalho -->
@@ -117,7 +120,7 @@
         <h4> Mentoria de Informática </h4>
         <nav>
             <!-- Botão de logout -->
-            <button class="logout-btn" onclick="window.location.href='https://feliperodrigues.net.br/login'">
+            <button class="logout-btn" id="sair" type="button">
                 <i class="fa fa-sign-out"></i> Sair
             </button>
         </nav>
