@@ -6,9 +6,8 @@ O painel salva tudo no **Firebase Realtime Database** do projeto `cursos-online-
 
 | Nó no banco | O que guarda | Quem lê | Quem escreve |
 |---|---|---|---|
-| `/aulas` | Vídeo aulas (título, link, ordem, oculta) | Alunos logados | Só administradores |
-| `/site` | Textos e links das páginas públicas | Qualquer visitante | Só administradores |
-| `/admins/{uid}` | Lista de administradores (`true`) | O próprio usuário | Ninguém pelo site (só pelo console) |
+| `/aulas` | Vídeo aulas (título, link, ordem, oculta) | Alunos logados | Só o administrador |
+| `/site` | Textos e links das páginas públicas | Qualquer visitante | Só o administrador |
 
 ## Configuração (uma vez só)
 
@@ -18,8 +17,9 @@ O painel salva tudo no **Firebase Realtime Database** do projeto `cursos-online-
    `administrador/Assets/js/firebase-config.js` e a constante `DATABASE_URL` em `Assets/js/site-dados.js`.
 2. **Regras**: aba *Regras* do Realtime Database > cole o conteúdo de `database.rules.json` > *Publicar*.
 3. **Login por e-mail**: Authentication > Sign-in method > *E-mail/senha* precisa estar ativado (já está, pois os alunos usam).
-4. **Liberar o administrador**: entre em `/admin` com seu e-mail. O painel mostra o seu código (UID).
-   No console, aba *Dados*, crie `admins` > `SEU_UID` com o valor `true` (booleano). Recarregue o painel.
+4. **Administrador**: só o e-mail `contato@feliperodrigues.net` entra no painel. Ao fazer login com ele em
+   qualquer página de login do site (`/login`, `/programas`, `/admin`), ele é levado direto para o painel.
+   Para trocar o e-mail, mude `ADMIN_EMAIL` nos dois `firebase-config.js` e o e-mail no `database.rules.json`.
 5. **Primeiro uso**: na aba *Vídeo aulas*, clique em *Importar aulas atuais da página* para trazer as aulas que já estavam no `mentoria.html`.
 
 Enquanto o banco estiver vazio, o site continua mostrando o conteúdo que já está escrito no HTML.

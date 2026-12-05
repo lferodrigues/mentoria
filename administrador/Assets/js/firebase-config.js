@@ -11,3 +11,7 @@ const firebaseConfig = {
   };
 
 firebase.initializeApp(firebaseConfig);
+
+// Único e-mail com acesso ao painel do administrador (/admin).
+// Se trocar aqui, troque também no database.rules.json.
+var ADMIN_EMAIL = "contato@feliperodrigues.net";

@@ -5,7 +5,7 @@
  * Firebase Realtime Database.
  *
  * Estrutura no banco:
- *   /admins/{uid} = true                         -> quem pode editar
+ *   (só o e-mail ADMIN_EMAIL, definido em firebase-config.js, pode editar)
  *   /aulas/{id}   = { titulo, url, ordem, oculta }
  *   /site/{secao}/{campo} = "texto"              -> lido pelas páginas públicas
  */
@@ -76,7 +76,7 @@
     function falhou(erro) {
         console.error(erro);
         var msg = erro && erro.code === 'PERMISSION_DENIED'
-            ? 'Sem permissão para salvar. Confira as regras do banco e o nó /admins.'
+            ? 'Sem permissão para salvar. Confira se as regras do banco foram publicadas.'
             : 'Erro: ' + (erro && erro.message ? erro.message : erro);
         avisar(msg, true);
     }
@@ -109,28 +109,25 @@
         b.addEventListener('click', function () { auth.signOut(); });
     });
 
-    $('#copiar-uid').addEventListener('click', function () {
-        navigator.clipboard.writeText($('#uid-sem-permissao').textContent).then(function () { avisar('Código copiado.'); });
-    });
+    $('#voltar-login').addEventListener('click', function () { mostrarTela('tela-login'); });
 
     var painelIniciado = false;
     auth.onAuthStateChanged(function (usuario) {
-        if (!usuario) { mostrarTela('tela-login'); return; }
-        mostrarTela('tela-carregando');
-        db.ref('admins/' + usuario.uid).once('value')
-            .then(function (snap) { return snap.val() === true; })
-            .catch(function () { return false; })
-            .then(function (ehAdmin) {
-                if (!ehAdmin) {
-                    $('#email-sem-permissao').textContent = usuario.email;
-                    $('#uid-sem-permissao').textContent = usuario.uid;
-                    mostrarTela('tela-sem-permissao');
-                    return;
-                }
-                $('#email-usuario').textContent = usuario.email;
-                mostrarTela('tela-painel');
-                if (!painelIniciado) { painelIniciado = true; iniciarPainel(); }
-            });
+        if (!usuario) {
+            if (document.getElementById('tela-sem-permissao').hidden) { mostrarTela('tela-login'); }
+            return;
+        }
+        var ehAdmin = (usuario.email || '').toLowerCase() === ADMIN_EMAIL;
+        if (!ehAdmin) {
+            // Qualquer outra conta é desconectada na hora
+            $('#email-sem-permissao').textContent = usuario.email || '';
+            mostrarTela('tela-sem-permissao');
+            auth.signOut();
+            return;
+        }
+        $('#email-usuario').textContent = usuario.email;
+        mostrarTela('tela-painel');
+        if (!painelIniciado) { painelIniciado = true; iniciarPainel(); }
     });
 
     // ---------- Abas ----------

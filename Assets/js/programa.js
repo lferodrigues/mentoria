@@ -51,6 +51,12 @@ document.getElementById("login-btn").addEventListener("click", () => {
         .then((userCredential) => {
             console.log("Login realizado com sucesso:", userCredential.user);
 
+            // O administrador vai direto para o painel, em qualquer página de login
+            if ((userCredential.user.email || "").toLowerCase() === ADMIN_EMAIL) {
+                window.location.href = "https://professorfeliperodrigues.com.br/admin";
+                return;
+            }
+
             // Redireciona para a página de mentoria
             window.location.href = "https://drive.google.com/drive/folders/0BzemsKQCb94NYTZPdEREc0FuQUU?resourcekey=0-5Bb-e-A4PUo5ifO0Cdjsyw&usp=sharing";
 

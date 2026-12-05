@@ -39,12 +39,9 @@
     <!-- ============ SEM PERMISSÃO ============ -->
     <div id="tela-sem-permissao" class="tela-central" hidden>
         <div class="cartao">
-            <h1>Conta sem permissão de administrador</h1>
-            <p>Você entrou como <strong id="email-sem-permissao"></strong>, mas essa conta ainda não está liberada como administradora.</p>
-            <p class="dica" style="margin-top:10px">Para liberar, abra o Firebase Console &gt; Realtime Database, crie o nó <code>admins</code> e, dentro dele, uma chave com o código abaixo e o valor <code>true</code>:</p>
-            <div class="uid" id="uid-sem-permissao"></div>
-            <button class="btn btn--sec" type="button" id="copiar-uid">Copiar código</button>
-            <button class="btn" type="button" data-sair>Sair</button>
+            <h1>Acesso negado</h1>
+            <p>A conta <strong id="email-sem-permissao"></strong> não tem acesso ao painel do administrador.</p>
+            <button class="btn" type="button" id="voltar-login" style="margin-top:14px">Voltar ao login</button>
         </div>
     </div>
 
