@@ -17,13 +17,17 @@ html.vd-aberto { overflow: hidden; }
 .acao--vandinho img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; margin-left: -6px; border: 1px solid var(--acento); }
 .vd-foto { display: block; width: 100%; max-width: 280px; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin: 0 auto; border-radius: 16px; border: 1px solid var(--borda); box-shadow: var(--sombra); }
 .vd-topo div { flex: 1; min-width: 0; }
-.vd-topo h2 { font-size: 16px; color: var(--forte); line-height: 1.2; }
+.vd-curto { display: none; }
+.vd-topo h2 { white-space: nowrap; font-size: 16px; color: var(--forte); line-height: 1.2; }
 .vd-topo p { font-size: 12px; color: var(--suave); }
 .vd-limpar { background: none; border: 1px solid var(--borda); color: var(--suave); border-radius: 8px; padding: 5px 9px; font: 600 12px var(--fonte); cursor: pointer; }
 .vd-limpar:hover { color: var(--forte); border-color: var(--acento); }
 .vd-som { background: none; border: 1px solid var(--borda); color: var(--suave); border-radius: 8px; width: 32px; height: 30px; font-size: 15px; cursor: pointer; flex: none; }
 .vd-som:hover { border-color: var(--acento); }
 .vd-som[aria-pressed="false"] { opacity: .6; }
+.vd-pdf { background: none; border: 1px solid var(--borda); color: var(--suave); border-radius: 8px; height: 30px; padding: 0 8px; font: 700 11.5px var(--fonte); letter-spacing: .03em; cursor: pointer; flex: none; }
+.vd-pdf:hover:not(:disabled) { border-color: var(--acento); color: var(--forte); }
+.vd-pdf:disabled { opacity: .4; cursor: default; }
 .vd-x { background: none; border: 0; color: var(--suave); font-size: 26px; line-height: 1; width: 34px; height: 34px; border-radius: 8px; cursor: pointer; }
 .vd-x:hover { color: var(--forte); background: var(--painel-2); }
 
@@ -83,5 +87,10 @@ html.vd-aberto { overflow: hidden; }
 
 @media (max-width: 520px) {
     .vd { border-left: 0; }
+    .vd-topo { gap: 6px; padding-left: 12px; }
+    .vd-topo p { display: none; }
+    .vd-longo { display: none; }
+    .vd-curto { display: inline; }
+    .vd-avatar { width: 38px; height: 38px; }
     .vd-limpar { padding: 5px 7px; }
 }

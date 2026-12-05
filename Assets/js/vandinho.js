@@ -88,12 +88,13 @@
             '    <img class="vd-avatar" src="./Assets/img/vandinho/avatar.webp" alt="" width="44" height="44">' +
             '    <div><h2 id="vd-titulo">Vandinho I.A</h2><p>Tira suas dúvidas de informática</p></div>' +
             '    <button type="button" class="vd-som" aria-pressed="true" title="Ler as respostas em voz alta">🔊</button>' +
-            '    <button type="button" class="vd-limpar" title="Nova conversa">Nova conversa</button>' +
+            '    <button type="button" class="vd-pdf" title="Baixar a conversa em PDF" aria-label="Baixar a conversa em PDF">PDF</button>' +
+            '    <button type="button" class="vd-limpar" title="Nova conversa"><span class="vd-longo">Nova conversa</span><span class="vd-curto">Nova</span></button>' +
             '    <button type="button" class="vd-x" data-vandinho-fechar aria-label="Fechar">×</button>' +
             '  </header>' +
             '  <div class="vd-msgs" aria-live="polite"></div>' +
             '  <form class="vd-form">' +
-            '    <textarea rows="1" maxlength="2000" placeholder="Digite ou toque no microfone para falar..." aria-label="Sua dúvida"></textarea>' +
+            '    <textarea rows="1" maxlength="2000" placeholder="Digite ou fale sua dúvida..." aria-label="Sua dúvida"></textarea>' +
             '    <button type="button" class="vd-mic" aria-label="Falar com o Vandinho" title="Falar com o Vandinho" hidden>🎤</button>' +
             '    <button type="submit" class="vd-enviar" aria-label="Enviar">➤</button>' +
             '  </form>' +
@@ -108,6 +109,8 @@
         el.enviar = el.form.querySelector('.vd-enviar');
         el.mic = el.form.querySelector('.vd-mic');
         el.som = el.painel.querySelector('.vd-som');
+        el.pdf = el.painel.querySelector('.vd-pdf');
+        el.pdf.addEventListener('click', baixarPdf);
         el.mic.hidden = !podeGravar();
         el.mic.addEventListener('click', alternarGravacao);
         el.som.addEventListener('click', function () {
@@ -224,6 +227,7 @@
             html += '<div class="vd-msg vd-msg--bot">' + AVATAR + '<div class="vd-balao vd-pensando"><span></span><span></span><span></span> Pensando...</div></div>';
         }
         el.msgs.innerHTML = html;
+        if (el.pdf) { el.pdf.disabled = !conversa.some(function (m) { return !m.erro && m.papel === 'vandinho'; }); }
         el.msgs.scrollTop = conversa.length || enviando || transcrevendo ? el.msgs.scrollHeight : 0;
     }
 
@@ -292,7 +296,7 @@
         el.mic.textContent = ligado ? '⏹' : '🎤';
         el.mic.setAttribute('aria-label', ligado ? 'Parar e enviar o áudio' : 'Falar com o Vandinho');
         el.mic.title = el.mic.getAttribute('aria-label');
-        el.campo.placeholder = ligado ? 'Ouvindo... toque no ⏹ para enviar' : 'Digite ou toque no microfone para falar...';
+        el.campo.placeholder = ligado ? 'Ouvindo... toque no ⏹ para enviar' : 'Digite ou fale sua dúvida...';
         el.campo.disabled = ligado;
     }
     function cancelarGravacao() {
@@ -470,6 +474,118 @@
         el.som.textContent = vozAuto ? '🔊' : '🔇';
         el.som.setAttribute('aria-pressed', vozAuto ? 'true' : 'false');
         el.som.title = vozAuto ? 'Respostas em voz alta: ligado (toque para desligar)' : 'Respostas em voz alta: desligado (toque para ligar)';
+    }
+
+    // ===================== Baixar a conversa em PDF =====================
+    var jspdfCarregando = null;
+    function carregarJsPdf() {
+        if (window.jspdf) { return Promise.resolve(window.jspdf); }
+        if (!jspdfCarregando) {
+            jspdfCarregando = new Promise(function (ok, falha) {
+                var s = document.createElement('script');
+                s.src = './Assets/js/vendor/jspdf.umd.min.js';
+                s.onload = function () { ok(window.jspdf); };
+                s.onerror = function () { jspdfCarregando = null; falha(new Error('Não consegui gerar o PDF. Tente de novo.')); };
+                document.head.appendChild(s);
+            });
+        }
+        return jspdfCarregando;
+    }
+    function imagemJpeg(src, lado) {
+        return new Promise(function (ok) {
+            var img = new Image();
+            img.onload = function () {
+                try {
+                    var c = document.createElement('canvas');
+                    c.width = lado; c.height = lado;
+                    var ctx = c.getContext('2d');
+                    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, lado, lado);
+                    ctx.beginPath(); ctx.arc(lado / 2, lado / 2, lado / 2, 0, Math.PI * 2); ctx.clip();
+                    ctx.drawImage(img, 0, 0, lado, lado);
+                    ok(c.toDataURL('image/jpeg', 0.9));
+                } catch (e) { ok(null); }
+            };
+            img.onerror = function () { ok(null); };
+            img.src = src;
+        });
+    }
+    // Texto simples para o PDF (sem marcações de negrito, código e números de fonte)
+    function textoPdf(texto) {
+        return String(texto || '')
+            .replace(/```([\s\S]*?)```/g, '$1')
+            .replace(/`([^`]+)`/g, '"$1"')
+            .replace(/\*\*([^*]+)\*\*/g, '$1')
+            .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1$2')
+            .replace(/^#{1,4}\s+/gm, '')
+            .replace(/^\s*[-*•]\s+/gm, '• ')
+            .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
+            .trim();
+    }
+    function baixarPdf() {
+        var mensagens = conversa.filter(function (m) { return !m.erro; });
+        if (!mensagens.length) { return; }
+        el.pdf.disabled = true;
+        el.pdf.textContent = '...';
+        Promise.all([carregarJsPdf(), imagemJpeg('./Assets/img/vandinho/avatar.webp', 160)]).then(function (r) {
+            var doc = new r[0].jsPDF({ unit: 'mm', format: 'a4' });
+            var avatar = r[1];
+            var M = 18, L = 210 - M * 2, y = M;
+            var agora = new Date();
+            var usuario = window.firebase && firebase.auth && firebase.auth().currentUser;
+            var nome = usuario && (usuario.displayName || usuario.email) || '';
+            function novaPagina() { doc.addPage(); y = M; }
+            function garantir(h) { if (y + h > 297 - M) { novaPagina(); } }
+            // Cabeçalho
+            if (avatar) { doc.addImage(avatar, 'JPEG', M, y, 16, 16); }
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(16); doc.setTextColor(20, 24, 32);
+            doc.text('Conversa com o Vandinho I.A', M + (avatar ? 20 : 0), y + 7);
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(104, 112, 131);
+            doc.text('Mentoria Completa de Informática · Prof. Felipe Rodrigues', M + (avatar ? 20 : 0), y + 12.5);
+            y += 20;
+            doc.text((nome ? 'Aluno: ' + nome + '  ·  ' : '') + agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), M, y);
+            y += 4;
+            doc.setDrawColor(217, 154, 18); doc.setLineWidth(0.6); doc.line(M, y, M + L, y);
+            y += 8;
+            mensagens.forEach(function (m) {
+                var aluno = m.papel === 'aluno';
+                garantir(14);
+                doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5);
+                if (aluno) { doc.setTextColor(168, 116, 10); } else { doc.setTextColor(20, 24, 32); }
+                doc.text(aluno ? 'Você perguntou:' : 'Vandinho respondeu:', M, y);
+                y += 5.5;
+                doc.setFont('helvetica', 'normal'); doc.setFontSize(10.5); doc.setTextColor(43, 50, 64);
+                textoPdf(m.texto).split('\n').forEach(function (par) {
+                    var linhas = par.trim() ? doc.splitTextToSize(par, L) : [''];
+                    linhas.forEach(function (linha) { garantir(5.2); doc.text(linha, M, y); y += 5.2; });
+                });
+                if (!aluno && m.fontes && m.fontes.length) {
+                    y += 1.5;
+                    doc.setFontSize(9); doc.setTextColor(104, 112, 131);
+                    garantir(5); doc.text('Fontes:', M, y); y += 4.6;
+                    m.fontes.forEach(function (f, i) {
+                        doc.splitTextToSize((i + 1) + '. ' + f.titulo + ' - ' + f.url, L).forEach(function (linha) {
+                            garantir(4.6); doc.text(linha, M + 2, y); y += 4.6;
+                        });
+                    });
+                }
+                y += 5;
+            });
+            var paginas = doc.getNumberOfPages();
+            for (var p = 1; p <= paginas; p++) {
+                doc.setPage(p);
+                doc.setFontSize(8.5); doc.setTextColor(150, 156, 170);
+                doc.text('professorfeliperodrigues.com.br · O Vandinho pode errar: confira as informações importantes.', M, 297 - 9);
+                doc.text(p + '/' + paginas, 210 - M, 297 - 9, { align: 'right' });
+            }
+            var data = agora.toISOString().slice(0, 10);
+            doc.save('conversa-vandinho-' + data + '.pdf');
+        }).catch(function (e) {
+            conversa.push({ papel: 'vandinho', erro: true, texto: (e && e.message) || 'Não consegui gerar o PDF. Tente de novo.' });
+            desenhar();
+        }).then(function () {
+            el.pdf.textContent = 'PDF';
+            el.pdf.disabled = !conversa.some(function (m) { return !m.erro && m.papel === 'vandinho'; });
+        });
     }
 
     function iniciar() {

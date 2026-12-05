@@ -1203,3 +1203,126 @@ a {
         width: 100%;
     }
 }
+
+/* ---------- Vandinho AI (inteligência artificial da plataforma) ---------- */
+.vandinho-ia {
+    overflow: hidden;
+    background:
+        radial-gradient(55% 60% at 85% 40%, rgba(44, 200, 255, 0.12), transparent 70%),
+        var(--fundo);
+}
+
+.vandinho-ia__grade {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+}
+
+.vandinho-ia__selo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.35rem 1.2rem 0.35rem 0.35rem;
+    border: 1px solid var(--painel-borda);
+    border-radius: 999px;
+    background: rgba(11, 29, 69, 0.7);
+    color: var(--ciano);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.vandinho-ia__selo img {
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--ciano);
+    box-shadow: 0 0 16px var(--brilho);
+}
+
+.vandinho-ia__texto h2 {
+    margin: 1.1rem 0 1rem;
+    font-size: clamp(1.5rem, 3.4vw, 2.2rem);
+    line-height: 1.2;
+}
+
+.vandinho-ia__texto > p {
+    margin-bottom: 1.5rem;
+    font-size: 1.05rem;
+}
+
+.vandinho-ia__texto .cartoes-check {
+    margin-bottom: 1.8rem;
+}
+
+.vandinho-ia__telas {
+    position: relative;
+    margin: 0;
+    padding-bottom: 2.5rem;
+}
+
+.tela-pc {
+    border: 1px solid var(--painel-borda);
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0d1017;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(44, 200, 255, 0.12);
+}
+
+.tela-pc__barra {
+    display: flex;
+    gap: 6px;
+    padding: 9px 12px;
+    background: #161a22;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.tela-pc__barra span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #3a404d;
+}
+
+.tela-pc img,
+.tela-cel img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.tela-cel {
+    position: absolute;
+    right: -0.5rem;
+    bottom: 0;
+    width: 30%;
+    max-width: 190px;
+    padding: 6px;
+    border-radius: 26px;
+    background: #0d1017;
+    border: 1px solid var(--painel-borda);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+.tela-cel img {
+    border-radius: 20px;
+}
+
+.vandinho-ia__telas figcaption {
+    margin-top: 0.9rem;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    max-width: 65%;
+}
+
+@media (min-width: 960px) {
+    .vandinho-ia__grade {
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 3.5rem;
+    }
+    .tela-cel {
+        right: -1.5rem;
+    }
+}
