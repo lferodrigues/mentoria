@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Editar cadastro | Mentoria de Informática - Felipe Rodrigues</title>
+    <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/aluno.css">
+    <link rel="stylesheet" href="./Assets/css/conta.css">
+</head>
+
+<body>
+    <header class="topo">
+        <a href="./mentoria"><img class="logo" src="./Assets/img/banner04.png" alt="Felipe Rodrigues - voltar às aulas"></a>
+        <h4>Mentoria de Informática</h4>
+        <nav><div data-menu-aluno></div></nav>
+    </header>
+
+    <main class="conta">
+        <h1>Editar cadastro</h1>
+        <p class="sub">Estes dados aparecem nos seus certificados. Confira o nome com atenção.</p>
+
+        <form class="cartao" id="form-perfil">
+            <h2>Seus dados</h2>
+            <div class="foto-perfil">
+                <div class="foto-grande" id="foto-previa">?</div>
+                <div>
+                    <div class="acoes-linha" style="margin-top:0">
+                        <label class="botao botao--sec" for="foto-arquivo" style="cursor:pointer">📷 Trocar foto</label>
+                        <input type="file" id="foto-arquivo" accept="image/*" hidden>
+                        <button class="botao botao--sec" type="button" id="foto-remover" hidden>Remover foto</button>
+                    </div>
+                    <p class="dica" style="margin-top:8px">JPG ou PNG. A foto é recortada em quadrado e reduzida automaticamente.</p>
+                </div>
+            </div>
+            <div class="campos">
+                <label>Nome <input type="text" id="p-nome" required maxlength="100" autocomplete="given-name"></label>
+                <label>Sobrenome <input type="text" id="p-sobrenome" required maxlength="100" autocomplete="family-name"></label>
+                <label>CPF <input type="text" id="p-cpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00"></label>
+                <label>Data de nascimento <input type="date" id="p-nascimento"></label>
+                <label>Telefone / WhatsApp <input type="text" id="p-telefone" maxlength="20" inputmode="tel" autocomplete="tel"></label>
+                <label>E-mail de acesso <input type="email" id="p-email" readonly></label>
+            </div>
+            <p class="erro" id="erro-perfil" style="margin-top:12px"></p>
+            <div class="acoes-linha" style="margin-top:4px">
+                <button class="botao" type="submit" id="salvar-perfil" disabled>Salvar alterações</button>
+                <a class="botao botao--sec" href="./mentoria">Voltar às aulas</a>
+                <span class="sucesso" id="ok-perfil"></span>
+            </div>
+        </form>
+
+        <div class="cartao">
+            <h2>Senha</h2>
+            <p class="dica">Enviamos um link para o seu e-mail para você criar uma senha nova.</p>
+            <div class="acoes-linha">
+                <button class="botao botao--sec" type="button" id="trocar-senha">Enviar link para trocar a senha</button>
+                <span class="sucesso" id="ok-senha"></span>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+    <script src="./Assets/js/firebase-config.js"></script>
+    <script src="./Assets/js/certificados-comum.js"></script>
+    <script src="./Assets/js/menu-aluno.js"></script>
+    <script src="./Assets/js/perfil.js"></script>
+</body>
+
+</html>

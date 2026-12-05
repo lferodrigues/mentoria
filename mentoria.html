@@ -119,10 +119,8 @@
         </a>
         <h4> Mentoria de Informática </h4>
         <nav>
-            <!-- Botão de logout -->
-            <button class="logout-btn" id="sair" type="button">
-                <i class="fa fa-sign-out"></i> Sair
-            </button>
+            <!-- Menu da conta: foto, nome, e-mail, editar cadastro, certificados e sair -->
+            <div data-menu-aluno></div>
         </nav>
     </header>
 
@@ -192,8 +190,10 @@
             <span id="texto-progresso"></span>
             <div class="progresso-trilho"><div class="progresso-preenchimento" id="progresso-preenchimento"></div></div>
         </div>
-        <a class="btn-certificado" id="btn-certificado" href="./certificado.html" hidden>🎓 Gerar certificado</a>
+        <a class="btn-certificado" id="btn-certificado" href="./certificados" hidden>🎓 Meus certificados</a>
     </div>
+    <!-- Aviso de certificado novo -->
+    <a class="aviso-certificado" id="aviso-certificado" href="./certificados" hidden></a>
 
     <!-- Comentários e perguntas da aula aberta -->
     <section class="interacoes" id="interacoes" hidden>
@@ -260,6 +260,8 @@
 <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
 <script src="./Assets/js/firebase-config.js"></script>
 <script src="./Assets/js/site-dados.js"></script>
+<script src="./Assets/js/certificados-comum.js"></script>
+<script src="./Assets/js/menu-aluno.js"></script>
 <script src="./Assets/js/aulas.js"></script>
 <script src="./Assets/js/interacoes.js"></script>
 <script src="./Assets/js/mentoria.js"></script>

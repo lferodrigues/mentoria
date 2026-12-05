@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Meus certificados | Mentoria de Informática - Felipe Rodrigues</title>
+    <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/aluno.css">
+    <link rel="stylesheet" href="./Assets/css/conta.css">
+</head>
+
+<body>
+    <header class="topo">
+        <a href="./mentoria"><img class="logo" src="./Assets/img/banner04.png" alt="Felipe Rodrigues - voltar às aulas"></a>
+        <h4>Mentoria de Informática</h4>
+        <nav><div data-menu-aluno></div></nav>
+    </header>
+
+    <main class="conta">
+        <h1>Meus certificados</h1>
+        <p class="sub">Cada módulo concluído gera um certificado. Ao concluir todas as aulas, você recebe o certificado da mentoria completa.</p>
+        <p class="aviso" id="aviso-cadastro" hidden>Você já concluiu aulas que liberam certificado, mas falta completar seu cadastro (nome, sobrenome e CPF). <a href="./perfil">Completar cadastro</a></p>
+        <p class="vazio" id="carregando">Carregando seus certificados...</p>
+        <div class="lista-cert" id="lista-cert"></div>
+        <p class="dica">O botão "Ver e baixar" abre o certificado pronto para salvar em PDF. Cada certificado tem um QR code e um código para qualquer pessoa conferir em <strong>Validar</strong>.</p>
+    </main>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+    <script src="./Assets/js/firebase-config.js"></script>
+    <script src="./Assets/js/certificados-comum.js"></script>
+    <script src="./Assets/js/menu-aluno.js"></script>
+    <script src="./Assets/js/certificados.js"></script>
+</body>
+
+</html>

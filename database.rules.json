@@ -39,6 +39,30 @@
         }
       }
     },
+    "modulos": {
+      ".read": "auth != null",
+      ".write": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$moduloId": {
+        ".validate": "newData.hasChildren(['nome', 'ordem'])",
+        "nome": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 150"
+        },
+        "ordem": {
+          ".validate": "newData.isNumber()"
+        },
+        "criadoEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "aulas": {
+          "$aulaId": {
+            ".validate": "newData.val() === true && root.child('aulas').child($aulaId).exists()"
+          }
+        },
+        "$outro": {
+          ".validate": false
+        }
+      }
+    },
     "alunos": {
       ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
       "$uid": {
@@ -70,6 +94,9 @@
         },
         "convite": {
           ".validate": "newData.isString() && root.child('convites').child(newData.val()).child('ativo').val() === true && (!root.child('convites').child(newData.val()).child('expiraEm').exists() || root.child('convites').child(newData.val()).child('expiraEm').val() > now)"
+        },
+        "foto": {
+          ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 150000"
         },
         "$outro": {
           ".validate": false
@@ -171,6 +198,67 @@
           "$outro": {
             ".validate": false
           }
+        }
+      }
+    },
+    "certificados": {
+      "$codigo": {
+        ".read": true,
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.child('uid').val() === auth.uid && (!newData.exists() || newData.child('uid').val() === auth.uid)) || auth.token.email.toLowerCase() === 'contato@feliperodrigues.net')",
+        ".validate": "$codigo.matches(/^[A-Z0-9]{12}$/) && newData.hasChildren(['uid', 'tipo', 'titulo', 'nome', 'segundos', 'conclusao', 'emitidoEm', 'aulas'])",
+        "uid": {
+          ".validate": "newData.isString() && (!data.exists() || newData.val() === data.val())"
+        },
+        "tipo": {
+          ".validate": "newData.val() === 'curso' || newData.val() === 'modulo'"
+        },
+        "moduloId": {
+          ".validate": "newData.isString() && newData.parent().child('tipo').val() === 'modulo'"
+        },
+        "titulo": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 150"
+        },
+        "nome": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+        "cpf": {
+          ".validate": "newData.isString() && newData.val().length <= 20"
+        },
+        "segundos": {
+          ".validate": "newData.isNumber() && newData.val() >= 0"
+        },
+        "conclusao": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+        "emitidoEm": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "aulas": {
+          "$aulaId": {
+            ".validate": "newData.hasChildren(['titulo', 'ordem']) && root.child('progresso').child(newData.parent().parent().child('uid').val()).child($aulaId).exists()",
+            "titulo": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "ordem": {
+              ".validate": "newData.isNumber()"
+            },
+            "$outro": {
+              ".validate": false
+            }
+          }
+        },
+        "$outro": {
+          ".validate": false
+        }
+      }
+    },
+    "certificadosAluno": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$chave": {
+          ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || auth.token.email.toLowerCase() === 'contato@feliperodrigues.net')",
+          ".validate": "newData.isString() && root.child('certificados').child(newData.val()).child('uid').val() === $uid && ($chave === 'curso' || root.child('modulos').child($chave).exists())"
         }
       }
     }

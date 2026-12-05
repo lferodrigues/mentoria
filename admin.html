@@ -58,6 +58,7 @@
             </div>
             <nav class="abas" role="tablist">
                 <button class="aba" role="tab" aria-selected="true" data-aba="aulas">Vídeo aulas</button>
+                <button class="aba" role="tab" aria-selected="false" data-aba="modulos">Módulos</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="site">Informações do site</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="alunos">Alunos</button>
                 <button class="aba" role="tab" aria-selected="false" data-aba="perguntas">Perguntas <span class="contador" id="contador-perguntas" hidden></span></button>
@@ -103,6 +104,23 @@
                     <ul class="lista-aulas" id="lista-aulas"></ul>
                     <p class="vazio" id="lista-vazia" hidden>Nenhuma aula cadastrada no banco ainda. Use "Importar aulas atuais da página" para trazer as aulas que já estão no site.</p>
                 </div>
+            </section>
+
+            <!-- ---------- ABA: MÓDULOS ---------- -->
+            <section id="aba-modulos" role="tabpanel" hidden>
+                <div class="cartao">
+                    <h2>Criar módulo</h2>
+                    <p class="dica" style="margin-bottom:12px">Crie os módulos do curso e marque quais aulas fazem parte de cada um. Quando o aluno concluir todas as aulas de um módulo, o certificado daquele módulo é gerado sozinho. Ao concluir todas as aulas do curso, sai o certificado da mentoria completa.</p>
+                    <form id="form-modulo" class="form-modulo">
+                        <div style="flex:1">
+                            <label for="modulo-nome">Nome do módulo</label>
+                            <input type="text" id="modulo-nome" maxlength="150" placeholder="Ex.: Excel do básico ao avançado" required>
+                        </div>
+                        <button class="btn" type="submit">Criar módulo</button>
+                    </form>
+                </div>
+                <div id="lista-modulos"></div>
+                <p class="vazio" id="modulos-vazio">Nenhum módulo criado ainda.</p>
             </section>
 
             <!-- ---------- ABA: INFORMAÇÕES DO SITE ---------- -->

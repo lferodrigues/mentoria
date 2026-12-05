@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Validar certificado | Mentoria de Informática - Felipe Rodrigues</title>
+    <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/aluno.css">
+    <link rel="stylesheet" href="./Assets/css/conta.css">
+</head>
+
+<body>
+    <header class="topo">
+        <a href="./"><img class="logo" src="./Assets/img/banner04.png" alt="Felipe Rodrigues"></a>
+        <h4>Validação de certificado</h4>
+    </header>
+
+    <main class="conta validacao">
+        <form class="cartao" id="form-codigo">
+            <h2>Conferir um certificado</h2>
+            <p class="dica" style="margin-bottom:12px">Digite o código impresso no certificado ou escaneie o QR code.</p>
+            <div class="form-codigo">
+                <input type="text" id="codigo" maxlength="12" placeholder="Ex.: ABCD2345EFGH" aria-label="Código do certificado" autocomplete="off">
+                <button class="botao" type="submit">Validar</button>
+            </div>
+        </form>
+
+        <p class="vazio" id="carregando" hidden>Consultando...</p>
+
+        <section class="cartao" id="resultado" hidden>
+            <div class="selo-valido" id="selo">
+                <div class="icone" id="selo-icone">✓</div>
+                <div>
+                    <h1 id="selo-titulo">Certificado válido</h1>
+                    <p class="dica" id="selo-sub"></p>
+                </div>
+            </div>
+            <dl class="dados-cert" id="dados" hidden>
+                <dt>Aluno(a)</dt><dd id="v-nome"></dd>
+                <dt>CPF</dt><dd id="v-cpf"></dd>
+                <dt>Certificado</dt><dd id="v-titulo"></dd>
+                <dt>Carga horária</dt><dd id="v-horas"></dd>
+                <dt>Concluído em</dt><dd id="v-conclusao"></dd>
+                <dt>Emitido em</dt><dd id="v-emissao"></dd>
+                <dt>Código</dt><dd id="v-codigo"></dd>
+            </dl>
+            <div id="bloco-aulas" hidden>
+                <h2 style="margin-top:20px">Aulas assistidas (<span id="v-total"></span>)</h2>
+                <ol class="aulas-assistidas" id="v-aulas"></ol>
+                <div class="acoes-linha"><a class="botao botao--sec" id="v-ver" href="#">Ver certificado</a></div>
+            </div>
+        </section>
+    </main>
+    <footer class="rodape">Prof. Felipe Rodrigues · Mentoria Completa de Informática</footer>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+    <script src="./Assets/js/firebase-config.js"></script>
+    <script src="./Assets/js/certificados-comum.js"></script>
+    <script src="./Assets/js/validar.js"></script>
+</body>
+
+</html>
