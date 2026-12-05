@@ -28,6 +28,8 @@ Enquanto o banco estiver vazio, o site continua mostrando o conteúdo que já es
 
 ## Como usar
 
+- O painel tem menu lateral (Painel de Controle) com busca "Encontrar opção", Expandir/Recolher e submenus. O sino no topo mostra as perguntas sem resposta e leva até elas; o avatar abre o menu com Sair. Dá para abrir uma seção direto pelo endereço, ex.: /admin#alunos, /admin#certificado.
+
 - **Adicionar aula**: título + link do YouTube (qualquer formato), Google Drive ou Vimeo. Dá para colar várias de uma vez (`Título | link`, uma por linha).
 - **Mudar a ordem**: arraste pela alça ⠿ ou use as setas. Salva na hora.
 - **Renumerar títulos**: reescreve o "Aula 00, Aula 01..." do começo dos títulos conforme a ordem.

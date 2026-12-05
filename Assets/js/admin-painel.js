@@ -162,20 +162,96 @@
             return;
         }
         $('#email-usuario').textContent = usuario.email;
+        var nomeAdmin = (usuario.displayName || 'Felipe Rodrigues').trim().split(/\s+/);
+        $('#ola-nome').textContent = nomeAdmin[0];
+        $('#avatar').textContent = (nomeAdmin[0][0] + (nomeAdmin.length > 1 ? nomeAdmin[nomeAdmin.length - 1][0] : '')).toUpperCase();
         mostrarTela('tela-painel');
         if (!painelIniciado) { painelIniciado = true; iniciarPainel(); }
     });
 
-    // ---------- Abas ----------
-    document.querySelectorAll('.aba').forEach(function (aba) {
-        aba.addEventListener('click', function () {
-            document.querySelectorAll('.aba').forEach(function (a) {
-                var ativa = a === aba;
-                a.setAttribute('aria-selected', ativa ? 'true' : 'false');
-                document.getElementById('aba-' + a.dataset.aba).hidden = !ativa;
-            });
+    // ---------- Menu lateral (abas) ----------
+    var ABAS = ['inicio', 'aulas', 'modulos', 'certificado', 'site', 'alunos', 'perguntas'];
+    var celular = window.matchMedia('(max-width: 900px)');
+
+    function fecharMenuCelular() {
+        if (celular.matches) { document.body.classList.remove('sb-aberta'); $('#sb-fundo').hidden = true; }
+    }
+
+    function abrirAba(nome, alvo) {
+        if (ABAS.indexOf(nome) < 0) { nome = 'inicio'; }
+        ABAS.forEach(function (a) { document.getElementById('aba-' + a).hidden = a !== nome; });
+        document.querySelectorAll('#sb-menu [data-aba]').forEach(function (el) {
+            var ativo = el.dataset.aba === nome && (!el.dataset.alvo || !alvo || el.dataset.alvo === alvo);
+            el.classList.toggle('ativo', ativo);
         });
+        document.querySelectorAll('#sb-menu .sb-grupo').forEach(function (g) {
+            var temAtivo = !!g.querySelector('[data-aba="' + nome + '"]');
+            g.querySelector('.sb-pai').classList.toggle('ativo', temAtivo);
+            if (temAtivo) { abrirGrupo(g, true); }
+        });
+        if (history.replaceState) { history.replaceState(null, '', '#' + nome); }
+        var el = alvo && document.getElementById(alvo);
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else { window.scrollTo(0, 0); }
+        fecharMenuCelular();
+    }
+
+    function abrirGrupo(g, abrir) {
+        g.classList.toggle('aberto', abrir);
+        g.querySelector('.sb-pai').setAttribute('aria-expanded', abrir ? 'true' : 'false');
+    }
+
+    document.querySelectorAll('#sb-menu [data-aba]').forEach(function (el) {
+        el.addEventListener('click', function (e) { e.preventDefault(); abrirAba(el.dataset.aba, el.dataset.alvo); });
     });
+    document.querySelectorAll('#sb-menu .sb-pai').forEach(function (b) {
+        b.addEventListener('click', function () { var g = b.parentNode; abrirGrupo(g, !g.classList.contains('aberto')); });
+    });
+    $('#sb-expandir').addEventListener('click', function () { document.querySelectorAll('#sb-menu .sb-grupo').forEach(function (g) { abrirGrupo(g, true); }); });
+    $('#sb-recolher').addEventListener('click', function () { document.querySelectorAll('#sb-menu .sb-grupo').forEach(function (g) { abrirGrupo(g, false); }); });
+
+    function semAcento(t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+    $('#sb-busca').addEventListener('input', function () {
+        var q = semAcento(this.value.trim()), algum = false;
+        document.querySelectorAll('#sb-menu > .sb-item').forEach(function (it) {
+            var ok = !q || semAcento(it.textContent).indexOf(q) >= 0;
+            it.hidden = !ok; algum = algum || ok;
+        });
+        document.querySelectorAll('#sb-menu .sb-grupo').forEach(function (g) {
+            var pai = semAcento(g.querySelector('.sb-pai').textContent).indexOf(q) >= 0, filhos = 0;
+            g.querySelectorAll('.sb-subitem').forEach(function (s) {
+                var ok = !q || pai || semAcento(s.textContent).indexOf(q) >= 0;
+                s.hidden = !ok; if (ok) { filhos++; }
+            });
+            g.hidden = !!q && !filhos;
+            if (q && filhos) { abrirGrupo(g, true); }
+            algum = algum || !g.hidden;
+        });
+        $('#sb-nada').hidden = algum;
+    });
+
+    // Fechar/abrir o menu: no computador recolhe a barra; no celular é uma gaveta
+    $('#sb-fechar').addEventListener('click', function () {
+        if (celular.matches) { fecharMenuCelular(); } else { document.body.classList.add('sb-oculta'); }
+    });
+    $('#sb-abrir').addEventListener('click', function () {
+        if (celular.matches) { document.body.classList.add('sb-aberta'); $('#sb-fundo').hidden = false; }
+        else { document.body.classList.toggle('sb-oculta'); }
+    });
+    $('#sb-fundo').addEventListener('click', fecharMenuCelular);
+
+    // Sino = perguntas sem resposta; avatar abre o menu da conta
+    $('#sino').addEventListener('click', function () { abrirAba('perguntas', 'card-perguntas'); });
+    $('#avatar').addEventListener('click', function (e) {
+        e.stopPropagation();
+        var m = $('#avatar-menu'); m.hidden = !m.hidden;
+        this.setAttribute('aria-expanded', m.hidden ? 'false' : 'true');
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.avatar-caixa')) { $('#avatar-menu').hidden = true; $('#avatar').setAttribute('aria-expanded', 'false'); }
+    });
+
+    abrirAba((window.location.hash || '').slice(1));
+    window.addEventListener('hashchange', function () { abrirAba((window.location.hash || '').slice(1)); });
 
     function iniciarPainel() {
         iniciarAulas();
@@ -762,8 +838,9 @@
         if (editandoResposta) { redesenharPerguntas = true; return; }
         caixa.textContent = '';
         var pendentes = perguntas.filter(function (p) { return !p.resposta; }).length;
-        $('#contador-perguntas').hidden = !pendentes;
         $('#contador-perguntas').textContent = pendentes;
+        $('#contador-perguntas').classList.toggle('zero', !pendentes);
+        $('#sino').title = pendentes ? pendentes + ' pergunta(s) sem resposta' : 'Nenhuma pergunta sem resposta';
         var lista = $('#so-pendentes').checked ? perguntas.filter(function (p) { return !p.resposta; }) : perguntas;
         $('#perguntas-vazio').hidden = lista.length > 0;
         lista.forEach(function (p) {
