@@ -1,0 +1,8 @@
+{
+  "name": "mentoria",
+  "private": true,
+  "description": "Site do Prof. Felipe Rodrigues. Dependências usadas pelas funções em /api (Vercel).",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}
