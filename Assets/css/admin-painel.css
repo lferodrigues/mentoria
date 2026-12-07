@@ -448,3 +448,57 @@ select {
 .assinatura-salva img { max-width: 300px; max-height: 100px; background: #fff; border-radius: 8px; padding: 6px; object-fit: contain; }
 .grade-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
 @media (max-width: 700px) { .grade-campos { grid-template-columns: 1fr; } }
+
+/* ---------- Acompanhar alunos ---------- */
+.inicio-botao { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; text-decoration: none; }
+.inicio-botao .ic { width: 18px; height: 18px; }
+.ac-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.ac-num {
+    display: flex; flex-direction: column; gap: 2px; text-align: left; font: inherit; color: var(--texto);
+    background: var(--painel); border: 1px solid var(--borda); border-radius: var(--raio); padding: 14px 16px;
+}
+button.ac-num { cursor: pointer; }
+button.ac-num:hover { border-color: var(--ciano); }
+.ac-num strong { font-size: 28px; color: var(--branco); line-height: 1.1; }
+.ac-num span { font-size: 13px; color: var(--suave); }
+.ac-num.alerta strong { color: var(--perigo); }
+.lista-topo .ac-campo { width: auto; min-width: 200px; flex: 0 1 260px; }
+.ac-tabela td { vertical-align: middle; }
+.ac-linha.aberta td { background: rgba(232, 177, 48, .07); }
+.ac-nome { color: var(--branco); font-weight: 600; }
+.ac-email { font-size: 13px; color: var(--suave); }
+.ac-prog { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.ac-prog.grande { margin: 4px 0 18px; font-size: 14px; }
+.ac-prog.grande .ac-barra { width: 100%; max-width: 420px; height: 10px; }
+.ac-barra { display: inline-block; width: 120px; height: 8px; border-radius: 6px; background: rgba(255, 255, 255, .08); overflow: hidden; flex-shrink: 0; }
+.ac-barra-feito { display: block; height: 100%; background: var(--ciano); border-radius: 6px; }
+.ac-barra-feito.completo { background: var(--ok); }
+.ac-status { display: inline-block; margin-top: 4px; font-size: 12px; padding: 1px 8px; border-radius: 20px; }
+.ac-status.nao-comecou { background: rgba(255, 255, 255, .08); color: var(--suave); }
+.ac-status.andamento { background: rgba(232, 177, 48, .15); color: var(--ciano); }
+.ac-status.concluiu { background: rgba(61, 220, 151, .15); color: var(--ok); }
+.ac-parado { color: var(--perigo); }
+.ac-pend { margin-left: 8px; }
+.ac-det-topo { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 10px; }
+.ac-det-topo > div { flex: 1; min-width: 220px; }
+.ac-det-topo h2 { margin-bottom: 4px; }
+.ac-det-grade { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.ac-det-grade h3 { font-size: 15px; margin-bottom: 10px; }
+.ac-coluna { max-height: 520px; overflow-y: auto; padding-right: 4px; }
+.ac-aulas { list-style: none; max-height: 520px; overflow-y: auto; font-size: 14px; }
+.ac-aulas li { display: grid; grid-template-columns: 22px 1fr; column-gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--borda); }
+.ac-check { grid-row: span 2; width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--borda); display: grid; place-items: center; font-size: 12px; }
+.ac-aulas li.feita .ac-check { background: var(--ok); border-color: var(--ok); color: #04120b; font-weight: 700; }
+.ac-aula-titulo { color: var(--branco); }
+.ac-aulas li:not(.feita) .ac-aula-titulo { color: var(--suave); }
+.ac-aula-data { font-size: 12px; color: var(--suave); }
+.ac-resp { font-size: 14px; color: var(--ok); white-space: pre-wrap; }
+.vd-item { border: 1px solid var(--borda); border-radius: 12px; background: var(--fundo-2); padding: 12px 14px; margin-bottom: 10px; }
+.vd-item .meta { font-size: 13px; color: var(--suave); margin-bottom: 4px; }
+.vd-item .texto { color: var(--branco); white-space: pre-wrap; }
+.vd-item .vd-resposta summary { margin-top: 8px; font-size: 13px; }
+.vd-item .vd-resposta p { white-space: pre-wrap; font-size: 14px; color: var(--texto); border-left: 3px solid var(--ciano); padding-left: 10px; }
+.vd-item .acoes { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+@media (max-width: 1100px) { .ac-det-grade { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .lista-topo .ac-campo { flex: 1 1 100%; } }
+input.ac-campo { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--borda); background: var(--fundo-2); color: var(--branco); font: 15px var(--fonte); }

@@ -67,13 +67,14 @@
                         <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Conteúdo</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                         <div class="sb-sub"><a href="#aulas" class="sb-subitem" data-aba="aulas">Vídeo aulas</a><a href="#modulos" class="sb-subitem" data-aba="modulos">Módulos</a></div>
                     </div>
+                    <a href="#acompanhamento" class="sb-item" data-aba="acompanhamento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg><span>Acompanhar alunos</span></a>
                     <div class="sb-grupo" data-grupo="alunos">
                         <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Alunos</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                         <div class="sb-sub"><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-link-cadastro">Link de cadastro</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-cadastrar-aluno">Cadastrar aluno</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-alunos-cadastrados">Alunos cadastrados</a></div>
                     </div>
                     <div class="sb-grupo" data-grupo="perguntas">
                         <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3"/><path d="M12 14h.01"/></svg><span>Perguntas</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
-                        <div class="sb-sub"><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-perguntas">Perguntas dos alunos</a><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-comentarios">Comentários nas aulas</a></div>
+                        <div class="sb-sub"><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-perguntas">Perguntas dos alunos</a><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-comentarios">Comentários nas aulas</a><a href="#acompanhamento" class="sb-subitem" data-aba="acompanhamento" data-alvo="card-vandinho-recentes">Perguntas ao Vandinho</a></div>
                     </div>
                     <div class="sb-grupo" data-grupo="certificado">
                         <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><circle cx="12" cy="17" r="3"/><path d="M10.5 19.5L10 23l2-1 2 1-.5-3.5"/><path d="M7 8h10M7 11h6"/></svg><span>Certificado</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -113,6 +114,7 @@
                         <h1>Felipe Rodrigues</h1>
                         <p class="inicio-sub">Mentoria de Informática</p>
                         <p class="inicio-desc">Painel de controle do curso online</p>
+                        <a href="#acompanhamento" class="btn inicio-botao" data-ir-aba="acompanhamento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg> Acompanhar alunos</a>
                     </div>
                 </div>
             </section>
@@ -234,6 +236,43 @@
                     <h2>Comentários recentes nas aulas</h2>
                     <p class="dica" style="margin-bottom:12px">Os comentários aparecem para todos os alunos na aula. Você pode apagar os que não devem ficar.</p>
                     <div id="lista-comentarios"></div>
+                </div>
+            </section>
+
+            <!-- ---------- ABA: ACOMPANHAR ALUNOS ---------- -->
+            <section id="aba-acompanhamento" role="tabpanel" hidden>
+                <div class="ac-resumo" id="ac-resumo"></div>
+
+                <div class="cartao" id="card-aluno-detalhe" hidden></div>
+
+                <div class="cartao" id="card-acompanhar">
+                    <div class="lista-topo">
+                        <h2>Alunos inscritos e progresso</h2>
+                        <input type="search" id="ac-busca" class="ac-campo" placeholder="Buscar aluno por nome ou e-mail" aria-label="Buscar aluno">
+                        <select id="ac-filtro" class="ac-campo" aria-label="Filtrar alunos">
+                            <option value="todos">Todos</option>
+                            <option value="nao-comecou">Não começaram</option>
+                            <option value="andamento">Em andamento</option>
+                            <option value="concluiu">Concluíram</option>
+                            <option value="parado">Sem atividade há 15+ dias</option>
+                        </select>
+                    </div>
+                    <div class="tabela-rolagem">
+                        <table class="tabela ac-tabela">
+                            <thead><tr><th>Aluno</th><th>Progresso</th><th>Última atividade</th><th>Perguntas ao professor</th><th>Perguntas ao Vandinho</th><th></th></tr></thead>
+                            <tbody id="ac-lista"></tbody>
+                        </table>
+                    </div>
+                    <p class="vazio" id="ac-vazio" hidden>Nenhum aluno encontrado.</p>
+                </div>
+
+                <div class="cartao" id="card-vandinho-recentes">
+                    <div class="lista-topo">
+                        <h2>Perguntas recentes ao Vandinho I.A</h2>
+                        <input type="search" id="vd-busca" class="ac-campo" placeholder="Buscar nas perguntas" aria-label="Buscar nas perguntas ao Vandinho">
+                    </div>
+                    <p class="dica" style="margin-bottom:12px">Cada pergunta que os alunos fazem ao Vandinho fica registrada aqui, com a resposta dele. Só você vê.</p>
+                    <div id="vd-recentes"></div>
                 </div>
             </section>
 
