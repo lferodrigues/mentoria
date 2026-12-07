@@ -201,6 +201,39 @@
         }
       }
     },
+    "vandinho": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$uid": {
+        "$id": {
+          ".write": "auth != null && ((auth.uid === $uid && !data.exists()) || (!newData.exists() && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'))",
+          ".validate": "newData.hasChildren(['pergunta', 'resposta', 'criadoEm'])",
+          "pergunta": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 2000"
+          },
+          "resposta": {
+            ".validate": "newData.isString() && newData.val().length <= 20000"
+          },
+          "nome": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "email": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "aulaId": {
+            ".validate": "newData.isString() && newData.val().length <= 100"
+          },
+          "aulaTitulo": {
+            ".validate": "newData.isString() && newData.val().length <= 200"
+          },
+          "criadoEm": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$outro": {
+            ".validate": false
+          }
+        }
+      }
+    },
     "certificados": {
       "$codigo": {
         ".read": true,

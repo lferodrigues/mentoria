@@ -27,7 +27,32 @@
     var transcrevendo = false;
     var falandoIndice = -1;
     var enviando = false;
+    var aulaAberta = null; // { id, titulo } da aula aberta (evento de aulas.js)
     var el = {};
+
+    document.addEventListener('aula-selecionada', function (e) { aulaAberta = e.detail || null; });
+
+    // Guarda pergunta e resposta em /vandinho/{uid} para o professor acompanhar no painel.
+    // Só o administrador lê; o aluno só consegue criar registros novos na própria pasta.
+    function registrar(usuario, pergunta, resposta) {
+        try {
+            if (!window.firebase || !firebase.database) { return; }
+            var dados = {
+                pergunta: String(pergunta).slice(0, 2000),
+                resposta: String(resposta || '').slice(0, 20000),
+                nome: String(usuario.displayName || '').slice(0, 200),
+                email: String(usuario.email || '').slice(0, 200),
+                criadoEm: firebase.database.ServerValue.TIMESTAMP
+            };
+            if (aulaAberta && aulaAberta.id) {
+                dados.aulaId = String(aulaAberta.id).slice(0, 100);
+                dados.aulaTitulo = String(aulaAberta.titulo || '').slice(0, 200);
+            }
+            firebase.database().ref('vandinho/' + usuario.uid).push(dados).catch(function (e) {
+                console.warn('Vandinho: conversa não registrada', e && e.code);
+            });
+        } catch (e) { /* registrar nunca atrapalha o chat */ }
+    }
 
     function esc(t) {
         return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
@@ -266,6 +291,7 @@
             });
         }).then(function (j) {
             conversa.push({ papel: 'vandinho', texto: j.texto, fontes: j.fontes || [] });
+            registrar(usuario, texto, j.texto);
             if (vozAuto) { falar(j.texto, conversa.length - 1); }
         }).catch(function (e) {
             var msg = e && e.message && !/fetch|network/i.test(e.message) ? e.message : 'Sem conexão com o Vandinho. Verifique sua internet e tente de novo.';

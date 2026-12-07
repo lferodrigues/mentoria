@@ -135,6 +135,24 @@ Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/logi
 - `/recuperacao` envia o link com o Firebase Auth (`sendPasswordResetEmail`) e mostra a tela para criar a senha nova (`confirmPasswordReset`).
 - Para o link do e-mail abrir a página do site (e não a página padrão do Firebase): **Authentication > Templates > Redefinição de senha > editar > Personalizar URL de ação** = `https://professorfeliperodrigues.com.br/recuperacao`. Ali também dá para mudar o idioma do e-mail para português.
 
+## Acompanhar alunos
+
+No menu lateral (ou no botão da tela Início), **Acompanhar alunos** mostra:
+
+- **Resumo:** alunos inscritos, progresso médio, quantos concluíram, ativos nos últimos 7 dias,
+  perguntas ao professor sem resposta e perguntas feitas ao Vandinho.
+- **Tabela de alunos:** progresso (aulas concluídas), última atividade, perguntas ao professor e ao
+  Vandinho. Dá para buscar por nome/e-mail e filtrar (não começaram, em andamento, concluíram,
+  sem atividade há 15+ dias).
+- **Ver detalhes:** aulas concluídas com data, perguntas ao professor (com resposta) e as perguntas
+  ao Vandinho com a resposta dele.
+- **Perguntas recentes ao Vandinho I.A:** todas as conversas, com busca.
+
+As perguntas ao Vandinho ficam em `/vandinho/{uid}/{id}` (pergunta, resposta, aula, data). Só o
+administrador lê; o aluno só consegue criar registros novos na própria pasta (não lê, não altera,
+não apaga). **Publique o `database.rules.json` novo no console do Firebase**, senão o registro falha
+(o chat continua funcionando normalmente). Conversas anteriores a esta versão não foram salvas.
+
 ## Vandinho I.A (chat de dúvidas de informática)
 
 O botão **Vandinho I.A** na página das aulas abre um chat. O aluno precisa estar logado.

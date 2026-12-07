@@ -12,6 +12,7 @@
  *   /convites/{codigo} = { ativo, criadoEm, expiraEm, nota }  -> links de cadastro
  *   /comentarios/{aulaId}/{id} = { uid, nome, texto, criadoEm }
  *   /perguntas/{uid}/{id} = { nome, email, aulaId, aulaTitulo, texto, criadoEm, resposta, respondidaEm }
+ *   /vandinho/{uid}/{id}  = { nome, email, pergunta, resposta, aulaId, aulaTitulo, criadoEm }  -> perguntas ao Vandinho I.A
  *   /site/{secao}/{campo} = "texto"              -> lido pelas páginas públicas
  */
 (function () {
@@ -169,7 +170,7 @@
     });
 
     // ---------- Menu lateral (abas) ----------
-    var ABAS = ['inicio', 'aulas', 'modulos', 'certificado', 'site', 'alunos', 'perguntas'];
+    var ABAS = ['inicio', 'acompanhamento', 'aulas', 'modulos', 'certificado', 'site', 'alunos', 'perguntas'];
     var celular = window.matchMedia('(max-width: 900px)');
 
     function fecharMenuCelular() {
@@ -179,12 +180,14 @@
     function abrirAba(nome, alvo) {
         if (ABAS.indexOf(nome) < 0) { nome = 'inicio'; }
         ABAS.forEach(function (a) { document.getElementById('aba-' + a).hidden = a !== nome; });
+        // Se a aba tem item próprio no menu (sem data-alvo), os atalhos de outros grupos só acendem quando apontados
+        var itemDireto = !!document.querySelector('#sb-menu [data-aba="' + nome + '"]:not([data-alvo])');
         document.querySelectorAll('#sb-menu [data-aba]').forEach(function (el) {
-            var ativo = el.dataset.aba === nome && (!el.dataset.alvo || !alvo || el.dataset.alvo === alvo);
+            var ativo = el.dataset.aba === nome && (!el.dataset.alvo || (alvo ? el.dataset.alvo === alvo : !itemDireto));
             el.classList.toggle('ativo', ativo);
         });
         document.querySelectorAll('#sb-menu .sb-grupo').forEach(function (g) {
-            var temAtivo = !!g.querySelector('[data-aba="' + nome + '"]');
+            var temAtivo = !!g.querySelector('.ativo[data-aba="' + nome + '"]');
             g.querySelector('.sb-pai').classList.toggle('ativo', temAtivo);
             if (temAtivo) { abrirGrupo(g, true); }
         });
@@ -201,6 +204,9 @@
 
     document.querySelectorAll('#sb-menu [data-aba]').forEach(function (el) {
         el.addEventListener('click', function (e) { e.preventDefault(); abrirAba(el.dataset.aba, el.dataset.alvo); });
+    });
+    document.querySelectorAll('[data-ir-aba]').forEach(function (el) {
+        el.addEventListener('click', function (e) { e.preventDefault(); abrirAba(el.dataset.irAba); });
     });
     document.querySelectorAll('#sb-menu .sb-pai').forEach(function (b) {
         b.addEventListener('click', function () { var g = b.parentNode; abrirGrupo(g, !g.classList.contains('aberto')); });
@@ -260,6 +266,7 @@
         iniciarAlunos();
         iniciarConvites();
         iniciarPerguntas();
+        iniciarAcompanhamento();
     }
 
     function dataHora(ms) {
@@ -714,6 +721,7 @@
     }
 
     function desenharAlunos() {
+        agendarAcompanhamento();
         var corpo = $('#lista-alunos');
         if (!corpo) { return; }
         corpo.textContent = '';
@@ -819,6 +827,7 @@
             });
             perguntas.sort(function (a, b) { return (b.criadoEm || 0) - (a.criadoEm || 0); });
             desenharPerguntas();
+            agendarAcompanhamento();
         }, falhou);
         $('#so-pendentes').addEventListener('change', desenharPerguntas);
 
@@ -900,6 +909,270 @@
                     db.ref('comentarios/' + c.aulaId + '/' + c.id).remove().then(function () { avisar('Comentário apagado.'); }).catch(falhou);
                 } })
             ]));
+        });
+    }
+
+    // =====================================================================
+    // ACOMPANHAR ALUNOS: progresso, perguntas ao professor e ao Vandinho I.A
+    // =====================================================================
+    var vandinho = [];          // [{uid, id, pergunta, resposta, aulaTitulo, criadoEm, nome, email}]
+    var alunoAberto = null;     // uid do aluno com o detalhe aberto
+    var DIA = 86400000;
+
+    function iniciarAcompanhamento() {
+        db.ref('vandinho').on('value', function (snap) {
+            vandinho = [];
+            snap.forEach(function (aluno) {
+                aluno.forEach(function (c) { vandinho.push(Object.assign({ uid: aluno.key, id: c.key }, c.val())); });
+            });
+            vandinho.sort(function (a, b) { return (b.criadoEm || 0) - (a.criadoEm || 0); });
+            agendarAcompanhamento();
+        }, falhou);
+        $('#ac-busca').addEventListener('input', desenharAcompanhamento);
+        $('#ac-filtro').addEventListener('change', desenharAcompanhamento);
+        $('#vd-busca').addEventListener('input', desenharVandinhoRecentes);
+    }
+
+    var timerAcomp = null;
+    function agendarAcompanhamento() {
+        if (timerAcomp) { return; }
+        timerAcomp = setTimeout(function () { timerAcomp = null; desenharAcompanhamento(); }, 30);
+    }
+
+    function nomeCompleto(a) { return ((a.nome || '') + ' ' + (a.sobrenome || '')).trim(); }
+
+    function tempoAtras(ms) {
+        if (!ms) { return '—'; }
+        var dias = Math.floor((Date.now() - ms) / DIA);
+        if (dias <= 0) { return 'hoje'; }
+        if (dias === 1) { return 'ontem'; }
+        if (dias < 30) { return 'há ' + dias + ' dias'; }
+        return new Date(ms).toLocaleDateString('pt-BR');
+    }
+
+    // Junta tudo por aluno. Inclui quem tem progresso/perguntas mas ainda não completou o cadastro.
+    function resumoAlunos() {
+        var visiveis = aulas.filter(function (a) { return !a.oculta; });
+        var mapa = {};
+        function pegar(uid) {
+            if (!mapa[uid]) { mapa[uid] = { uid: uid, nome: '', email: '', perguntas: [], vandinho: [], ultima: 0 }; }
+            return mapa[uid];
+        }
+        Object.keys(alunos).forEach(function (uid) {
+            var a = alunos[uid] || {}, r = pegar(uid);
+            r.cadastro = a; r.nome = nomeCompleto(a); r.email = a.email || ''; r.ultima = Math.max(r.ultima, a.criadoEm || 0);
+        });
+        Object.keys(progressoGeral).forEach(function (uid) {
+            var r = pegar(uid), feitas = progressoGeral[uid] || {};
+            Object.keys(feitas).forEach(function (id) { r.ultima = Math.max(r.ultima, Number(feitas[id]) || 0); });
+        });
+        perguntas.forEach(function (p) {
+            var r = pegar(p.uid);
+            r.perguntas.push(p);
+            r.ultima = Math.max(r.ultima, p.criadoEm || 0);
+            if (!r.nome && p.nome) { r.nome = p.nome; }
+            if (!r.email && p.email) { r.email = p.email; }
+        });
+        vandinho.forEach(function (c) {
+            var r = pegar(c.uid);
+            r.vandinho.push(c);
+            r.ultima = Math.max(r.ultima, c.criadoEm || 0);
+            if (!r.nome && c.nome) { r.nome = c.nome; }
+            if (!r.email && c.email) { r.email = c.email; }
+        });
+        return Object.keys(mapa).map(function (uid) {
+            var r = mapa[uid], feitas = progressoGeral[uid] || {};
+            r.feitas = visiveis.filter(function (x) { return feitas[x.id]; }).length;
+            r.total = visiveis.length;
+            r.pct = r.total ? Math.round((r.feitas / r.total) * 100) : 0;
+            r.pendentes = r.perguntas.filter(function (p) { return !p.resposta; }).length;
+            r.status = !r.feitas ? 'nao-comecou' : (r.feitas >= r.total ? 'concluiu' : 'andamento');
+            r.parado = !r.ultima || Date.now() - r.ultima > 15 * DIA;
+            return r;
+        });
+    }
+
+    function barra(pct) {
+        var b = el('span', { classe: 'ac-barra', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct) });
+        var f = el('span', { classe: 'ac-barra-feito' + (pct >= 100 ? ' completo' : '') });
+        f.style.width = pct + '%';
+        b.appendChild(f);
+        return b;
+    }
+
+    var ROTULO_STATUS = { 'nao-comecou': 'Não começou', andamento: 'Em andamento', concluiu: 'Concluiu' };
+
+    function desenharAcompanhamento() {
+        if (!$('#ac-lista')) { return; }
+        var lista = resumoAlunos();
+        var semana = Date.now() - 7 * DIA;
+
+        // Resumo no topo
+        var total = lista.length;
+        var media = total ? Math.round(lista.reduce(function (s, r) { return s + r.pct; }, 0) / total) : 0;
+        var concluiram = lista.filter(function (r) { return r.status === 'concluiu'; }).length;
+        var ativos = lista.filter(function (r) { return r.ultima && r.ultima >= semana; }).length;
+        var pendentes = perguntas.filter(function (p) { return !p.resposta; }).length;
+        var vdSemana = vandinho.filter(function (c) { return (c.criadoEm || 0) >= semana; }).length;
+        var cartoes = [
+            { n: total, t: 'Alunos inscritos' },
+            { n: media + '%', t: 'Progresso médio' },
+            { n: concluiram, t: 'Concluíram o curso' },
+            { n: ativos, t: 'Ativos nos últimos 7 dias' },
+            { n: pendentes, t: 'Perguntas ao professor sem resposta', alerta: pendentes > 0, ir: function () { abrirAba('perguntas', 'card-perguntas'); } },
+            { n: vandinho.length, t: 'Perguntas ao Vandinho (' + vdSemana + ' nesta semana)', ir: function () { abrirAba('acompanhamento', 'card-vandinho-recentes'); } }
+        ];
+        var resumo = $('#ac-resumo');
+        resumo.textContent = '';
+        cartoes.forEach(function (c) {
+            var caixa = el(c.ir ? 'button' : 'div', { classe: 'ac-num' + (c.alerta ? ' alerta' : ''), type: c.ir ? 'button' : null }, [
+                el('strong', { texto: String(c.n) }), el('span', { texto: c.t })
+            ]);
+            if (!c.ir) { caixa.removeAttribute('type'); } else { caixa.addEventListener('click', c.ir); }
+            resumo.appendChild(caixa);
+        });
+
+        // Tabela
+        var q = semAcento($('#ac-busca').value.trim());
+        var filtro = $('#ac-filtro').value;
+        var visiveis = lista.filter(function (r) {
+            if (q && semAcento(r.nome + ' ' + r.email).indexOf(q) < 0) { return false; }
+            if (filtro === 'parado') { return r.parado && r.status !== 'concluiu'; }
+            return filtro === 'todos' || r.status === filtro;
+        }).sort(function (a, b) { return (b.ultima || 0) - (a.ultima || 0); });
+
+        var corpo = $('#ac-lista');
+        corpo.textContent = '';
+        $('#ac-vazio').hidden = visiveis.length > 0;
+        visiveis.forEach(function (r) {
+            var abrir = function () { abrirAluno(r.uid); };
+            var tr = el('tr', { classe: 'ac-linha' + (alunoAberto === r.uid ? ' aberta' : '') }, [
+                el('td', {}, [
+                    el('div', { classe: 'ac-nome', texto: r.nome || '(sem nome)' }),
+                    el('div', { classe: 'ac-email', texto: r.email || (r.cadastro ? '' : 'cadastro incompleto') })
+                ]),
+                el('td', {}, [
+                    el('div', { classe: 'ac-prog' }, [barra(r.pct), el('span', { texto: r.feitas + '/' + r.total + ' · ' + r.pct + '%' })]),
+                    el('span', { classe: 'ac-status ' + r.status, texto: ROTULO_STATUS[r.status] })
+                ]),
+                el('td', { classe: r.parado && r.status !== 'concluiu' ? 'ac-parado' : '', texto: tempoAtras(r.ultima) }),
+                el('td', {}, [
+                    document.createTextNode(String(r.perguntas.length)),
+                    r.pendentes ? el('span', { classe: 'etiqueta ruim ac-pend', texto: r.pendentes + ' sem resposta' }) : null
+                ]),
+                el('td', { texto: String(r.vandinho.length) }),
+                el('td', {}, [el('button', { classe: 'btn btn--sec', type: 'button', texto: 'Ver detalhes', onclick: abrir })])
+            ]);
+            corpo.appendChild(tr);
+        });
+
+        if (alunoAberto) { desenharAluno(lista.find(function (r) { return r.uid === alunoAberto; })); }
+        desenharVandinhoRecentes();
+    }
+
+    function abrirAluno(uid) {
+        alunoAberto = uid;
+        desenharAcompanhamento();
+        var card = $('#card-aluno-detalhe');
+        if (!card.hidden) { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    }
+
+    function itemConversa(c, mostrarAluno) {
+        var resposta = el('details', { classe: 'vd-resposta' }, [
+            el('summary', { texto: 'Ver resposta do Vandinho' }),
+            el('p', { texto: c.resposta || '(sem resposta)' })
+        ]);
+        var meta = [];
+        if (mostrarAluno) { meta.push(c.nome || c.email || 'Aluno'); }
+        if (c.aulaTitulo) { meta.push(c.aulaTitulo); }
+        meta.push(dataHora(c.criadoEm));
+        return el('div', { classe: 'vd-item' }, [
+            el('p', { classe: 'meta', texto: meta.join(' · ') }),
+            el('p', { classe: 'texto', texto: c.pergunta || '' }),
+            resposta
+        ]);
+    }
+
+    function desenharAluno(r) {
+        var card = $('#card-aluno-detalhe');
+        card.textContent = '';
+        if (!r) { card.hidden = true; alunoAberto = null; return; }
+        card.hidden = false;
+        var cad = r.cadastro || {};
+        var feitas = progressoGeral[r.uid] || {};
+        var visiveis = aulas.filter(function (a) { return !a.oculta; });
+
+        var info = [];
+        if (r.email) { info.push(r.email); }
+        if (cad.telefone) { info.push(cad.telefone); }
+        if (cad.criadoEm) { info.push('inscrito em ' + new Date(cad.criadoEm).toLocaleDateString('pt-BR')); }
+        info.push('última atividade: ' + tempoAtras(r.ultima));
+
+        card.appendChild(el('div', { classe: 'ac-det-topo' }, [
+            el('div', {}, [el('h2', { texto: r.nome || '(sem nome)' }), el('p', { classe: 'dica', texto: info.join(' · ') })]),
+            cad.telefone ? el('a', { classe: 'btn btn--sec', target: '_blank', rel: 'noopener', href: 'https://wa.me/' + String(cad.telefone).replace(/\D/g, '').replace(/^(?!55)(\d{10,11})$/, '55$1'), texto: 'WhatsApp' }) : null,
+            r.email ? el('a', { classe: 'btn btn--sec', href: 'mailto:' + r.email, texto: 'E-mail' }) : null,
+            el('button', { classe: 'btn btn--sec', type: 'button', texto: 'Fechar', onclick: function () { alunoAberto = null; desenharAcompanhamento(); } })
+        ]));
+        card.appendChild(el('div', { classe: 'ac-prog grande' }, [barra(r.pct), el('span', { texto: r.feitas + ' de ' + r.total + ' aulas concluídas (' + r.pct + '%)' })]));
+
+        // Aulas
+        var ul = el('ol', { classe: 'ac-aulas' });
+        visiveis.forEach(function (a) {
+            var quando = feitas[a.id];
+            ul.appendChild(el('li', { classe: quando ? 'feita' : '' }, [
+                el('span', { classe: 'ac-check', 'aria-hidden': 'true', texto: quando ? '✓' : '' }),
+                el('span', { classe: 'ac-aula-titulo', texto: a.titulo }),
+                el('span', { classe: 'ac-aula-data', texto: quando ? 'concluída em ' + dataHora(Number(quando)) : 'não concluída' })
+            ]));
+        });
+
+        // Perguntas ao professor
+        var caixaP = el('div', { classe: 'ac-coluna' });
+        if (!r.perguntas.length) { caixaP.appendChild(el('p', { classe: 'vazio', texto: 'Nenhuma pergunta ao professor.' })); }
+        r.perguntas.forEach(function (p) {
+            caixaP.appendChild(el('div', { classe: 'pergunta' + (p.resposta ? ' respondida' : '') }, [
+                el('p', { classe: 'meta', texto: (p.aulaTitulo || 'Aula') + ' · ' + dataHora(p.criadoEm) + (p.resposta ? ' · respondida' : ' · sem resposta') }),
+                el('p', { classe: 'texto', texto: p.texto || '' }),
+                p.resposta ? el('p', { classe: 'ac-resp', texto: 'Sua resposta: ' + p.resposta })
+                    : el('button', { classe: 'btn', type: 'button', texto: 'Responder', onclick: function () { $('#so-pendentes').checked = true; desenharPerguntas(); abrirAba('perguntas', 'card-perguntas'); } })
+            ]));
+        });
+
+        // Vandinho
+        var caixaV = el('div', { classe: 'ac-coluna' });
+        if (!r.vandinho.length) { caixaV.appendChild(el('p', { classe: 'vazio', texto: 'Nenhuma pergunta ao Vandinho.' })); }
+        r.vandinho.forEach(function (c) { caixaV.appendChild(itemConversa(c, false)); });
+
+        card.appendChild(el('div', { classe: 'ac-det-grade' }, [
+            el('div', {}, [el('h3', { texto: 'Aulas' }), ul]),
+            el('div', {}, [el('h3', { texto: 'Perguntas ao professor (' + r.perguntas.length + ')' }), caixaP]),
+            el('div', {}, [el('h3', { texto: 'Perguntas ao Vandinho I.A (' + r.vandinho.length + ')' }), caixaV])
+        ]));
+    }
+
+    function desenharVandinhoRecentes() {
+        var caixa = $('#vd-recentes');
+        if (!caixa) { return; }
+        caixa.textContent = '';
+        var q = semAcento($('#vd-busca').value.trim());
+        var lista = vandinho.filter(function (c) {
+            return !q || semAcento([c.pergunta, c.resposta, c.nome, c.email, c.aulaTitulo].join(' ')).indexOf(q) >= 0;
+        }).slice(0, 60);
+        if (!lista.length) {
+            caixa.appendChild(el('p', { classe: 'vazio', texto: vandinho.length ? 'Nada encontrado.' : 'Nenhuma pergunta ao Vandinho ainda. Elas aparecem aqui a partir de agora.' }));
+            return;
+        }
+        lista.forEach(function (c) {
+            var item = itemConversa(c, true);
+            item.appendChild(el('div', { classe: 'acoes' }, [
+                el('button', { classe: 'btn btn--sec', type: 'button', texto: 'Ver aluno', onclick: function () { abrirAluno(c.uid); } }),
+                el('button', { classe: 'btn btn--perigo', type: 'button', texto: 'Apagar', onclick: function () {
+                    if (!confirm('Apagar este registro de conversa?')) { return; }
+                    db.ref('vandinho/' + c.uid + '/' + c.id).remove().then(function () { avisar('Registro apagado.'); }).catch(falhou);
+                } })
+            ]));
+            caixa.appendChild(item);
         });
     }
 
