@@ -208,7 +208,11 @@
         el.addEventListener('click', function (e) { e.preventDefault(); abrirAba(el.dataset.aba, el.dataset.alvo); });
     });
     document.querySelectorAll('[data-ir-aba]').forEach(function (el) {
-        el.addEventListener('click', function (e) { e.preventDefault(); abrirAba(el.dataset.irAba); });
+        el.addEventListener('click', function (e) {
+            e.preventDefault();
+            abrirAba(el.dataset.irAba);
+            if (el.dataset.irAba === 'turmas') { setTimeout(function () { var c = document.getElementById('tu-nome'); if (c) { c.focus(); } }, 50); }
+        });
     });
     document.querySelectorAll('#sb-menu .sb-pai').forEach(function (b) {
         b.addEventListener('click', function () { var g = b.parentNode; abrirGrupo(g, !g.classList.contains('aberto')); });

@@ -519,3 +519,5 @@ input.ac-campo { padding: 10px 12px; border-radius: 10px; border: 1px solid var(
 .turma-perfis .dados strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .turma-perfis .dados span { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .turma-perfis button { padding: 4px 8px; font-size: 12px; }
+.inicio-botoes { display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) { .inicio-botoes { justify-content: center; } }

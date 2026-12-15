@@ -137,7 +137,7 @@ Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/logi
 
 ## Turmas (um login para até 40 alunos)
 
-Painel > Alunos > **Turmas**: dê um nome, o número de vagas (até 40), o e-mail e a senha da turma.
+Painel > **Cadastrar turma** (no menu lateral e no botão da tela Início): dê um nome, o número de vagas (até 40), o e-mail e a senha da turma.
 
 - Quem entra em `/login` com o e-mail da turma vai para `/turma`, a tela **"Quem está estudando?"** (escolha de perfil).
 - No primeiro acesso o aluno clica em **Novo aluno** e preenche nome completo, CPF, WhatsApp, e-mail, a própria senha e a foto (opcional).
