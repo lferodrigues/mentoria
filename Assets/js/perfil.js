@@ -14,6 +14,7 @@
     var usuario = null;
     var foto = '';          // data URL atual
     var fotoMudou = false;
+    var turma = null;       // { turma, perfil } quando o aluno é de uma turma
 
     function iniciais(n) {
         var p = String(n || '').trim().split(/\s+/).filter(Boolean);
@@ -93,6 +94,7 @@
             $('p-nascimento').value = a.nascimento || '';
             $('p-telefone').value = a.telefone || '';
             foto = a.foto || '';
+            turma = a.turma && a.perfil ? { turma: a.turma, perfil: a.perfil } : null;
             mostrarFoto();
             $('salvar-perfil').disabled = false;
         }).catch(function () { $('erro-perfil').textContent = 'Não foi possível carregar seus dados. Recarregue a página.'; });
@@ -117,7 +119,9 @@
         if (fotoMudou) { dados.foto = foto || null; }
         var botao = $('salvar-perfil');
         botao.disabled = true;
+        var mudouFoto = fotoMudou;
         db.ref('alunos/' + usuario.uid).update(dados)
+            .then(function () { return atualizarPerfilTurma(dados.nome + ' ' + dados.sobrenome, mudouFoto); })
             .then(function () { fotoMudou = false; return C.atualizarDadosEmitidos(db, usuario.uid, dados); })
             .then(function () { return C.sincronizar(db, usuario.uid); })
             .then(function (r) {
@@ -131,6 +135,18 @@
             })
             .then(function () { botao.disabled = false; });
     });
+
+    // Aluno de turma: atualiza nome e foto na tela "Quem está estudando?"
+    function atualizarPerfilTurma(nomeCompleto, mudouFoto) {
+        if (!turma || !window.Turma) { return Promise.resolve(); }
+        var ref = db.ref('turmas/' + turma.turma + '/perfis/' + turma.perfil);
+        var miniatura = mudouFoto ? window.Turma.miniatura(foto) : Promise.resolve(null);
+        return miniatura.then(function (mini) {
+            var dados = { nome: nomeCompleto.trim() };
+            if (mudouFoto) { dados.foto = mini || null; }
+            return ref.update(dados);
+        }).catch(function (e) { console.warn('Perfil da turma:', e && e.message); });
+    }
 
     $('trocar-senha').addEventListener('click', function () {
         if (!usuario || !usuario.email) { return; }

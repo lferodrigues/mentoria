@@ -14,6 +14,8 @@
  *   /perguntas/{uid}/{id} = { nome, email, aulaId, aulaTitulo, texto, criadoEm, resposta, respondidaEm }
  *   /vandinho/{uid}/{id}  = { nome, email, pergunta, resposta, aulaId, aulaTitulo, criadoEm }  -> perguntas ao Vandinho I.A
  *   /site/{secao}/{campo} = "texto"              -> lido pelas páginas públicas
+ *   /turmas/{uid}  = { nome, email, limite, ativa, criadoEm, perfis: { p01..p40: { uid, nome, email, foto } } }
+ *                    -> turmas com login compartilhado (veja turma-comum.js)
  */
 (function () {
     'use strict';
@@ -170,7 +172,7 @@
     });
 
     // ---------- Menu lateral (abas) ----------
-    var ABAS = ['inicio', 'acompanhamento', 'aulas', 'modulos', 'certificado', 'site', 'alunos', 'perguntas'];
+    var ABAS = ['inicio', 'acompanhamento', 'aulas', 'modulos', 'certificado', 'site', 'alunos', 'turmas', 'perguntas'];
     var celular = window.matchMedia('(max-width: 900px)');
 
     function fecharMenuCelular() {
@@ -265,6 +267,7 @@
         iniciarSite();
         iniciarAlunos();
         iniciarConvites();
+        iniciarTurmas();
         iniciarPerguntas();
         iniciarAcompanhamento();
     }
@@ -741,6 +744,7 @@
                 el('td', { texto: a.email || '' }),
                 el('td', { texto: a.telefone || '' }),
                 el('td', { texto: a.cpf || '' }),
+                el('td', { texto: a.turma ? ((turmas[a.turma] || {}).nome || 'Turma') : '—' }),
                 el('td', { texto: n + ' / ' + visiveis.length }),
                 el('td', { classe: a.certificadoEm ? 'ok' : '', texto: cert })
             ]));
@@ -811,6 +815,156 @@
                 ]));
             });
         }, falhou);
+    }
+
+    // =====================================================================
+    // TURMAS (um login para até 40 alunos, cada um com o próprio perfil)
+    // =====================================================================
+    var turmas = {};
+    var turmasAbertas = {};
+
+    function iniciarTurmas() {
+        db.ref('turmas').on('value', function (s) { turmas = s.val() || {}; desenharTurmas(); desenharAlunos(); }, falhou);
+
+        $('#form-turma').addEventListener('submit', function (e) {
+            e.preventDefault();
+            var form = this;
+            var nome = $('#tu-nome').value.trim();
+            var email = $('#tu-email').value.trim().toLowerCase();
+            var senha = $('#tu-senha').value;
+            var limite = parseInt($('#tu-limite').value, 10);
+            if (!nome) { avisar('Dê um nome para a turma.', true); return; }
+            if (!(limite >= 1 && limite <= 40)) { avisar('As vagas vão de 1 a 40.', true); return; }
+            if (email === window.ADMIN_EMAIL) { avisar('Use outro e-mail: este é o do administrador.', true); return; }
+            var botao = form.querySelector('button[type="submit"]');
+            botao.disabled = true;
+            var app = obterAppCadastro();
+            app.auth().createUserWithEmailAndPassword(email, senha)
+                .catch(function (erro) {
+                    if (!erro || erro.code !== 'auth/email-already-in-use') { throw erro; }
+                    // Já existe conta com esse e-mail: com a senha certa, ela vira o login da turma
+                    return app.auth().signInWithEmailAndPassword(email, senha).catch(function () {
+                        throw { code: 'turma/email-em-uso' };
+                    });
+                })
+                .then(function (cred) {
+                    var uid = cred.user.uid;
+                    if (turmas[uid]) { throw { code: 'turma/ja-existe' }; }
+                    if (alunos[uid]) { throw { code: 'turma/eh-aluno' }; }
+                    return db.ref('turmas/' + uid).set({
+                        nome: nome,
+                        email: email,
+                        limite: limite,
+                        ativa: true,
+                        criadoEm: firebase.database.ServerValue.TIMESTAMP
+                    }).then(function () { turmasAbertas[uid] = true; });
+                })
+                .then(function () {
+                    form.reset();
+                    $('#tu-limite').value = 40;
+                    avisar('Turma "' + nome + '" criada. Login: ' + email);
+                })
+                .catch(function (erro) {
+                    var msgs = {
+                        'turma/email-em-uso': 'Esse e-mail já tem conta no site e a senha não confere. Use outro e-mail ou a senha atual dessa conta.',
+                        'turma/ja-existe': 'Esse e-mail já é o login de uma turma.',
+                        'turma/eh-aluno': 'Esse e-mail é de um aluno cadastrado. Use outro e-mail para a turma.',
+                        'auth/invalid-email': 'E-mail inválido.',
+                        'auth/weak-password': 'A senha precisa de pelo menos 6 caracteres.'
+                    };
+                    if (erro && msgs[erro.code]) { avisar(msgs[erro.code], true); } else { falhou(erro); }
+                })
+                .then(function () {
+                    app.auth().signOut().catch(function () {});
+                    botao.disabled = false;
+                });
+        });
+    }
+
+    function perfisDaTurma(t) {
+        var p = (t && t.perfis) || {};
+        return Object.keys(p).sort().map(function (k) { var v = p[k] || {}; v.chave = k; return v; });
+    }
+
+    function desenharTurmas() {
+        var caixa = $('#lista-turmas');
+        if (!caixa) { return; }
+        caixa.textContent = '';
+        var ids = Object.keys(turmas).sort(function (a, b) { return (turmas[a].nome || '').localeCompare(turmas[b].nome || ''); });
+        $('#total-turmas').textContent = ids.length;
+        if (!ids.length) { caixa.appendChild(el('p', { classe: 'dica', texto: 'Nenhuma turma ainda. Crie a primeira acima.' })); return; }
+        ids.forEach(function (uid) {
+            var t = turmas[uid] || {};
+            var perfis = perfisDaTurma(t);
+            var ativa = t.ativa !== false;
+            var aberta = !!turmasAbertas[uid];
+            var lista = null;
+            if (aberta) {
+                lista = el('ul', { classe: 'turma-perfis' });
+                if (!perfis.length) { lista.appendChild(el('li', {}, [el('span', { classe: 'dica', texto: 'Nenhum aluno entrou ainda.' })])); }
+                perfis.forEach(function (p) {
+                    var mini = el('span', { classe: 'mini' });
+                    if (p.foto) { mini.appendChild(el('img', { src: p.foto, alt: '' })); }
+                    else { mini.textContent = String(p.nome || '?').trim().split(/\s+/).map(function (x) { return x[0]; }).slice(0, 2).join('').toUpperCase(); }
+                    lista.appendChild(el('li', {}, [
+                        mini,
+                        el('span', { classe: 'dados' }, [el('strong', { texto: p.nome || '(sem nome)' }), el('span', { texto: p.email || '' })]),
+                        el('button', { classe: 'btn btn--perigo', type: 'button', texto: 'Remover', title: 'Remover da turma', onclick: function () { removerPerfil(uid, p); } })
+                    ]));
+                });
+            }
+            caixa.appendChild(el('div', { classe: 'turma' + (ativa ? '' : ' inativa') }, [
+                el('div', { classe: 'turma-topo' }, [
+                    el('h3', { texto: t.nome || 'Turma' }),
+                    el('span', { classe: 'etiqueta' + (ativa ? '' : ' ruim'), texto: ativa ? 'Ativa' : 'Desativada' })
+                ]),
+                el('div', { classe: 'turma-topo' }, [
+                    el('span', { classe: 'info', texto: 'Login: ' + (t.email || '') + ' · ' + perfis.length + ' de ' + (t.limite || 40) + ' alunos · criada em ' + dataHora(t.criadoEm) })
+                ]),
+                el('div', { classe: 'turma-acoes' }, [
+                    el('button', { classe: 'btn btn--sec', type: 'button', texto: (aberta ? 'Esconder alunos' : 'Ver alunos') + ' (' + perfis.length + ')', onclick: function () {
+                        turmasAbertas[uid] = !aberta; desenharTurmas();
+                    } }),
+                    el('button', { classe: 'btn btn--sec', type: 'button', texto: 'Alterar vagas', onclick: function () {
+                        var v = prompt('Quantas vagas esta turma deve ter? (de ' + Math.max(1, perfis.length) + ' a 40)', t.limite || 40);
+                        if (v === null) { return; }
+                        var n = parseInt(v, 10);
+                        if (!(n >= Math.max(1, perfis.length) && n <= 40)) { avisar('Número de vagas inválido.', true); return; }
+                        db.ref('turmas/' + uid + '/limite').set(n).then(function () { avisar('Vagas atualizadas.'); }).catch(falhou);
+                    } }),
+                    el('button', { classe: 'btn btn--sec', type: 'button', texto: ativa ? 'Desativar' : 'Ativar', onclick: function () {
+                        if (ativa && !confirm('Desativar a turma? O login da turma para de mostrar os perfis. Os alunos ainda podem entrar em /login com o e-mail e a senha deles.')) { return; }
+                        db.ref('turmas/' + uid + '/ativa').set(!ativa).then(function () { avisar(ativa ? 'Turma desativada.' : 'Turma ativada.'); }).catch(falhou);
+                    } }),
+                    el('button', { classe: 'btn btn--perigo', type: 'button', texto: 'Excluir turma', onclick: function () { excluirTurma(uid, t); } })
+                ]),
+                lista
+            ]));
+        });
+    }
+
+    function removerPerfil(uidTurma, p) {
+        if (!confirm('Remover ' + (p.nome || 'este aluno') + ' da turma?\n\nA vaga fica livre. O aluno não perde o progresso nem os certificados e ainda pode entrar em /login com o e-mail e a senha dele.')) { return; }
+        var mudancas = {};
+        mudancas['turmas/' + uidTurma + '/perfis/' + p.chave] = null;
+        if (p.uid && alunos[p.uid]) {
+            mudancas['alunos/' + p.uid + '/turma'] = null;
+            mudancas['alunos/' + p.uid + '/perfil'] = null;
+        }
+        db.ref().update(mudancas).then(function () { avisar('Aluno removido da turma.'); }).catch(falhou);
+    }
+
+    function excluirTurma(uidTurma, t) {
+        if (!confirm('Excluir a turma "' + (t.nome || '') + '"?\n\nOs alunos continuam com as contas, o progresso e os certificados, e entram em /login com o e-mail e a senha deles. O e-mail da turma deixa de abrir a escolha de perfis.')) { return; }
+        var mudancas = {};
+        mudancas['turmas/' + uidTurma] = null;
+        perfisDaTurma(t).forEach(function (p) {
+            if (p.uid && alunos[p.uid]) {
+                mudancas['alunos/' + p.uid + '/turma'] = null;
+                mudancas['alunos/' + p.uid + '/perfil'] = null;
+            }
+        });
+        db.ref().update(mudancas).then(function () { avisar('Turma excluída.'); }).catch(falhou);
     }
 
     // =====================================================================

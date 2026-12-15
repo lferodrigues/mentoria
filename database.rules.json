@@ -98,6 +98,64 @@
         "foto": {
           ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 150000"
         },
+        "turma": {
+          ".validate": "newData.isString() && newData.parent().child('perfil').isString() && root.child('turmas').child(newData.val()).child('perfis').child(newData.parent().child('perfil').val()).child('uid').val() === $uid"
+        },
+        "perfil": {
+          ".validate": "newData.isString() && newData.val().matches(/^p(0[1-9]|[1-3][0-9]|40)$/) && newData.parent().child('turma').isString()"
+        },
+        "$outro": {
+          ".validate": false
+        }
+      }
+    },
+    "turmas": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "$turma": {
+        ".read": "auth != null && auth.uid === $turma",
+        ".write": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+        ".validate": "newData.hasChildren(['nome', 'email', 'limite', 'criadoEm'])",
+        "nome": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100"
+        },
+        "email": {
+          ".validate": "newData.isString() && newData.val().length <= 200"
+        },
+        "limite": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 40"
+        },
+        "ativa": {
+          ".validate": "newData.isBoolean()"
+        },
+        "criadoEm": {
+          ".validate": "newData.isNumber()"
+        },
+        "perfis": {
+          "$perfil": {
+            ".write": "auth != null && auth.uid === $turma && !data.exists() && newData.exists() && root.child('turmas').child($turma).child('ativa').val() !== false",
+            ".validate": "$perfil.matches(/^p(0[1-9]|[1-3][0-9]|40)$/) && newData.hasChildren(['uid', 'nome', 'email'])",
+            "uid": {
+              ".validate": "newData.isString() && newData.val().length <= 128 && (!data.exists() || newData.val() === data.val())"
+            },
+            "nome": {
+              ".write": "auth != null && data.parent().child('uid').val() === auth.uid",
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+            },
+            "email": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "foto": {
+              ".write": "auth != null && data.parent().child('uid').val() === auth.uid",
+              ".validate": "newData.isString() && newData.val().beginsWith('data:image/') && newData.val().length <= 40000"
+            },
+            "criadoEm": {
+              ".validate": "newData.isNumber()"
+            },
+            "$outro": {
+              ".validate": false
+            }
+          }
+        },
         "$outro": {
           ".validate": false
         }

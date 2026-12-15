@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#0b0c0f">
+    <title>Quem está estudando? | Mentoria de Informática - Felipe Rodrigues</title>
+    <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="./Assets/css/turma.css">
+</head>
+
+<body>
+    <header class="t-topo">
+        <a class="t-marca" href="./"><img src="./Assets/img/logo.png" alt="" width="40" height="40"><span>Mentoria de Informática</span></a>
+        <button class="t-link" type="button" id="sair-turma" hidden>Sair da turma</button>
+    </header>
+
+    <main class="t-principal">
+        <p class="t-status" id="status" role="status">Carregando a turma...</p>
+
+        <section id="tela-perfis" hidden>
+            <h1>Quem está estudando?</h1>
+            <p class="t-sub"><span id="nome-turma"></span> · <span id="vagas"></span></p>
+            <ul class="t-grade" id="grade"></ul>
+            <p class="t-dica">Escolha o seu perfil e digite a <strong>sua</strong> senha. Primeira vez aqui? Clique em <strong>Novo aluno</strong>.</p>
+        </section>
+    </main>
+
+    <!-- Senha do perfil -->
+    <dialog class="t-janela" id="janela-senha">
+        <form method="dialog" id="form-senha" novalidate>
+            <button class="t-fechar" type="button" data-fechar aria-label="Fechar">×</button>
+            <div class="t-avatar t-avatar--medio" id="senha-avatar"></div>
+            <h2 id="senha-nome"></h2>
+            <p class="t-sub">Digite a senha do seu perfil para entrar.</p>
+            <label for="senha-perfil">Senha</label>
+            <div class="t-senha">
+                <input type="password" id="senha-perfil" autocomplete="current-password" required>
+                <button type="button" class="t-mostrar" data-mostrar="senha-perfil">Mostrar</button>
+            </div>
+            <p class="t-erro" id="erro-senha" role="alert"></p>
+            <button class="t-botao" type="submit" id="entrar-perfil"><span>Entrar</span></button>
+            <button class="t-link" type="button" id="esqueci-senha">Esqueci minha senha</button>
+            <p class="t-ok" id="ok-senha" role="status"></p>
+        </form>
+    </dialog>
+
+    <!-- Primeiro acesso: cadastro do perfil -->
+    <dialog class="t-janela t-janela--larga" id="janela-novo">
+        <form method="dialog" id="form-novo" novalidate>
+            <button class="t-fechar" type="button" data-fechar aria-label="Fechar">×</button>
+            <h2>Primeiro acesso</h2>
+            <p class="t-sub">Preencha os seus dados. Eles aparecem no seu certificado e são usados para o professor falar com você.</p>
+
+            <div class="t-foto">
+                <div class="t-avatar t-avatar--medio" id="novo-foto-previa">+</div>
+                <div>
+                    <label class="t-botao t-botao--sec" for="novo-foto">📷 Escolher foto (opcional)</label>
+                    <input type="file" id="novo-foto" accept="image/*" hidden>
+                    <button class="t-link" type="button" id="novo-foto-remover" hidden>Remover foto</button>
+                </div>
+            </div>
+
+            <div class="t-campos">
+                <label class="t-largo">Nome completo <input type="text" id="novo-nome" required maxlength="200" autocomplete="name"></label>
+                <label>CPF <input type="text" id="novo-cpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00"></label>
+                <label>WhatsApp <input type="text" id="novo-whatsapp" required maxlength="20" inputmode="tel" placeholder="(00) 00000-0000" autocomplete="tel"></label>
+                <label class="t-largo">E-mail <input type="email" id="novo-email" required maxlength="200" autocomplete="email" placeholder="seuemail@exemplo.com"></label>
+                <label>Crie uma senha <input type="password" id="novo-senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
+                <label>Repita a senha <input type="password" id="novo-senha2" required minlength="6" autocomplete="new-password"></label>
+            </div>
+            <p class="t-dica">Essa senha é só sua: ela protege o seu perfil dentro da turma.</p>
+            <p class="t-erro" id="erro-novo" role="alert"></p>
+            <button class="t-botao" type="submit" id="salvar-novo"><span>Criar meu perfil e entrar</span></button>
+        </form>
+    </dialog>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+    <script src="./Assets/js/firebase-config.js"></script>
+    <script src="./Assets/js/turma-comum.js"></script>
+    <script src="./Assets/js/turma.js"></script>
+    <script src="./Assets/js/sec.js"></script>
+</body>
+
+</html>

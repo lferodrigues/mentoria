@@ -2,6 +2,8 @@
  * menu-aluno.js
  * Ícone de menu no topo da área do aluno. Ao clicar mostra a foto, o nome e o e-mail
  * do aluno, com os atalhos: Aulas, Editar cadastro, Certificados e Sair.
+ * Aluno de turma (alunos/{uid}.turma) também vê "Trocar perfil", e "Sair" volta para a
+ * escolha de perfis da turma (/turma) em vez do login.
  * Uso: <div data-menu-aluno></div> no cabeçalho da página.
  */
 (function () {
@@ -60,6 +62,13 @@
     item('Aulas', '▶', './mentoria', 'mentoria');
     item('Editar cadastro', '✎', './perfil', 'perfil');
     item('Certificados', '🎓', './certificados', 'certificados');
+    var trocar = el('button', 'menu-item');
+    trocar.type = 'button';
+    trocar.setAttribute('role', 'menuitem');
+    trocar.hidden = true;
+    trocar.appendChild(el('span', 'menu-icone', '⇄'));
+    trocar.appendChild(document.createTextNode('Trocar perfil'));
+    painel.appendChild(trocar);
     var sair = el('button', 'menu-item menu-sair');
     sair.type = 'button';
     sair.setAttribute('role', 'menuitem');
@@ -78,9 +87,12 @@
     document.addEventListener('click', function (e) { if (!alvo.contains(e.target)) { abrir(false); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { abrir(false); } });
 
-    sair.addEventListener('click', function () {
-        firebase.auth().signOut().then(function () { window.location.href = './login'; });
-    });
+    var daTurma = false;
+    function sairDoPerfil() {
+        firebase.auth().signOut().then(function () { window.location.href = daTurma ? './turma' : './login'; });
+    }
+    sair.addEventListener('click', sairDoPerfil);
+    trocar.addEventListener('click', sairDoPerfil);
 
     function mostrar(usuario, aluno) {
         var n = ((aluno.nome || '') + ' ' + (aluno.sobrenome || '')).trim() || usuario.displayName || 'Aluno';
@@ -102,8 +114,19 @@
     firebase.auth().onAuthStateChanged(function (usuario) {
         if (!usuario) { return; }
         mostrar(usuario, {});
+        var conferiu = false;
         firebase.database().ref('alunos/' + usuario.uid).on('value', function (s) {
-            mostrar(usuario, s.val() || {});
+            var aluno = s.val() || {};
+            daTurma = !!aluno.turma;
+            trocar.hidden = !daTurma;
+            mostrar(usuario, aluno);
+            // Entrou com o e-mail da turma direto nas aulas: manda para a escolha de perfil
+            if (!s.exists() && !conferiu) {
+                conferiu = true;
+                firebase.database().ref('turmas/' + usuario.uid + '/nome').once('value').then(function (t) {
+                    if (t.exists()) { window.location.href = './turma'; }
+                }).catch(function () {});
+            }
         }, function () {});
     });
 })();
