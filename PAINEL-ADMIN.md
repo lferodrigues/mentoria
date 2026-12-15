@@ -135,6 +135,18 @@ Os botões "Continuar com Google" e "Continuar com Apple" ficam no login (`/logi
 - `/recuperacao` envia o link com o Firebase Auth (`sendPasswordResetEmail`) e mostra a tela para criar a senha nova (`confirmPasswordReset`).
 - Para o link do e-mail abrir a página do site (e não a página padrão do Firebase): **Authentication > Templates > Redefinição de senha > editar > Personalizar URL de ação** = `https://professorfeliperodrigues.com.br/recuperacao`. Ali também dá para mudar o idioma do e-mail para português.
 
+## Turmas (um login para até 40 alunos)
+
+Painel > **Cadastrar turma** (no menu lateral e no botão da tela Início): dê um nome, o número de vagas (até 40), o e-mail e a senha da turma.
+
+- Quem entra em `/login` com o e-mail da turma vai para `/turma`, a tela **"Quem está estudando?"** (escolha de perfil).
+- No primeiro acesso o aluno clica em **Novo aluno** e preenche nome completo, CPF, WhatsApp, e-mail, a própria senha e a foto (opcional).
+- Depois ele clica no perfil dele, digita a senha dele e faz o curso normalmente: progresso, certificados, perguntas e Vandinho ficam separados por aluno.
+- No menu do aluno aparece **Trocar perfil**, e **Sair** volta para a escolha de perfis. **Sair da turma** (no topo da tela de perfis) desconecta a turma do computador.
+- Cada perfil é uma conta normal com o e-mail do aluno: ele também pode entrar direto em `/login` e usar "Esqueci minha senha".
+- No painel: ver os alunos da turma, remover um aluno (a vaga fica livre; o aluno não perde nada), alterar vagas, desativar ou excluir a turma.
+- Banco: `/turmas/{uid da turma}` com `perfis/p01..p40`; o aluno tem `turma` e `perfil` em `/alunos/{uid}`. Publique o `database.rules.json` novo no Firebase.
+
 ## Acompanhar alunos
 
 No menu lateral (ou no botão da tela Início), **Acompanhar alunos** mostra:

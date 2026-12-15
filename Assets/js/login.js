@@ -3,7 +3,8 @@
  * Login dos alunos e do administrador.
  * 1) confere o "Não sou robô" (Cloudflare Turnstile) no servidor;
  * 2) entra com o Firebase Auth;
- * 3) o administrador vai para o painel, os alunos para as aulas.
+ * 3) o administrador vai para o painel, os alunos para as aulas e o e-mail de uma turma
+ *    para a escolha de perfil (/turma, veja turma-comum.js).
  * Também tem "Continuar com Google / Apple" (login-social.js). Uma conta nova criada
  * pelo Google/Apple sem matrícula é apagada na hora: o cadastro é feito pelo link do professor.
  */
@@ -17,6 +18,14 @@
     var senha = document.getElementById('password');
 
     document.getElementById('ano').textContent = new Date().getFullYear();
+
+    // Computador com a turma conectada (aluno saiu do perfil): volta para a escolha de perfis
+    if (window.Turma) {
+        var pararTurma = window.Turma.app().auth().onAuthStateChanged(function (u) {
+            pararTurma();
+            if (u) { window.location.replace('./turma'); }
+        });
+    }
     window.Verificacao.iniciar('#turnstile');
 
     document.getElementById('mostrar-senha').addEventListener('click', function () {
@@ -67,7 +76,15 @@
         carregando(true);
         window.Verificacao.verificar()
             .then(function () { return firebase.auth().signInWithEmailAndPassword(em, senha.value); })
-            .then(function (cred) { destino(cred.user); })
+            .then(function (cred) {
+                var ehAdmin = (cred.user.email || '').toLowerCase() === window.ADMIN_EMAIL;
+                if (ehAdmin || !window.Turma) { return destino(cred.user); }
+                // E-mail de turma: guarda a sessão da turma e abre a escolha de perfil
+                return window.Turma.ehTurma(firebase.database(), cred.user.uid).then(function (turma) {
+                    if (!turma) { return destino(cred.user); }
+                    return window.Turma.entrarComoTurma(em, senha.value).then(function () { window.location.href = './turma'; });
+                });
+            })
             .catch(function (falha) {
                 carregando(false);
                 if (falha && falha.code) {

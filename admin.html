@@ -72,6 +72,7 @@
                         <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Alunos</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                         <div class="sb-sub"><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-link-cadastro">Link de cadastro</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-cadastrar-aluno">Cadastrar aluno</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-alunos-cadastrados">Alunos cadastrados</a></div>
                     </div>
+                    <a href="#turmas" class="sb-item" data-aba="turmas"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg><span>Cadastrar turma</span></a>
                     <div class="sb-grupo" data-grupo="perguntas">
                         <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M10 9.2a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3"/><path d="M12 14h.01"/></svg><span>Perguntas</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                         <div class="sb-sub"><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-perguntas">Perguntas dos alunos</a><a href="#perguntas" class="sb-subitem" data-aba="perguntas" data-alvo="card-comentarios">Comentários nas aulas</a><a href="#acompanhamento" class="sb-subitem" data-aba="acompanhamento" data-alvo="card-vandinho-recentes">Perguntas ao Vandinho</a></div>
@@ -114,7 +115,10 @@
                         <h1>Felipe Rodrigues</h1>
                         <p class="inicio-sub">Mentoria de Informática</p>
                         <p class="inicio-desc">Painel de controle do curso online</p>
-                        <a href="#acompanhamento" class="btn inicio-botao" data-ir-aba="acompanhamento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg> Acompanhar alunos</a>
+                        <div class="inicio-botoes">
+                            <a href="#acompanhamento" class="btn inicio-botao" data-ir-aba="acompanhamento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg> Acompanhar alunos</a>
+                            <a href="#turmas" class="btn inicio-botao" data-ir-aba="turmas" id="botao-cadastrar-turma"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg> Cadastrar turma</a>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -277,6 +281,26 @@
             </section>
 
             <!-- ---------- ABA: ALUNOS ---------- -->
+            <!-- ---------- TURMAS ---------- -->
+            <section id="aba-turmas" role="tabpanel" hidden>
+                <div class="cartao" id="card-criar-turma">
+                    <h2>Criar turma</h2>
+                    <p class="dica" style="margin-bottom:12px">Uma turma tem um e-mail e uma senha só, usados por até 40 alunos. Quem entra com esse e-mail vê a tela "Quem está estudando?": no primeiro acesso cada aluno clica em <strong>Novo aluno</strong> e preenche nome completo, CPF, WhatsApp, e-mail, a própria senha e a foto (opcional). Depois ele clica no próprio perfil, digita a senha dele e faz o curso normalmente, com progresso e certificado próprios.</p>
+                    <form id="form-turma" class="grade-campos">
+                        <div><label for="tu-nome">Nome da turma</label><input type="text" id="tu-nome" required maxlength="100" placeholder="Ex.: Turma Escola X - manhã"></div>
+                        <div><label for="tu-limite">Vagas (máximo 40)</label><input type="number" id="tu-limite" required min="1" max="40" value="40"></div>
+                        <div><label for="tu-email">E-mail de login da turma</label><input type="email" id="tu-email" required maxlength="200" placeholder="turma@exemplo.com"></div>
+                        <div><label for="tu-senha">Senha da turma (mínimo 6 caracteres)</label><input type="text" id="tu-senha" required minlength="6"></div>
+                        <div class="largo"><button class="btn" type="submit">Criar turma</button></div>
+                    </form>
+                    <p class="dica" style="margin-top:10px">Se o e-mail já tiver uma conta no site, digite a senha atual dela: a conta vira o login da turma. Use de preferência um e-mail real (assim dá para trocar a senha da turma em "Esqueci minha senha"). Você continua logado no painel.</p>
+                </div>
+                <div class="cartao" id="card-turmas">
+                    <h2>Turmas (<span id="total-turmas">0</span>)</h2>
+                    <div id="lista-turmas" class="lista-turmas"></div>
+                </div>
+            </section>
+
             <section id="aba-alunos" role="tabpanel" hidden>
                 <div class="cartao" id="card-link-cadastro">
                     <h2>Link de cadastro</h2>
@@ -323,7 +347,7 @@
                     <h2>Alunos cadastrados (<span id="total-alunos">0</span>)</h2>
                     <div class="tabela-rolagem">
                         <table class="tabela">
-                            <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF</th><th>Aulas concluídas</th><th>Certificado</th></tr></thead>
+                            <thead><tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>CPF</th><th>Turma</th><th>Aulas concluídas</th><th>Certificado</th></tr></thead>
                             <tbody id="lista-alunos"></tbody>
                         </table>
                     </div>

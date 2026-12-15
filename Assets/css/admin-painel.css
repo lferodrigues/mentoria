@@ -76,7 +76,7 @@ h1, h2, h3 { color: var(--branco); line-height: 1.2; }
 
 label { display: block; font-weight: 600; color: var(--branco); margin-bottom: 6px; font-size: 14px; }
 
-input[type=text], input[type=email], input[type=password], input[type=url], textarea {
+input[type=text], input[type=email], input[type=password], input[type=url], input[type=number], textarea {
     width: 100%;
     padding: 10px 12px;
     border-radius: 10px;
@@ -502,3 +502,22 @@ button.ac-num:hover { border-color: var(--ciano); }
 @media (max-width: 1100px) { .ac-det-grade { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .lista-topo .ac-campo { flex: 1 1 100%; } }
 input.ac-campo { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--borda); background: var(--fundo-2); color: var(--branco); font: 15px var(--fonte); }
+
+/* Turmas */
+.lista-turmas { display: flex; flex-direction: column; gap: 12px; }
+.turma { border: 1px solid var(--borda); border-radius: 12px; padding: 14px 16px; }
+.turma.inativa { opacity: .6; }
+.turma-topo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.turma-topo h3 { font-size: 16px; margin: 0; flex: 1; min-width: 180px; }
+.turma-topo .info { color: var(--suave); font-size: 13px; }
+.turma-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.turma-perfis { list-style: none; margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.turma-perfis li { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px; background: rgba(255, 255, 255, .03); }
+.turma-perfis .mini { width: 36px; height: 36px; border-radius: 8px; flex: none; display: grid; place-items: center; overflow: hidden; background: var(--ciano); color: #1a1300; font-weight: 700; font-size: 13px; }
+.turma-perfis .mini img { width: 100%; height: 100%; object-fit: cover; }
+.turma-perfis .dados { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+.turma-perfis .dados strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.turma-perfis .dados span { color: var(--suave); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.turma-perfis button { padding: 4px 8px; font-size: 12px; }
+.inicio-botoes { display: flex; gap: 12px; flex-wrap: wrap; }
+@media (max-width: 900px) { .inicio-botoes { justify-content: center; } }
