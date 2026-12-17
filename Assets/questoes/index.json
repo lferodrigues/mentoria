@@ -1,0 +1,257 @@
+{
+ "titulo": "4.500 Questões de Informática",
+ "temas": [
+  {
+   "id": 1,
+   "nome": "Questões Gerais",
+   "arquivo": "01.json",
+   "total": 30,
+   "ce": 0,
+   "de": 1,
+   "ate": 30
+  },
+  {
+   "id": 2,
+   "nome": "Hardware e Software",
+   "arquivo": "02.json",
+   "total": 33,
+   "ce": 0,
+   "de": 31,
+   "ate": 63
+  },
+  {
+   "id": 3,
+   "nome": "Windows, Arquivos e Pastas",
+   "arquivo": "03.json",
+   "total": 44,
+   "ce": 0,
+   "de": 64,
+   "ate": 107
+  },
+  {
+   "id": 4,
+   "nome": "Microsoft Word e Edição de Textos",
+   "arquivo": "04.json",
+   "total": 31,
+   "ce": 0,
+   "de": 108,
+   "ate": 138
+  },
+  {
+   "id": 5,
+   "nome": "Microsoft Excel e Planilhas",
+   "arquivo": "05.json",
+   "total": 37,
+   "ce": 0,
+   "de": 139,
+   "ate": 175
+  },
+  {
+   "id": 6,
+   "nome": "Microsoft PowerPoint",
+   "arquivo": "06.json",
+   "total": 15,
+   "ce": 0,
+   "de": 176,
+   "ate": 190
+  },
+  {
+   "id": 7,
+   "nome": "Internet e Navegadores",
+   "arquivo": "07.json",
+   "total": 19,
+   "ce": 0,
+   "de": 191,
+   "ate": 209
+  },
+  {
+   "id": 8,
+   "nome": "E-mail, Nuvem e Colaboração",
+   "arquivo": "08.json",
+   "total": 15,
+   "ce": 0,
+   "de": 210,
+   "ate": 224
+  },
+  {
+   "id": 9,
+   "nome": "Segurança da Informação e LGPD",
+   "arquivo": "09.json",
+   "total": 20,
+   "ce": 0,
+   "de": 225,
+   "ate": 244
+  },
+  {
+   "id": 10,
+   "nome": "Inteligência Artificial",
+   "arquivo": "10.json",
+   "total": 6,
+   "ce": 0,
+   "de": 245,
+   "ate": 250
+  },
+  {
+   "id": 11,
+   "nome": "Redes de Computadores",
+   "arquivo": "11.json",
+   "total": 522,
+   "ce": 155,
+   "de": 251,
+   "ate": 772
+  },
+  {
+   "id": 12,
+   "nome": "Segurança da Informação",
+   "arquivo": "12.json",
+   "total": 284,
+   "ce": 105,
+   "de": 773,
+   "ate": 1056
+  },
+  {
+   "id": 13,
+   "nome": "Programação em Python",
+   "arquivo": "13.json",
+   "total": 1206,
+   "ce": 141,
+   "de": 1057,
+   "ate": 2262
+  },
+  {
+   "id": 14,
+   "nome": "Algoritmos e Estruturas de Dados",
+   "arquivo": "14.json",
+   "total": 185,
+   "ce": 36,
+   "de": 2263,
+   "ate": 2447
+  },
+  {
+   "id": 15,
+   "nome": "Banco de Dados",
+   "arquivo": "15.json",
+   "total": 310,
+   "ce": 65,
+   "de": 2448,
+   "ate": 2757
+  },
+  {
+   "id": 16,
+   "nome": "Sistemas Operacionais",
+   "arquivo": "16.json",
+   "total": 272,
+   "ce": 90,
+   "de": 2758,
+   "ate": 3029
+  },
+  {
+   "id": 17,
+   "nome": "Hardware e Periféricos",
+   "arquivo": "17.json",
+   "total": 103,
+   "ce": 33,
+   "de": 3030,
+   "ate": 3132
+  },
+  {
+   "id": 18,
+   "nome": "Sistemas de Numeração e Unidades",
+   "arquivo": "18.json",
+   "total": 140,
+   "ce": 0,
+   "de": 3133,
+   "ate": 3272
+  },
+  {
+   "id": 19,
+   "nome": "Arquivos e Formatos",
+   "arquivo": "19.json",
+   "total": 90,
+   "ce": 30,
+   "de": 3273,
+   "ate": 3362
+  },
+  {
+   "id": 20,
+   "nome": "Excel e Word: Funções e Recursos",
+   "arquivo": "20.json",
+   "total": 457,
+   "ce": 68,
+   "de": 3363,
+   "ate": 3819
+  },
+  {
+   "id": 21,
+   "nome": "Internet e Web",
+   "arquivo": "21.json",
+   "total": 178,
+   "ce": 58,
+   "de": 3820,
+   "ate": 3997
+  },
+  {
+   "id": 22,
+   "nome": "Nuvem, Virtualização e DevOps",
+   "arquivo": "22.json",
+   "total": 93,
+   "ce": 34,
+   "de": 3998,
+   "ate": 4090
+  },
+  {
+   "id": 23,
+   "nome": "Engenharia de Software",
+   "arquivo": "23.json",
+   "total": 70,
+   "ce": 22,
+   "de": 4091,
+   "ate": 4160
+  },
+  {
+   "id": 24,
+   "nome": "Inteligência Artificial e Dados",
+   "arquivo": "24.json",
+   "total": 90,
+   "ce": 27,
+   "de": 4161,
+   "ate": 4250
+  },
+  {
+   "id": 25,
+   "nome": "IA Generativa e Generalista",
+   "arquivo": "25.json",
+   "total": 100,
+   "ce": 27,
+   "de": 4251,
+   "ate": 4350
+  },
+  {
+   "id": 26,
+   "nome": "Canva",
+   "arquivo": "26.json",
+   "total": 50,
+   "ce": 15,
+   "de": 4351,
+   "ate": 4400
+  },
+  {
+   "id": 27,
+   "nome": "Photoshop",
+   "arquivo": "27.json",
+   "total": 50,
+   "ce": 15,
+   "de": 4401,
+   "ate": 4450
+  },
+  {
+   "id": 28,
+   "nome": "Power BI",
+   "arquivo": "28.json",
+   "total": 50,
+   "ce": 13,
+   "de": 4451,
+   "ate": 4500
+  }
+ ]
+}

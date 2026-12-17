@@ -1,7 +1,7 @@
 /*
  * menu-aluno.js
  * Ícone de menu no topo da área do aluno. Ao clicar mostra a foto, o nome e o e-mail
- * do aluno, com os atalhos: Aulas, Editar cadastro, Certificados e Sair.
+ * do aluno, com os atalhos: Aulas, Questões, Editar cadastro, Certificados e Sair.
  * Aluno de turma (alunos/{uid}.turma) também vê "Trocar perfil", e "Sair" volta para a
  * escolha de perfis da turma (/turma) em vez do login.
  * Uso: <div data-menu-aluno></div> no cabeçalho da página.
@@ -60,6 +60,7 @@
         return a;
     }
     item('Aulas', '▶', './mentoria', 'mentoria');
+    item('Questões', '✍', './questoes', 'questoes');
     item('Editar cadastro', '✎', './perfil', 'perfil');
     item('Certificados', '🎓', './certificados', 'certificados');
     var trocar = el('button', 'menu-item');
