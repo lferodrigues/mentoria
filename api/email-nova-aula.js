@@ -1,10 +1,10 @@
 /*
  * POST /api/email-nova-aula  { titulos: ["Aula 31 - ..."] }   (só o administrador)
- * Envia para todos os alunos cadastrados (/alunos) o aviso de aula nova.
+ * Envia para todos os alunos cadastrados (/alunos e cada perfil das turmas, nunca o e-mail da turma) o aviso de aula nova.
  * A lista de alunos é lida com o próprio token do administrador (as regras do banco permitem).
  */
 'use strict';
-const { preparar, corpo, exigirAdmin, chamarResend, remetente, esc, modeloEmail, DATABASE_URL, SITE_URL } = require('./_comum');
+const { preparar, corpo, exigirAdmin, chamarResend, remetente, esc, modeloEmail, destinatariosAlunos, SITE_URL } = require('./_comum');
 
 module.exports = async (req, res) => {
     if (preparar(req, res)) { return; }
@@ -13,18 +13,12 @@ module.exports = async (req, res) => {
     const titulos = (corpo(req).titulos || []).map((t) => String(t).trim()).filter(Boolean).slice(0, 50);
     if (!titulos.length) { return res.status(400).json({ ok: false, erro: 'Informe o título da aula.' }); }
 
-    let alunos;
+    let destinos;
     try {
-        const r = await fetch(DATABASE_URL + '/alunos.json?auth=' + encodeURIComponent(token));
-        if (!r.ok) { throw new Error('status ' + r.status); }
-        alunos = (await r.json()) || {};
+        destinos = await destinatariosAlunos(token); // alunos + perfis das turmas, sem o e-mail da turma
     } catch (e) {
         return res.status(502).json({ ok: false, erro: 'Não foi possível ler a lista de alunos.' });
     }
-    const vistos = new Set();
-    const destinos = Object.values(alunos)
-        .map((a) => ({ email: String((a && a.email) || '').trim().toLowerCase(), nome: (a && a.nome) || '' }))
-        .filter((a) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email) && !vistos.has(a.email) && vistos.add(a.email));
     if (!destinos.length) { return res.status(200).json({ ok: true, enviados: 0 }); }
 
     const linkAulas = SITE_URL + '/login';

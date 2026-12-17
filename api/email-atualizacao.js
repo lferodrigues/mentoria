@@ -1,7 +1,7 @@
 /*
  * POST /api/email-atualizacao   (só o administrador)
  *   { assunto, titulo, mensagem, botaoTexto, botaoLink, teste, previa }
- * Envia para todos os alunos cadastrados (/alunos) o aviso de uma atualização do site,
+ * Envia para todos os alunos cadastrados (/alunos e cada perfil das turmas, nunca o e-mail da turma) o aviso de uma atualização do site,
  * pelo Resend, no máximo EMAILS_POR_DIA (padrão 50) por dia: os primeiros 50 saem na hora
  * e os outros ficam agendados no próprio Resend (scheduled_at) para os dias seguintes.
  * Ex.: 120 alunos = 50 hoje, 50 amanhã e 20 depois de amanhã. O Resend agenda até 30 dias.
@@ -12,7 +12,7 @@
  * com "- " viram lista, **texto** fica em negrito e {nome} vira o primeiro nome do aluno.
  */
 'use strict';
-const { preparar, corpo, exigirAdmin, verificarToken, chamarResend, remetente, esc, modeloEmail, DATABASE_URL, SITE_URL, ADMIN_EMAIL } = require('./_comum');
+const { preparar, corpo, exigirAdmin, verificarToken, chamarResend, remetente, esc, modeloEmail, destinatariosAlunos, SITE_URL, ADMIN_EMAIL } = require('./_comum');
 
 const POR_DIA = Math.max(1, Math.min(100, Number(process.env.EMAILS_POR_DIA) || 50));
 const MAX_DIAS = 30; // limite de agendamento do Resend
@@ -71,18 +71,11 @@ module.exports = async (req, res) => {
         const quem = await verificarToken(token);
         destinos = [{ email: String(quem.email || ADMIN_EMAIL).toLowerCase(), nome: 'Felipe' }];
     } else {
-        let alunos;
         try {
-            const r = await fetch(DATABASE_URL + '/alunos.json?auth=' + encodeURIComponent(token));
-            if (!r.ok) { throw new Error('status ' + r.status); }
-            alunos = (await r.json()) || {};
+            destinos = await destinatariosAlunos(token); // alunos + perfis das turmas, sem o e-mail da turma
         } catch (e) {
             return res.status(502).json({ ok: false, erro: 'Não foi possível ler a lista de alunos.' });
         }
-        const vistos = new Set();
-        destinos = Object.values(alunos)
-            .map((a) => ({ email: String((a && a.email) || '').trim().toLowerCase(), nome: primeiroNome(a && a.nome) }))
-            .filter((a) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(a.email) && !vistos.has(a.email) && vistos.add(a.email));
     }
     const montar = (d) => ({
         from: remetente(),
