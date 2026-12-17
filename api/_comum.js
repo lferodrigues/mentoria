@@ -93,6 +93,36 @@ async function exigirAdmin(req, res) {
     }
 }
 
+// ---------- Lista de quem recebe os e-mails para todos os alunos ----------
+// Junta os alunos (/alunos) com os perfis das turmas (/turmas/{uid}/perfis, cada um com o e-mail
+// da própria pessoa) e tira o login compartilhado da turma: o e-mail da turma nunca recebe aviso.
+// E-mails repetidos contam uma vez. Lido com o token do administrador (as regras permitem).
+function emailValido(e) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e); }
+
+async function destinatariosAlunos(token) {
+    const ler = async (caminho) => {
+        const r = await fetch(DATABASE_URL + '/' + caminho + '.json?auth=' + encodeURIComponent(token));
+        if (!r.ok) { throw new Error('status ' + r.status); }
+        return (await r.json()) || {};
+    };
+    const [alunos, turmas] = await Promise.all([ler('alunos'), ler('turmas').catch(() => ({}))]);
+    const emailsTurma = new Set(), lista = [];
+    Object.keys(turmas).forEach((uid) => {
+        const t = turmas[uid] || {};
+        if (t.email) { emailsTurma.add(String(t.email).trim().toLowerCase()); }
+        Object.values(t.perfis || {}).forEach((p) => lista.push({ uid: p && p.uid, email: p && p.email, nome: p && p.nome }));
+    });
+    Object.keys(alunos).forEach((uid) => {
+        if (turmas[uid]) { return; } // conta que é o login de uma turma
+        const a = alunos[uid] || {};
+        lista.push({ uid, email: a.email, nome: a.nome });
+    });
+    const vistos = new Set();
+    return lista
+        .map((a) => ({ email: String(a.email || '').trim().toLowerCase(), nome: String(a.nome || '').trim().split(/\s+/)[0] || '' }))
+        .filter((a) => emailValido(a.email) && !emailsTurma.has(a.email) && !vistos.has(a.email) && vistos.add(a.email));
+}
+
 // ---------- Resend ----------
 function remetente() {
     return process.env.EMAIL_REMETENTE || 'Prof. Felipe Rodrigues <contato@professorfeliperodrigues.com.br>';
@@ -175,5 +205,5 @@ function modeloEmail(titulo, corpoHtml, botaoTexto, botaoLink) {
 
 module.exports = {
     DATABASE_URL, ADMIN_EMAIL, SITE_URL,
-    preparar, corpo, verificarToken, exigirAdmin, chamarResend, remetente, esc, modeloEmail, htmlParaTexto
+    preparar, corpo, verificarToken, exigirAdmin, chamarResend, remetente, esc, modeloEmail, htmlParaTexto, destinatariosAlunos
 };

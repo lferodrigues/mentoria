@@ -340,16 +340,27 @@
 
         db.ref('atualizacoes/extras').on('value', function (s) { extras = s.val() || {}; desenhar(); }, function () { /* regras ainda não publicadas */ });
         db.ref('atualizacoes/envios').on('value', function (s) { envios = s.val() || {}; desenhar(); }, function () { /* idem */ });
-        // Total de alunos com e-mail (mesma regra da API: e-mails repetidos contam uma vez)
-        db.ref('alunos').on('value', function (s) {
-            var vistos = {};
-            s.forEach(function (c) {
-                var e = String((c.val() || {}).email || '').trim().toLowerCase();
+        // Total de quem recebe (mesma regra da API): alunos + perfis das turmas, sem o e-mail da turma,
+        // e-mails repetidos contam uma vez
+        var alunosDb = null, turmasDb = {};
+        function contar() {
+            if (!alunosDb) { return; }
+            var turmaEmails = {}, vistos = {}, add = function (e) {
+                e = String(e || '').trim().toLowerCase();
                 if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) { vistos[e] = true; }
+            };
+            Object.keys(turmasDb).forEach(function (uid) {
+                var t = turmasDb[uid] || {};
+                if (t.email) { turmaEmails[String(t.email).trim().toLowerCase()] = true; }
+                Object.keys(t.perfis || {}).forEach(function (k) { add((t.perfis[k] || {}).email); });
             });
+            Object.keys(alunosDb).forEach(function (uid) { if (!turmasDb[uid]) { add((alunosDb[uid] || {}).email); } });
+            Object.keys(turmaEmails).forEach(function (e) { delete vistos[e]; });
             totalAlunos = Object.keys(vistos).length;
             if (atual && !$('#atm-editor').hidden) { mostrarPlano(); }
-        }, function () { totalAlunos = null; });
+        }
+        db.ref('alunos').on('value', function (s) { alunosDb = s.val() || {}; contar(); }, function () { totalAlunos = null; });
+        db.ref('turmas').on('value', function (s) { turmasDb = s.val() || {}; contar(); }, function () {});
 
         iniciarFormNova();
         ['#atm-assunto', '#atm-titulo-email', '#atm-mensagem', '#atm-botao', '#atm-link'].forEach(function (s) {
