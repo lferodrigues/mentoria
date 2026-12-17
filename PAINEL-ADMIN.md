@@ -190,3 +190,12 @@ Na Vercel > Project > Settings > Environment Variables (depois, faça um Redeplo
   usa a voz disponível mais grave. O botão 🔊 no topo do chat liga/desliga a leitura automática e cada
   resposta tem o botão "Ouvir".
 - O Vandinho responde no mesmo idioma em que o aluno escreveu ou falou.
+
+## Novas atualizações (avisar os alunos por e-mail)
+
+Em **/admin#atualizacoes** (botão "Novas atualizações" no Início e no menu) aparece tudo o que entrou no ar no site. Clique numa atualização para abrir o pop-up: edite o assunto, o título, a mensagem e o botão, veja a prévia, mande um teste para você e depois envie para todos os alunos.
+
+- O envio é feito pelo **Resend**, no máximo **50 e-mails por dia**: os primeiros 50 alunos recebem na hora e os outros ficam agendados no próprio Resend para os dias seguintes, no mesmo horário (100 alunos = 2 dias). Para mudar o limite, crie a variável `EMAILS_POR_DIA` na Vercel. O Resend agenda até 30 dias, então o máximo é 1.500 alunos por envio.
+- Os e-mails agendados aparecem no painel do Resend (Emails > Scheduled), onde dá para cancelar.
+- A lista do site fica em `Assets/dados/atualizacoes.json`. Novidades suas (que não vieram com uma versão do site) entram pelo botão "+ Registrar atualização" e ficam no Firebase em `/atualizacoes/extras`. O histórico de envios fica em `/atualizacoes/envios`.
+- Precisa publicar as regras novas do banco (`database.rules.json`, nó `atualizacoes`).

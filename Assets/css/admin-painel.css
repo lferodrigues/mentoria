@@ -521,3 +521,89 @@ input.ac-campo { padding: 10px 12px; border-radius: 10px; border: 1px solid var(
 .turma-perfis button { padding: 4px 8px; font-size: 12px; }
 .inicio-botoes { display: flex; gap: 12px; flex-wrap: wrap; }
 @media (max-width: 900px) { .inicio-botoes { justify-content: center; } }
+
+/* ---------- Novas atualizações (lista + pop-up de e-mail) ---------- */
+.sb-item .sb-contador { flex: 0 0 auto; margin-left: auto; width: auto; }
+.sb-contador {
+    display: inline-block; min-width: 20px; padding: 0 6px; border-radius: 10px;
+    background: var(--perigo); color: #fff; font-size: 12px; line-height: 20px; text-align: center; font-weight: 700;
+}
+.inicio-botao .sb-contador { margin-left: 2px; }
+.at-nova { border: 1px dashed var(--borda); border-radius: 12px; padding: 16px; margin-bottom: 16px; background: var(--fundo-2); }
+.at-lista { display: grid; gap: 10px; }
+.at-item {
+    display: grid; grid-template-columns: 92px 1fr auto; gap: 16px; align-items: center; width: 100%;
+    text-align: left; font: inherit; color: inherit; cursor: pointer;
+    background: var(--fundo-2); border: 1px solid var(--borda); border-left: 3px solid var(--ciano);
+    border-radius: 12px; padding: 14px 16px; transition: border-color .15s, transform .15s;
+}
+.at-item:hover, .at-item:focus-visible { border-color: var(--ciano); transform: translateY(-1px); outline: none; }
+.at-item.enviado { border-left-color: var(--ok); }
+.at-data { color: var(--suave); font-size: 13px; font-weight: 600; }
+.at-textos { display: grid; gap: 4px; min-width: 0; }
+.at-textos strong { color: var(--branco); font-size: 16px; }
+.at-resumo { color: var(--suave); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.at-etiquetas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.etiqueta.at-pendente { background: rgba(232, 177, 48, .14); color: var(--ciano); }
+.etiqueta.at-neutra { background: rgba(255, 255, 255, .06); color: var(--suave); }
+.at-acao { font-weight: 700; font-size: 14px; color: var(--ciano); white-space: nowrap; }
+.at-item.enviado .at-acao { color: var(--suave); }
+@media (max-width: 700px) {
+    .at-item { grid-template-columns: 1fr; gap: 6px; }
+}
+
+body.com-modal { overflow: hidden; }
+.at-modal {
+    position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
+    background: rgba(0, 0, 0, .72); backdrop-filter: blur(4px); animation: at-surgir .18s ease-out;
+}
+@keyframes at-surgir { from { opacity: 0; } to { opacity: 1; } }
+.at-modal-caixa {
+    position: relative; width: min(1100px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+    background: var(--painel); border: 1px solid rgba(232, 177, 48, .35); border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(232, 177, 48, .08) inset;
+}
+.atm-topo {
+    display: flex; align-items: flex-start; gap: 16px; padding: 20px 24px;
+    border-bottom: 1px solid var(--borda);
+    background: linear-gradient(135deg, rgba(232, 177, 48, .14), transparent 60%);
+}
+.atm-topo > div { flex: 1; }
+.atm-selo { display: inline-block; font-size: 12px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ciano); font-weight: 700; margin-bottom: 4px; }
+.atm-topo h2 { font-family: 'Montserrat', var(--fonte); font-size: 22px; }
+.atm-x { background: transparent; border: 1px solid var(--borda); color: var(--texto); width: 38px; height: 38px; border-radius: 10px; font-size: 24px; line-height: 1; cursor: pointer; }
+.atm-x:hover { border-color: var(--ciano); color: var(--branco); }
+.atm-corpo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 22px; padding: 20px 24px; }
+.atm-form label { margin-top: 12px; }
+.atm-form label:first-of-type { margin-top: 0; }
+.atm-form .dica { margin-top: 6px; }
+.atm-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.atm-aviso { border: 1px solid rgba(232, 177, 48, .4); background: rgba(232, 177, 48, .1); color: var(--branco); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-bottom: 14px; }
+.atm-previa { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.atm-previa-topo { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--suave); }
+.atm-previa-topo strong { color: var(--branco); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.atm-previa iframe { width: 100%; flex: 1; min-height: 440px; border: 1px solid var(--borda); border-radius: 12px; background: #040c22; }
+.atm-cronograma { margin: 0 24px; padding: 12px 14px; border-radius: 10px; background: var(--fundo-2); border: 1px solid var(--borda); font-size: 14px; display: grid; gap: 6px; }
+.atm-cronograma.resultado { margin: 24px; border-color: rgba(61, 220, 151, .4); }
+.atm-cronograma.resultado strong { color: var(--ok); font-size: 18px; }
+.atm-cronograma.com-erro { border-color: rgba(255, 93, 108, .45); }
+.atm-dias { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
+.atm-dias li { padding: 4px 10px; border-radius: 20px; background: rgba(61, 220, 151, .12); color: var(--ok); font-size: 13px; }
+.atm-dias li.falhou { background: rgba(255, 93, 108, .12); color: var(--perigo); }
+.atm-rodape { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 16px 24px 20px; }
+.atm-confirmar { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(9, 9, 11, .82); border-radius: 18px; padding: 20px; }
+.atm-confirmar-caixa { max-width: 460px; background: var(--fundo-2); border: 1px solid rgba(232, 177, 48, .45); border-radius: 14px; padding: 22px; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+.atm-confirmar-caixa h3 { font-size: 20px; margin-bottom: 8px; }
+.atm-confirmar-caixa p { margin-bottom: 16px; }
+.atm-confirmar-botoes { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 900px) {
+    .atm-corpo { grid-template-columns: 1fr; }
+    .atm-previa iframe { min-height: 380px; }
+}
+@media (max-width: 560px) {
+    .at-modal { padding: 0; }
+    .at-modal-caixa { max-height: 100vh; height: 100%; border-radius: 0; }
+    .atm-dupla { grid-template-columns: 1fr; }
+    .atm-rodape .btn { flex: 1 1 100%; }
+    .atm-rodape .topo-espaco { display: none; }
+}

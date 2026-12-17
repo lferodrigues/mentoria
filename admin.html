@@ -68,6 +68,7 @@
                         <div class="sb-sub"><a href="#aulas" class="sb-subitem" data-aba="aulas">Vídeo aulas</a><a href="#modulos" class="sb-subitem" data-aba="modulos">Módulos</a></div>
                     </div>
                     <a href="#acompanhamento" class="sb-item" data-aba="acompanhamento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg><span>Acompanhar alunos</span></a>
+                    <a href="#atualizacoes" class="sb-item" data-aba="atualizacoes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13V11l13-6v14L4 13z"/><path d="M8 14.5V19h3l-1-4"/><path d="M20 9.5v5"/></svg><span>Novas atualizações</span><span class="sb-contador" data-contador-atualizacoes hidden></span></a>
                     <div class="sb-grupo" data-grupo="alunos">
                         <button class="sb-item sb-pai" type="button" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/></svg><span>Alunos</span><svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
                         <div class="sb-sub"><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-link-cadastro">Link de cadastro</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-cadastrar-aluno">Cadastrar aluno</a><a href="#alunos" class="sb-subitem" data-aba="alunos" data-alvo="card-alunos-cadastrados">Alunos cadastrados</a></div>
@@ -118,8 +119,31 @@
                         <div class="inicio-botoes">
                             <a href="#acompanhamento" class="btn inicio-botao" data-ir-aba="acompanhamento"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M6 16v-4M11 16V8M16 16v-6M21 16V5"/></svg> Acompanhar alunos</a>
                             <a href="#turmas" class="btn inicio-botao" data-ir-aba="turmas" id="botao-cadastrar-turma"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M18 8v6M15 11h6"/></svg> Cadastrar turma</a>
+                            <a href="#atualizacoes" class="btn inicio-botao" data-ir-aba="atualizacoes" id="botao-atualizacoes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13V11l13-6v14L4 13z"/><path d="M8 14.5V19h3l-1-4"/><path d="M20 9.5v5"/></svg> Novas atualizações <span class="sb-contador" data-contador-atualizacoes hidden></span></a>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- ---------- ABA: NOVAS ATUALIZAÇÕES (avisar alunos por e-mail) ---------- -->
+            <section id="aba-atualizacoes" role="tabpanel" hidden>
+                <div class="cartao" id="card-atualizacoes">
+                    <div class="lista-topo">
+                        <h2>Novas atualizações do site</h2>
+                        <button class="btn btn--sec" type="button" id="at-nova">+ Registrar atualização</button>
+                    </div>
+                    <p class="dica" style="margin-bottom:14px">Tudo o que entrou no ar no site, da mais nova para a mais antiga. Clique numa atualização para escrever e enviar o e-mail para todos os alunos. O envio é feito pelo Resend em lotes de <strong data-at-por-dia>50</strong> e-mails por dia: com 100 alunos, metade recebe hoje e a outra metade amanhã, no mesmo horário.</p>
+                    <form id="form-at-nova" class="at-nova" hidden>
+                        <div class="grade-campos">
+                            <div class="largo"><label for="atn-titulo">Título da atualização</label><input type="text" id="atn-titulo" maxlength="150" required placeholder="Ex.: Aulas de Power BI no ar"></div>
+                            <div class="largo"><label for="atn-resumo">O que mudou para o aluno</label><textarea id="atn-resumo" maxlength="2000" required rows="3" placeholder="Explique em poucas linhas o que o aluno ganha com a novidade."></textarea></div>
+                            <div><label for="atn-link">Link (página do site ou https://)</label><input type="text" id="atn-link" maxlength="500" value="/mentoria"></div>
+                            <div><label for="atn-botao">Texto do botão no e-mail</label><input type="text" id="atn-botao" maxlength="60" value="Ver novidade"></div>
+                        </div>
+                        <div class="assinatura-acoes"><button class="btn" type="submit">Salvar atualização</button><button class="btn btn--sec" type="button" id="atn-cancelar">Cancelar</button></div>
+                    </form>
+                    <div class="at-lista" id="at-lista"></div>
+                    <p class="vazio" id="at-vazio" hidden>Nenhuma atualização encontrada.</p>
                 </div>
             </section>
 
@@ -363,6 +387,57 @@
         </div>
     </div>
 
+    <!-- ============ POP-UP: E-MAIL DE ATUALIZAÇÃO ============ -->
+    <div class="at-modal" id="at-modal" role="dialog" aria-modal="true" aria-labelledby="atm-titulo" hidden>
+        <div class="at-modal-caixa">
+            <header class="atm-topo">
+                <div>
+                    <span class="atm-selo" id="atm-selo">Atualização</span>
+                    <h2 id="atm-titulo">Avisar os alunos</h2>
+                </div>
+                <button class="atm-x" type="button" id="atm-fechar" aria-label="Fechar">&times;</button>
+            </header>
+            <div class="atm-corpo" id="atm-editor">
+                <form class="atm-form" id="atm-form">
+                    <div class="atm-aviso" id="atm-ja-enviado" hidden></div>
+                    <label for="atm-assunto">Assunto do e-mail</label>
+                    <input type="text" id="atm-assunto" maxlength="150" required>
+                    <label for="atm-titulo-email">Título dentro do e-mail</label>
+                    <input type="text" id="atm-titulo-email" maxlength="150" required>
+                    <label for="atm-mensagem">Mensagem</label>
+                    <textarea id="atm-mensagem" rows="8" maxlength="5000" required></textarea>
+                    <p class="dica">Escreva <b>{nome}</b> para colocar o primeiro nome de cada aluno, <b>**texto**</b> para negrito e comece a linha com <b>- </b> para fazer uma lista. Deixe uma linha em branco entre os parágrafos.</p>
+                    <div class="atm-dupla">
+                        <div><label for="atm-botao">Texto do botão</label><input type="text" id="atm-botao" maxlength="60" required></div>
+                        <div><label for="atm-link">Link do botão</label><input type="text" id="atm-link" maxlength="500" required></div>
+                    </div>
+                </form>
+                <div class="atm-previa">
+                    <div class="atm-previa-topo"><span>Prévia</span><strong id="atm-previa-assunto"></strong></div>
+                    <iframe id="atm-previa" title="Prévia do e-mail" sandbox=""></iframe>
+                    <p class="dica" id="atm-previa-status"></p>
+                </div>
+            </div>
+            <div class="atm-cronograma" id="atm-cronograma"></div>
+            <footer class="atm-rodape" id="atm-rodape">
+                <button class="btn btn--sec" type="button" id="atm-teste">Enviar teste para mim</button>
+                <span class="topo-espaco"></span>
+                <button class="btn btn--sec" type="button" id="atm-cancelar">Cancelar</button>
+                <button class="btn" type="button" id="atm-enviar">Enviar para todos os alunos</button>
+            </footer>
+            <div class="atm-confirmar" id="atm-confirmar" hidden>
+                <div class="atm-confirmar-caixa">
+                    <h3>Confirmar o envio?</h3>
+                    <p id="atm-confirmar-texto"></p>
+                    <div class="atm-confirmar-botoes">
+                        <button class="btn btn--sec" type="button" id="atm-voltar">Voltar e revisar</button>
+                        <button class="btn" type="button" id="atm-confirmar-sim">Sim, enviar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
@@ -372,6 +447,7 @@
     <script src="./Assets/js/site-dados.js"></script>
     <script src="./Assets/js/verificacao.js"></script>
     <script src="./Assets/js/admin-painel.js"></script>
+    <script src="./Assets/js/admin-atualizacoes.js"></script>
 </body>
 
 </html>
