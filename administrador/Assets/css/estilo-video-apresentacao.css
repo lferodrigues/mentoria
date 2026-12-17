@@ -1326,3 +1326,31 @@ a {
         right: -1.5rem;
     }
 }
+
+
+/* ---------- Banco de questões (landing) ---------- */
+.topo__acoes { display: flex; align-items: center; gap: 0.6rem; }
+.btn-aluno {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.55rem 0.9rem; border-radius: 8px;
+    border: 1px solid var(--painel-borda); color: var(--branco);
+    font-size: 0.82rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+    transition: border-color 0.2s, color 0.2s;
+}
+.btn-aluno:hover { border-color: var(--ciano); color: var(--ciano); }
+.btn--contorno {
+    background: transparent; color: var(--branco);
+    box-shadow: 0 0 0 1px var(--ciano) inset;
+}
+.btn--contorno:hover { color: var(--ciano); box-shadow: 0 0 0 1px var(--ciano) inset, 0 12px 30px -10px var(--brilho); }
+.questoes-ia__botoes { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+.questoes-ia__icone {
+    display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 50%;
+    background: linear-gradient(180deg, #19b3b9, #0b767b); color: #fff; font-size: 1.6rem;
+}
+@media (min-width: 960px) {
+    .questoes-ia .vandinho-ia__grade { grid-template-columns: 1.1fr 0.9fr; }
+    .questoes-ia .vandinho-ia__telas { order: -1; }
+    .questoes-ia .tela-cel { right: auto; left: -1.5rem; }
+    .questoes-ia .vandinho-ia__telas figcaption { margin-left: auto; text-align: right; }
+}
