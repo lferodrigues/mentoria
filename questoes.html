@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-tema="claro">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Questões | Mentoria de Informática - Felipe Rodrigues</title>
+    <link rel="icon" href="Assets/img/logo.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap">
+    <script src="./Assets/js/tema.js"></script>
+    <link rel="stylesheet" href="./Assets/css/tema-aluno.css">
+    <link rel="stylesheet" href="./Assets/css/questoes.css">
+</head>
+
+<body class="pagina-questoes">
+    <header class="topo">
+        <a class="marca" href="./mentoria">
+            <img src="./Assets/img/logo.png" alt="">
+            <span><small>Prof. Felipe Rodrigues</small><strong>Mentoria Completa de Informática</strong></span>
+        </a>
+        <div class="acoes-topo">
+            <a class="link-topo" href="./mentoria"><span aria-hidden="true">▶</span> Aulas</a>
+            <button data-tema-alternar></button>
+            <div data-menu-aluno></div>
+        </div>
+    </header>
+
+    <!-- ===== Tela inicial: igual ao modelo (estudando para, continuar, pratique/revise, disciplinas) ===== -->
+    <main class="qz" id="tela-inicio">
+        <p class="qz-eyebrow">Você está estudando para</p>
+        <div class="qz-titulo">
+            <h1 id="qz-nome">Informática para Concursos</h1>
+            <span class="qz-pilula" id="qz-total">4.500 questões</span>
+        </div>
+
+        <section class="qz-hero" aria-labelledby="hero-titulo">
+            <div class="qz-hero-play" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="44" height="44"><path fill="currentColor" d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>
+            </div>
+            <div class="qz-hero-texto">
+                <span class="qz-hero-rotulo" id="hero-rotulo">Comece a resolver</span>
+                <h2 id="hero-titulo">Questões Gerais</h2>
+                <p class="qz-hero-meta" id="hero-meta"></p>
+            </div>
+            <a class="qz-botao" id="hero-botao" href="#tema/1">Começar agora</a>
+        </section>
+
+        <div class="qz-atalhos">
+            <a class="qz-atalho" href="#praticar">
+                <span class="qz-atalho-icone laranja" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M6 7h2v10H6zm10 0h2v10h-2zM3 9h2v6H3zm16 0h2v6h-2zM8 11h8v2H8z"/></svg>
+                </span>
+                <span class="qz-atalho-texto"><small>Pratique</small><strong>Resolva questões</strong></span>
+                <span class="qz-seta" aria-hidden="true">›</span>
+            </a>
+            <button type="button" class="qz-atalho" id="abrir-simulado">
+                <span class="qz-atalho-icone anil" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3zM14 7l3 3"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 20h8"/></svg>
+                </span>
+                <span class="qz-atalho-texto"><small>Revise</small><strong>Simulado personalizado</strong></span>
+                <span class="qz-seta" aria-hidden="true">›</span>
+            </button>
+        </div>
+
+        <div class="qz-secao">
+            <h2>
+                <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 4h4v16H4zM9 4h4v16H9zM14.5 5.2l3.7-1 3.6 14.8-3.7 1z"/><path stroke="currentColor" stroke-width="1.8" d="M4 8h4M9 8h4M4 16h4M9 16h4"/></svg>
+                Disciplinas e Assuntos
+            </h2>
+            <label class="qz-select">
+                <span class="sr">Filtrar por tipo de questão</span>
+                <select id="filtro-tipo">
+                    <option value="todos">Todos os tipos</option>
+                    <option value="me">Múltipla escolha (A a D)</option>
+                    <option value="ce">Certo ou Errado (Cespe)</option>
+                </select>
+            </label>
+        </div>
+
+        <ol class="qz-trilha" id="lista-temas">
+            <li class="qz-carregando">Carregando assuntos...</li>
+        </ol>
+    </main>
+
+    <!-- ===== Tela de resolver questões ===== -->
+    <main class="qz qz-resolver" id="tela-questao" hidden>
+        <div class="qz-barra">
+            <a class="qz-voltar" href="#inicio"><span aria-hidden="true">‹</span> Disciplinas</a>
+            <div class="qz-barra-titulo">
+                <small id="q-modo">Assunto</small>
+                <strong id="q-tema">Carregando...</strong>
+            </div>
+        </div>
+
+        <div class="qz-filtros" id="q-filtros">
+            <div class="qz-chips" role="group" aria-label="Quais questões mostrar">
+                <button type="button" class="qz-chip" data-situacao="todas" aria-pressed="true">Todas</button>
+                <button type="button" class="qz-chip" data-situacao="pendentes" aria-pressed="false">Não resolvidas</button>
+                <button type="button" class="qz-chip" data-situacao="erradas" aria-pressed="false">Que errei</button>
+            </div>
+            <label class="qz-select qz-select--peq">
+                <span class="sr">Tipo de questão</span>
+                <select id="q-tipo">
+                    <option value="todos">Todos os tipos</option>
+                    <option value="me">Múltipla escolha</option>
+                    <option value="ce">Certo ou Errado</option>
+                </select>
+            </label>
+        </div>
+
+        <div class="qz-progresso">
+            <span id="q-contador">Questão 1 de 1</span>
+            <div class="qz-trilho" aria-hidden="true"><span id="q-barra"></span></div>
+            <form class="qz-ir" id="form-ir">
+                <label for="ir-numero">Ir para nº</label>
+                <input id="ir-numero" type="number" inputmode="numeric" min="1">
+                <button type="submit">Ir</button>
+            </form>
+        </div>
+
+        <article class="qz-questao" id="cartao-questao" aria-live="polite">
+            <header class="qz-questao-topo">
+                <span class="qz-num" id="q-numero">Questão 1</span>
+                <span class="qz-tipo" id="q-badge">Múltipla escolha</span>
+                <span class="qz-assunto" id="q-assunto"></span>
+            </header>
+            <p class="qz-fonte" id="q-fonte" hidden></p>
+            <div class="qz-enunciado" id="q-enunciado"></div>
+            <p class="qz-instrucao" id="q-instrucao"></p>
+            <div class="qz-opcoes" id="q-opcoes" role="radiogroup" aria-label="Alternativas"></div>
+
+            <div class="qz-resultado" id="q-resultado" hidden>
+                <p class="qz-veredito" id="q-veredito"></p>
+                <div class="qz-explicacao">
+                    <h3>Explicação da questão</h3>
+                    <div id="q-explicacao"></div>
+                </div>
+            </div>
+
+            <footer class="qz-acoes">
+                <button type="button" class="qz-nav" id="btn-anterior" aria-label="Questão anterior">‹ Anterior</button>
+                <button type="button" class="qz-botao" id="btn-responder" disabled>Responder</button>
+                <button type="button" class="qz-nav" id="btn-refazer" hidden>Refazer</button>
+                <button type="button" class="qz-nav qz-nav--forte" id="btn-proxima" aria-label="Próxima questão">Próxima ›</button>
+            </footer>
+        </article>
+
+        <section class="qz-vazio" id="q-vazio" hidden>
+            <h2 id="vazio-titulo">Nada por aqui</h2>
+            <p id="vazio-texto"></p>
+            <a class="qz-botao" href="#inicio">Voltar às disciplinas</a>
+        </section>
+
+        <section class="qz-final" id="q-final" hidden>
+            <h2>Simulado concluído</h2>
+            <p class="qz-final-nota" id="final-nota"></p>
+            <p id="final-texto"></p>
+            <div class="qz-final-acoes">
+                <button type="button" class="qz-nav" id="final-rever">Rever as questões</button>
+                <a class="qz-botao" href="#inicio">Voltar às disciplinas</a>
+            </div>
+        </section>
+
+        <p class="qz-dica">Atalhos: <kbd>A</kbd>–<kbd>D</kbd> ou <kbd>C</kbd>/<kbd>E</kbd> marcam, <kbd>Enter</kbd> responde e passa para a próxima, <kbd>←</kbd> <kbd>→</kbd> navegam.</p>
+    </main>
+
+    <!-- ===== Simulado personalizado ===== -->
+    <div class="qz-modal" id="modal-simulado" hidden>
+        <form class="qz-modal-caixa" id="form-simulado" role="dialog" aria-modal="true" aria-labelledby="sim-titulo">
+            <h2 id="sim-titulo">Simulado personalizado</h2>
+            <p class="qz-modal-sub">Escolha os assuntos, o tipo e quantas questões. Elas são sorteadas e, no fim, você vê sua nota.</p>
+            <div class="qz-campos">
+                <label>Quantidade
+                    <select id="sim-qtd">
+                        <option>10</option><option selected>20</option><option>30</option><option>50</option><option>100</option>
+                    </select>
+                </label>
+                <label>Tipo
+                    <select id="sim-tipo">
+                        <option value="todos">Todos os tipos</option>
+                        <option value="me">Múltipla escolha</option>
+                        <option value="ce">Certo ou Errado</option>
+                    </select>
+                </label>
+                <label class="qz-check"><input type="checkbox" id="sim-ineditas"> Só questões que ainda não resolvi</label>
+            </div>
+            <div class="qz-modal-temas-topo">
+                <strong>Assuntos</strong>
+                <button type="button" id="sim-todos">Marcar todos</button>
+                <button type="button" id="sim-nenhum">Desmarcar todos</button>
+            </div>
+            <div class="qz-modal-temas" id="sim-temas"></div>
+            <p class="qz-erro" id="sim-erro" role="alert"></p>
+            <div class="qz-modal-acoes">
+                <button type="button" class="qz-nav" id="sim-cancelar">Cancelar</button>
+                <button type="submit" class="qz-botao">Gerar simulado</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
+    <script src="./Assets/js/firebase-config.js"></script>
+    <script src="./Assets/js/menu-aluno.js"></script>
+    <script src="./Assets/js/questoes.js"></script>
+</body>
+
+</html>
