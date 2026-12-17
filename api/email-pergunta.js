@@ -33,9 +33,9 @@ module.exports = async (req, res) => {
     const emailAluno = String(usuario.email || p.email || '');
     const html = modeloEmail(
         'Pergunta nova de ' + (p.nome || 'um aluno'),
-        '<p style="margin:0 0 8px;color:#8ea0c2;font-size:13px;">' + esc(p.aulaTitulo || 'Aula') + ' · ' + esc(emailAluno) + '</p>' +
-        '<div style="background:#071636;border:1px solid #1d3a74;border-radius:10px;padding:14px 16px;color:#fff;white-space:pre-wrap;">' + esc(p.texto) + '</div>' +
-        '<p style="margin:12px 0 0;">Responda pelo painel do administrador, na aba <strong style="color:#fff;">Perguntas</strong>. A resposta aparece para o aluno na aula.</p>',
+        '<p style="margin:0 0 8px;color:#666666;font-size:13px;">' + esc(p.aulaTitulo || 'Aula') + ' · ' + esc(emailAluno) + '</p>' +
+        '<div style="background:#f5f5f5;border:1px solid #dddddd;border-radius:10px;padding:14px 16px;color:#222222;white-space:pre-wrap;">' + esc(p.texto) + '</div>' +
+        '<p style="margin:12px 0 0;">Responda pelo painel do administrador, na aba <strong style="color:#222222;">Perguntas</strong>. A resposta aparece para o aluno na aula.</p>',
         'Responder no painel', SITE_URL + '/admin');
     try {
         const payload = {

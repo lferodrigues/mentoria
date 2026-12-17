@@ -31,7 +31,7 @@ module.exports = async (req, res) => {
     const umaAula = titulos.length === 1;
     const assunto = umaAula ? 'Aula nova na mentoria: ' + titulos[0] : titulos.length + ' aulas novas na mentoria';
     const lista = '<ul style="margin:0 0 12px;padding-left:20px;">' +
-        titulos.map((t) => '<li style="color:#fff;font-weight:bold;margin:4px 0;">' + esc(t) + '</li>').join('') + '</ul>';
+        titulos.map((t) => '<li style="color:#222222;font-weight:bold;margin:4px 0;">' + esc(t) + '</li>').join('') + '</ul>';
 
     const emails = destinos.map((d) => ({
         from: remetente(),

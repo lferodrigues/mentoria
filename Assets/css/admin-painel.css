@@ -582,7 +582,7 @@ body.com-modal { overflow: hidden; }
 .atm-previa { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .atm-previa-topo { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--suave); }
 .atm-previa-topo strong { color: var(--branco); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.atm-previa iframe { width: 100%; flex: 1; min-height: 440px; border: 1px solid var(--borda); border-radius: 12px; background: #040c22; }
+.atm-previa iframe { width: 100%; flex: 1; min-height: 440px; border: 1px solid var(--borda); border-radius: 12px; background: #ffffff; }
 .atm-cronograma { margin: 0 24px; padding: 12px 14px; border-radius: 10px; background: var(--fundo-2); border: 1px solid var(--borda); font-size: 14px; display: grid; gap: 6px; }
 .atm-cronograma.resultado { margin: 24px; border-color: rgba(61, 220, 151, .4); }
 .atm-cronograma.resultado strong { color: var(--ok); font-size: 18px; }

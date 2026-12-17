@@ -148,9 +148,10 @@
         atual = a;
         $('#atm-selo').textContent = 'Atualização de ' + dataCurta(a.data);
         $('#atm-titulo').textContent = a.titulo;
-        $('#atm-assunto').value = 'Novidade na mentoria: ' + a.titulo;
-        $('#atm-titulo-email').value = 'Tem novidade no ar, {nome}!';
-        $('#atm-mensagem').value = (a.resumo || '') + '\n\nEntre na plataforma para conferir. Qualquer dúvida, é só me chamar.\n\nUm abraço,\nProf. Felipe Rodrigues';
+        // Texto com cara de conversa (assunto curto, sem "promoção"/"novidade"), que ajuda a cair na Caixa de entrada
+        $('#atm-assunto').value = a.titulo;
+        $('#atm-titulo-email').value = 'Oi, {nome}!';
+        $('#atm-mensagem').value = a.resumo || '';
         $('#atm-botao').value = a.botao || 'Ver novidade';
         $('#atm-link').value = a.link || '/mentoria';
         var env = ultimoEnvio(a.id), aviso = $('#atm-ja-enviado');
