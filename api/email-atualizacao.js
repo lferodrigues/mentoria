@@ -28,7 +28,7 @@ function comNome(txt, nome) {
 }
 
 function negrito(htmlEscapado) {
-    return htmlEscapado.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:#fff;">$1</strong>');
+    return htmlEscapado.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
 }
 
 // Converte o texto simples da mensagem em HTML do e-mail

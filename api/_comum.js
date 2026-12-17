@@ -6,6 +6,7 @@
  *   RESEND_API_KEY        chave da API do Resend (obrigatória para e-mails)
  *   EMAIL_REMETENTE       ex.: "Prof. Felipe Rodrigues <contato@professorfeliperodrigues.com.br>" (domínio verificado no Resend)
  *   TURNSTILE_SECRET_KEY  chave secreta do Cloudflare Turnstile
+ *   EMAIL_RESPOSTA        opcional, endereço que recebe as respostas dos alunos (padrão: ADMIN_EMAIL)
  *   SITE_URL              opcional, padrão https://professorfeliperodrigues.com.br
  *   ORIGENS_PERMITIDAS    opcional, lista separada por vírgula de sites que podem chamar a API
  */
@@ -97,8 +98,39 @@ function remetente() {
     return process.env.EMAIL_REMETENTE || 'Prof. Felipe Rodrigues <contato@professorfeliperodrigues.com.br>';
 }
 
+// Endereço que recebe as respostas dos alunos (e-mail pessoal parece conversa, não propaganda)
+function responderPara() {
+    return process.env.EMAIL_RESPOSTA || ADMIN_EMAIL;
+}
+
+// Versão em texto puro do e-mail (o Gmail trata melhor e-mails que têm as duas versões)
+function htmlParaTexto(html) {
+    return String(html || '')
+        .replace(/<(style|head)[\s\S]*?<\/\1>/gi, '')
+        .replace(/<a [^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (m, url, txt) => {
+            const t = txt.replace(/<[^>]+>/g, '').trim();
+            return t && t !== url ? t + ': ' + url : url;
+        })
+        .replace(/<li[^>]*>/gi, '\n- ')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|h1|h2|ul|tr)>/gi, '\n\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&')
+        .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+// Completa cada e-mail com texto puro e "responder para" antes de mandar ao Resend
+function completar(email) {
+    if (!email || typeof email !== 'object') { return email; }
+    const e = Object.assign({}, email);
+    if (e.html && !e.text) { e.text = htmlParaTexto(e.html); }
+    if (!e.reply_to) { e.reply_to = responderPara(); }
+    return e;
+}
+
 async function chamarResend(caminho, payload) {
     if (!process.env.RESEND_API_KEY) { throw new Error('RESEND_API_KEY não configurada na Vercel.'); }
+    payload = Array.isArray(payload) ? payload.map(completar) : completar(payload);
     const r = await fetch('https://api.resend.com' + caminho, {
         method: 'POST',
         headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
@@ -113,25 +145,22 @@ function esc(txt) {
     return String(txt == null ? '' : txt).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// Modelo de e-mail com as cores do site
+// Modelo de e-mail com cara de mensagem pessoal: fundo branco, sem imagens, sem botão colorido,
+// link simples e assinatura. É o formato que o Gmail costuma deixar na Caixa de entrada
+// (layout de propaganda, imagens e botões grandes levam para a aba Promoções).
 function modeloEmail(titulo, corpoHtml, botaoTexto, botaoLink) {
-    return '<!DOCTYPE html><html lang="pt-BR"><body style="margin:0;padding:0;background:#040c22;font-family:Arial,Helvetica,sans-serif;">' +
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#040c22;padding:24px 12px;"><tr><td align="center">' +
-        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#0b1d45;border:1px solid #1d3a74;border-radius:14px;">' +
-        '<tr><td style="padding:24px 28px 8px;text-align:center;">' +
-        '<img src="' + SITE_URL + '/Assets/img/logo.png" width="56" height="56" alt="Felipe Rodrigues" style="border-radius:12px;">' +
-        '<p style="margin:10px 0 0;color:#8ea0c2;font-size:12px;letter-spacing:2px;text-transform:uppercase;">Mentoria Completa de Informática</p>' +
-        '</td></tr><tr><td style="padding:8px 28px 4px;">' +
-        '<h1 style="margin:0 0 12px;color:#ffffff;font-size:22px;">' + esc(titulo) + '</h1>' +
-        '<div style="color:#c9d6ee;font-size:15px;line-height:1.6;">' + corpoHtml + '</div>' +
-        '</td></tr><tr><td style="padding:16px 28px 28px;">' +
-        '<a href="' + esc(botaoLink) + '" style="display:inline-block;background:#2cc8ff;background-image:linear-gradient(135deg,#2cc8ff,#1f6bff);color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:10px;">' + esc(botaoTexto) + '</a>' +
-        '</td></tr></table>' +
-        '<p style="color:#5f7194;font-size:12px;margin:16px 0 0;">Prof. Felipe Rodrigues · ' + esc(SITE_URL.replace(/^https?:\/\//, '')) + '</p>' +
-        '</td></tr></table></body></html>';
+    return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"></head>' +
+        '<body style="margin:0;padding:0;background:#ffffff;">' +
+        '<div style="max-width:600px;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222222;">' +
+        '<p style="margin:0 0 14px;"><strong>' + esc(titulo) + '</strong></p>' +
+        corpoHtml +
+        (botaoLink ? '<p style="margin:0 0 14px;">' + esc(botaoTexto || 'Acessar') + ': <a href="' + esc(botaoLink) + '" style="color:#1a56db;">' + esc(botaoLink) + '</a></p>' : '') +
+        '<p style="margin:18px 0 0;">Abraço,<br>Felipe Rodrigues</p>' +
+        '<p style="margin:18px 0 0;font-size:12px;color:#777777;">Mentoria Completa de Informática · ' + esc(SITE_URL.replace(/^https?:\/\//, '')) + '<br>Se tiver qualquer dúvida, é só responder este e-mail.</p>' +
+        '</div></body></html>';
 }
 
 module.exports = {
     DATABASE_URL, ADMIN_EMAIL, SITE_URL,
-    preparar, corpo, verificarToken, exigirAdmin, chamarResend, remetente, esc, modeloEmail
+    preparar, corpo, verificarToken, exigirAdmin, chamarResend, remetente, esc, modeloEmail, htmlParaTexto
 };
