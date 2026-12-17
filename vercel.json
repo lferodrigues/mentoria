@@ -6,6 +6,9 @@
     },
     "api/vandinho-voz.js": {
       "maxDuration": 30
+    },
+    "api/email-atualizacao.js": {
+      "maxDuration": 60
     }
   }
 }

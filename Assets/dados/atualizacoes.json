@@ -1,0 +1,95 @@
+{
+  "_sobre": "Lista das atualizações do site mostrada no painel (/admin#atualizacoes). A mais nova fica no topo. Para avisar os alunos, abra a atualização no painel e envie o e-mail. Atualizações criadas pelo próprio painel ficam no Firebase (/atualizacoes/extras).",
+  "atualizacoes": [
+    {
+      "id": "2026-12-17-questoes",
+      "data": "2026-12-17",
+      "titulo": "Banco de questões de informática",
+      "resumo": "Agora você tem mais de 4.500 questões de informática no estilo das bancas de concurso (inclusive Certo ou Errado do Cespe) para treinar, com a explicação de cada resposta e tema claro ou escuro. O seu progresso fica salvo na sua conta.",
+      "link": "/questoes",
+      "botao": "Resolver questões",
+      "publico": true
+    },
+    {
+      "id": "2026-12-15-turmas",
+      "data": "2026-12-15",
+      "titulo": "Turmas com login compartilhado",
+      "resumo": "Escolas e grupos agora podem usar um único login para a turma toda. Cada aluno escolhe o próprio perfil na tela \"Quem está estudando?\" e continua com progresso e certificado próprios.",
+      "link": "/login",
+      "botao": "Entrar na plataforma",
+      "publico": true
+    },
+    {
+      "id": "2026-12-07-acompanhamento",
+      "data": "2026-12-07",
+      "titulo": "Acompanhamento do professor",
+      "resumo": "O professor agora acompanha de perto o progresso de cada aluno e as dúvidas enviadas, para ajudar quem estiver com dificuldade ou parado no curso.",
+      "link": "/mentoria",
+      "botao": "Continuar o curso",
+      "publico": false
+    },
+    {
+      "id": "2026-12-05-player",
+      "data": "2026-12-05",
+      "titulo": "Novo player das aulas com legendas",
+      "resumo": "As aulas ganharam um player novo, com controles próprios e botão de legendas para ligar, desligar e escolher o idioma.",
+      "link": "/mentoria",
+      "botao": "Assistir às aulas",
+      "publico": true
+    },
+    {
+      "id": "2026-12-05-vandinho",
+      "data": "2026-12-05",
+      "titulo": "Vandinho I.A, o assistente de dúvidas",
+      "resumo": "Conheça o Vandinho I.A: tire dúvidas de informática a qualquer hora dentro da área do aluno, por texto ou por voz (português, inglês e espanhol), e baixe a conversa em PDF.",
+      "link": "/mentoria?vandinho",
+      "botao": "Falar com o Vandinho",
+      "publico": true
+    },
+    {
+      "id": "2026-12-05-lista-aulas",
+      "data": "2026-12-05",
+      "titulo": "Lista de aulas ao lado do vídeo",
+      "resumo": "A lista de aulas agora fica ao lado do player, com busca e duração de cada aula. Dá para recolher a lista e assistir com o vídeo maior.",
+      "link": "/mentoria",
+      "botao": "Ver as aulas",
+      "publico": true
+    },
+    {
+      "id": "2026-12-05-tela-aluno",
+      "data": "2026-12-05",
+      "titulo": "Nova área do aluno com tema claro e escuro",
+      "resumo": "A área do aluno foi toda refeita: visual novo, tema claro ou escuro, botão de aula concluída sempre visível e comentários que você pode mostrar ou ocultar.",
+      "link": "/mentoria",
+      "botao": "Conhecer a nova área",
+      "publico": true
+    },
+    {
+      "id": "2026-12-05-certificado",
+      "data": "2026-12-05",
+      "titulo": "Certificados por módulo com QR code",
+      "resumo": "Ao terminar cada módulo você recebe um certificado próprio, com novo visual, assinatura do professor e QR code para validar. Todos ficam na página Meus certificados.",
+      "link": "/certificados",
+      "botao": "Ver meus certificados",
+      "publico": true
+    },
+    {
+      "id": "2026-12-05-login",
+      "data": "2026-12-05",
+      "titulo": "Entrar com Google ou Apple",
+      "resumo": "Agora dá para entrar na plataforma com a sua conta Google ou Apple, e a recuperação de senha ficou mais simples.",
+      "link": "/login",
+      "botao": "Entrar na plataforma",
+      "publico": true
+    },
+    {
+      "id": "2026-12-05-perguntas",
+      "data": "2026-12-05",
+      "titulo": "Perguntas ao professor e comentários nas aulas",
+      "resumo": "Você pode mandar perguntas direto para o professor em cada aula e receber a resposta por e-mail, além de comentar nas aulas com os colegas.",
+      "link": "/mentoria",
+      "botao": "Ir para as aulas",
+      "publico": true
+    }
+  ]
+}

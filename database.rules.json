@@ -377,6 +377,85 @@
       "$outro": {
         ".validate": false
       }
+    },
+    "atualizacoes": {
+      ".read": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      ".write": "auth != null && auth.token.email.toLowerCase() === 'contato@feliperodrigues.net'",
+      "extras": {
+        "$id": {
+          ".validate": "newData.hasChildren(['titulo', 'resumo', 'data'])",
+          "titulo": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 150"
+          },
+          "resumo": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "data": {
+            ".validate": "newData.isString() && newData.val().length === 10"
+          },
+          "link": {
+            ".validate": "newData.isString() && newData.val().length <= 500"
+          },
+          "botao": {
+            ".validate": "newData.isString() && newData.val().length <= 60"
+          },
+          "criadoEm": {
+            ".validate": "newData.isNumber()"
+          },
+          "$outro": {
+            ".validate": false
+          }
+        }
+      },
+      "envios": {
+        "$id": {
+          "$envio": {
+            ".validate": "newData.hasChildren(['enviadoEm', 'total'])",
+            "enviadoEm": {
+              ".validate": "newData.isNumber()"
+            },
+            "total": {
+              ".validate": "newData.isNumber()"
+            },
+            "enviados": {
+              ".validate": "newData.isNumber()"
+            },
+            "agendados": {
+              ".validate": "newData.isNumber()"
+            },
+            "dias": {
+              ".validate": "newData.isNumber()"
+            },
+            "assunto": {
+              ".validate": "newData.isString() && newData.val().length <= 150"
+            },
+            "cronograma": {
+              "$i": {
+                "data": {
+                  ".validate": "newData.isString()"
+                },
+                "quantidade": {
+                  ".validate": "newData.isNumber()"
+                },
+                "ok": {
+                  ".validate": "newData.isBoolean()"
+                },
+                "$outro": {
+                  ".validate": false
+                }
+              }
+            },
+            "erros": {
+              "$i": {
+                ".validate": "newData.isString() && newData.val().length <= 300"
+              }
+            },
+            "$outro": {
+              ".validate": false
+            }
+          }
+        }
+      }
     }
   }
 }

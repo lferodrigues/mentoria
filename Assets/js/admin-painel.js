@@ -126,6 +126,9 @@
         }, function () { throw new Error('sem conexão com a API'); });
     }
 
+    // Usado pelos módulos do painel em arquivos separados (admin-atualizacoes.js)
+    window.AdminPainel = { avisar: avisar, falhou: falhou, el: el, dataHora: function (ms) { return dataHora(ms); }, abrirAba: function (n, a) { abrirAba(n, a); } };
+
     function avisarAlunos(titulos) {
         if (!$('#avisar-alunos').checked || !titulos.length) { return; }
         chamarApi('email-nova-aula', { titulos: titulos })
@@ -172,7 +175,7 @@
     });
 
     // ---------- Menu lateral (abas) ----------
-    var ABAS = ['inicio', 'acompanhamento', 'aulas', 'modulos', 'certificado', 'site', 'alunos', 'turmas', 'perguntas'];
+    var ABAS = ['inicio', 'acompanhamento', 'atualizacoes', 'aulas', 'modulos', 'certificado', 'site', 'alunos', 'turmas', 'perguntas'];
     var celular = window.matchMedia('(max-width: 900px)');
 
     function fecharMenuCelular() {
@@ -274,6 +277,7 @@
         iniciarTurmas();
         iniciarPerguntas();
         iniciarAcompanhamento();
+        if (window.AdminAtualizacoes) { window.AdminAtualizacoes.iniciar(); }
     }
 
     function dataHora(ms) {
