@@ -332,7 +332,7 @@
         db = firebase.database();
         auth = firebase.auth();
 
-        fetch('./Assets/dados/atualizacoes.json', { cache: 'no-cache' })
+        fetch('./Assets/dados/atualizacoes.json?v=' + Date.now(), { cache: 'no-cache' })
             .then(function (r) { return r.json(); })
             .then(function (j) { doSite = j.atualizacoes || []; desenhar(); })
             .catch(function () { P().avisar('Não foi possível carregar a lista de atualizações do site.', true); });
