@@ -145,19 +145,32 @@ function esc(txt) {
     return String(txt == null ? '' : txt).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// Modelo de e-mail com cara de mensagem pessoal: fundo branco, sem imagens, sem botão colorido,
-// link simples e assinatura. É o formato que o Gmail costuma deixar na Caixa de entrada
-// (layout de propaganda, imagens e botões grandes levam para a aba Promoções).
+// Modelo de e-mail: cara de mensagem pessoal (o que o Gmail deixa na Caixa de entrada), com um toque
+// da marca: faixa dourada fina, nome da mentoria em texto (sem imagem), boa tipografia, link discreto
+// e assinatura. Evitar voltar ao layout escuro com logo e botão grande, que cai na aba Promoções.
 function modeloEmail(titulo, corpoHtml, botaoTexto, botaoLink) {
-    return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"></head>' +
-        '<body style="margin:0;padding:0;background:#ffffff;">' +
-        '<div style="max-width:600px;padding:16px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#222222;">' +
-        '<p style="margin:0 0 14px;"><strong>' + esc(titulo) + '</strong></p>' +
+    const fonte = "font-family:'Segoe UI',Helvetica,Arial,sans-serif;";
+    return '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+        '<body style="margin:0;padding:0;background:#f6f5f2;">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f5f2;"><tr><td align="center" style="padding:24px 12px;">' +
+        '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border:1px solid #e8e4da;border-top:4px solid #e8b130;border-radius:10px;">' +
+        '<tr><td style="padding:22px 32px 0;' + fonte + '">' +
+        '<p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#b07d10;font-weight:bold;">Mentoria Completa de Informática</p>' +
+        '<p style="margin:4px 0 0;font-size:13px;color:#8a857a;">Prof. Felipe Rodrigues</p>' +
+        '</td></tr>' +
+        '<tr><td style="padding:18px 32px 8px;' + fonte + 'font-size:16px;line-height:1.65;color:#2b2a27;">' +
+        '<p style="margin:0 0 16px;font-size:20px;font-weight:bold;color:#111111;">' + esc(titulo) + '</p>' +
         corpoHtml +
-        (botaoLink ? '<p style="margin:0 0 14px;">' + esc(botaoTexto || 'Acessar') + ': <a href="' + esc(botaoLink) + '" style="color:#1a56db;">' + esc(botaoLink) + '</a></p>' : '') +
-        '<p style="margin:18px 0 0;">Abraço,<br>Felipe Rodrigues</p>' +
-        '<p style="margin:18px 0 0;font-size:12px;color:#777777;">Mentoria Completa de Informática · ' + esc(SITE_URL.replace(/^https?:\/\//, '')) + '<br>Se tiver qualquer dúvida, é só responder este e-mail.</p>' +
-        '</div></body></html>';
+        (botaoLink ? '<p style="margin:20px 0 22px;"><a href="' + esc(botaoLink) + '" style="display:inline-block;padding:10px 18px;border:1px solid #e8b130;border-radius:8px;background:#fdf6e3;color:#7a5608;font-weight:bold;text-decoration:none;">' + esc(botaoTexto || 'Acessar') + ' &rarr;</a></p>' : '') +
+        '</td></tr>' +
+        '<tr><td style="padding:4px 32px 26px;' + fonte + '">' +
+        '<table role="presentation" cellpadding="0" cellspacing="0" style="border-top:1px solid #eeeae0;width:100%;"><tr><td style="padding-top:16px;' + fonte + 'font-size:15px;line-height:1.5;color:#2b2a27;">' +
+        'Abraço,<br><strong style="color:#111111;">Felipe Rodrigues</strong><br><span style="font-size:13px;color:#8a857a;">Professor e instrutor de informática</span>' +
+        '</td></tr></table>' +
+        '</td></tr></table>' +
+        '<p style="margin:14px 0 0;' + fonte + 'font-size:12px;line-height:1.5;color:#9a968c;">Você recebeu este e-mail por ser aluno da mentoria · ' +
+        '<a href="' + esc(SITE_URL) + '" style="color:#9a968c;">' + esc(SITE_URL.replace(/^https?:\/\//, '')) + '</a><br>Ficou com alguma dúvida? É só responder este e-mail.</p>' +
+        '</td></tr></table></body></html>';
 }
 
 module.exports = {
