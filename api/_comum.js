@@ -4,7 +4,7 @@
  *
  * Variáveis de ambiente (Vercel > Project > Settings > Environment Variables):
  *   RESEND_API_KEY        chave da API do Resend (obrigatória para e-mails)
- *   EMAIL_REMETENTE       ex.: "Prof. Felipe Rodrigues <contato@feliperodrigues.net>" (domínio verificado no Resend)
+ *   EMAIL_REMETENTE       ex.: "Prof. Felipe Rodrigues <contato@professorfeliperodrigues.com.br>" (domínio verificado no Resend)
  *   TURNSTILE_SECRET_KEY  chave secreta do Cloudflare Turnstile
  *   SITE_URL              opcional, padrão https://professorfeliperodrigues.com.br
  *   ORIGENS_PERMITIDAS    opcional, lista separada por vírgula de sites que podem chamar a API
@@ -94,7 +94,7 @@ async function exigirAdmin(req, res) {
 
 // ---------- Resend ----------
 function remetente() {
-    return process.env.EMAIL_REMETENTE || 'Prof. Felipe Rodrigues <contato@feliperodrigues.net>';
+    return process.env.EMAIL_REMETENTE || 'Prof. Felipe Rodrigues <contato@professorfeliperodrigues.com.br>';
 }
 
 async function chamarResend(caminho, payload) {
