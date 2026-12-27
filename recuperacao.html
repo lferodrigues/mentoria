@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="./Assets/css/login.css">
+    <link rel="stylesheet" href="./Assets/css/login.css?v=20261227a">
 </head>
 
 <body>
@@ -69,7 +69,7 @@
                 <label for="nova">Nova senha</label>
                 <div class="senha">
                     <input type="password" id="nova" autocomplete="new-password" minlength="6" placeholder="Mínimo 6 caracteres" required>
-                    <button type="button" class="mostrar" id="mostrar-nova" aria-label="Mostrar senha">Mostrar</button>
+                    <button type="button" class="mostrar" data-olhinho="nova nova2" aria-label="Mostrar senha"></button>
                 </div>
                 <div class="forca" aria-hidden="true"><span id="forca-barra"></span></div>
                 <p class="dica-forca" id="forca-texto"></p>
@@ -98,7 +98,8 @@
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-auth-compat.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
     <script src="./Assets/js/verificacao.js"></script>
-    <script src="./Assets/js/recuperacao.js"></script>
+    <script src="./Assets/js/olhinho.js"></script>
+    <script src="./Assets/js/recuperacao.js?v=20261227a"></script>
 </body>
 
 </html>

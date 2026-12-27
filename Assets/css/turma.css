@@ -185,21 +185,25 @@ h1 {
 }
 .t-janela input:focus { outline: 2px solid var(--t-ouro); outline-offset: -1px; border-color: transparent; }
 
-.t-senha { position: relative; }
-.t-senha input { padding-right: 82px !important; }
+.t-senha { position: relative; margin-top: 6px; }
+.t-janela .t-senha input { margin-top: 0; padding-right: 50px; }
+.t-senha input::-ms-reveal { display: none; } /* o Edge tem um olhinho próprio */
 .t-mostrar {
     position: absolute;
-    right: 6px;
-    top: 50%;
-    transform: translateY(-50%);
+    right: 2px;
+    top: 0;
+    bottom: 0;
+    width: 44px;
+    display: grid;
+    place-items: center;
     background: none;
     border: 0;
+    border-radius: 8px;
     color: var(--t-suave);
-    font: inherit;
-    font-size: 13px;
-    padding: 6px 8px;
     cursor: pointer;
 }
+.t-mostrar:hover { color: var(--t-ouro); }
+.t-mostrar:focus-visible { outline: 2px solid var(--t-ouro); outline-offset: -4px; color: var(--t-ouro); }
 
 .t-campos { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
 .t-campos .t-largo { grid-column: 1 / -1; }

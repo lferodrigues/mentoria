@@ -128,19 +128,24 @@ input::placeholder { color: #5f7194; }
 input:focus { outline: none; border-color: var(--ciano); box-shadow: 0 0 0 3px rgba(44, 200, 255, .2); }
 
 .senha { position: relative; }
-.senha input { padding-right: 84px; }
+.senha input { padding-right: 52px; }
+.senha input::-ms-reveal { display: none; } /* o Edge tem um olhinho próprio */
 .mostrar {
     position: absolute;
-    right: 8px;
-    top: 8px;
-    padding: 6px 10px;
+    right: 4px;
+    top: 4px;
+    bottom: 20px; /* 4px + a margem de baixo do campo */
+    width: 44px;
+    display: grid;
+    place-items: center;
     border: 0;
     border-radius: 8px;
-    background: rgba(44, 200, 255, .12);
-    color: var(--ciano);
-    font: 600 13px var(--fonte);
+    background: none;
+    color: var(--suave);
     cursor: pointer;
 }
+.mostrar:hover { color: var(--ciano); }
+.mostrar:focus-visible { outline: 2px solid var(--ciano); outline-offset: -2px; color: var(--ciano); }
 
 .linha-opcoes { display: flex; justify-content: flex-end; margin: -6px 0 18px; font-size: 14px; }
 

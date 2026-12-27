@@ -151,14 +151,6 @@
     document.querySelectorAll('[data-fechar]').forEach(function (b) {
         b.addEventListener('click', function () { b.closest('dialog').close(); });
     });
-    document.querySelectorAll('[data-mostrar]').forEach(function (b) {
-        b.addEventListener('click', function () {
-            var i = $(b.dataset.mostrar);
-            var mostrar = i.type === 'password';
-            i.type = mostrar ? 'text' : 'password';
-            b.textContent = mostrar ? 'Ocultar' : 'Mostrar';
-        });
-    });
 
     function carregando(botao, sim) {
         botao.disabled = sim;
