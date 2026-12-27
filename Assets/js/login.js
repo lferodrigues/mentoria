@@ -28,13 +28,6 @@
     }
     window.Verificacao.iniciar('#turnstile');
 
-    document.getElementById('mostrar-senha').addEventListener('click', function () {
-        var mostrar = senha.type === 'password';
-        senha.type = mostrar ? 'text' : 'password';
-        this.textContent = mostrar ? 'Ocultar' : 'Mostrar';
-        this.setAttribute('aria-label', mostrar ? 'Ocultar senha' : 'Mostrar senha');
-    });
-
     function carregando(sim) {
         botao.disabled = sim;
         botao.classList.toggle('carregando', sim);

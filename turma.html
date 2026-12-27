@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="./Assets/css/turma.css">
+    <link rel="stylesheet" href="./Assets/css/turma.css?v=20261227a">
 </head>
 
 <body>
@@ -41,7 +41,7 @@
             <label for="senha-perfil">Senha</label>
             <div class="t-senha">
                 <input type="password" id="senha-perfil" autocomplete="current-password" required>
-                <button type="button" class="t-mostrar" data-mostrar="senha-perfil">Mostrar</button>
+                <button type="button" class="t-mostrar" data-olhinho="senha-perfil" aria-label="Mostrar senha"></button>
             </div>
             <p class="t-erro" id="erro-senha" role="alert"></p>
             <button class="t-botao" type="submit" id="entrar-perfil"><span>Entrar</span></button>
@@ -71,8 +71,20 @@
                 <label>CPF <input type="text" id="novo-cpf" required maxlength="14" inputmode="numeric" placeholder="000.000.000-00"></label>
                 <label>WhatsApp <input type="text" id="novo-whatsapp" required maxlength="20" inputmode="tel" placeholder="(00) 00000-0000" autocomplete="tel"></label>
                 <label class="t-largo">E-mail <input type="email" id="novo-email" required maxlength="200" autocomplete="email" placeholder="seuemail@exemplo.com"></label>
-                <label>Crie uma senha <input type="password" id="novo-senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></label>
-                <label>Repita a senha <input type="password" id="novo-senha2" required minlength="6" autocomplete="new-password"></label>
+                <div>
+                    <label for="novo-senha">Crie uma senha</label>
+                    <div class="t-senha">
+                        <input type="password" id="novo-senha" required minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+                        <button type="button" class="t-mostrar" data-olhinho="novo-senha" aria-label="Mostrar senha"></button>
+                    </div>
+                </div>
+                <div>
+                    <label for="novo-senha2">Repita a senha</label>
+                    <div class="t-senha">
+                        <input type="password" id="novo-senha2" required minlength="6" autocomplete="new-password">
+                        <button type="button" class="t-mostrar" data-olhinho="novo-senha2" aria-label="Mostrar senha"></button>
+                    </div>
+                </div>
             </div>
             <p class="t-dica">Essa senha é só sua: ela protege o seu perfil dentro da turma.</p>
             <p class="t-erro" id="erro-novo" role="alert"></p>
@@ -85,7 +97,8 @@
     <script src="https://www.gstatic.com/firebasejs/11.1.0/firebase-database-compat.js"></script>
     <script src="./Assets/js/firebase-config.js"></script>
     <script src="./Assets/js/turma-comum.js"></script>
-    <script src="./Assets/js/turma.js"></script>
+    <script src="./Assets/js/olhinho.js"></script>
+    <script src="./Assets/js/turma.js?v=20261227a"></script>
     <script src="./Assets/js/sec.js"></script>
 </body>
 

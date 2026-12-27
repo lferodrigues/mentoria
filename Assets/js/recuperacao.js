@@ -115,11 +115,6 @@
         $('forca-barra').style.background = cores[p];
         $('forca-texto').textContent = p ? 'Força da senha: ' + nomes[p] : '';
     });
-    $('mostrar-nova').addEventListener('click', function () {
-        var ver = $('nova').type === 'password';
-        $('nova').type = $('nova2').type = ver ? 'text' : 'password';
-        this.textContent = ver ? 'Ocultar' : 'Mostrar';
-    });
 
     var emailConta = '';
     $('form-nova').addEventListener('submit', function (e) {
